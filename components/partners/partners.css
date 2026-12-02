@@ -184,3 +184,23 @@
 .pr-req-acts { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; padding-left: 56px; }
 @media (max-width: 560px) { .pr-req-terms, .pr-req-acts { padding-left: 0; } }
 .p-promo-form { display: flex; flex-direction: column; gap: 12px; }
+
+/* 상품 파트너 신청 → 브랜드·계정 만들기 */
+.ob-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
+.ob-form { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.ob-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
+.ob-grid .a-input, .ob-grid .a-select { width: 100%; }
+.ob-short { min-height: 96px; }
+.ob-same { border-color: #ffd2bd; background: #fffaf6; }
+.ob-choice { display: flex; flex-direction: column; gap: 6px; }
+.ob-src { position: sticky; top: 76px; }
+.ob-src .a-dl { font-size: 13px; }
+.ob-done { display: flex; flex-direction: column; gap: 14px; }
+.ob-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.ob-steps li::before { content: "•"; margin-right: 8px; color: #8a8a8a; }
+.ob-steps li.is-ok::before { content: "✓"; color: #11552a; font-weight: 900; }
+.ob-steps li.is-warn::before { content: "!"; color: #a12a00; font-weight: 900; }
+.ob-steps li.is-warn { color: #a12a00; }
+.ob-link { display: flex; flex-direction: column; gap: 8px; }
+@media (max-width: 1100px) { .ob-wrap { grid-template-columns: 1fr; } .ob-src { position: static; } }
+@media (max-width: 640px) { .ob-grid { grid-template-columns: 1fr; } }

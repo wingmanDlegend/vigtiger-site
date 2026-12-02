@@ -5,6 +5,7 @@ import { STATUS_LABEL, STATUS_STYLE, TYPE_LABEL, detailRows, kst } from "@/lib/a
 import AdminTop from "../../AdminTop";
 import EditForm from "./EditForm";
 import DeleteBox from "./DeleteBox";
+import { getBrand, listUsers } from "@/lib/partners/db";
 
 export const dynamic = "force-dynamic";
 
@@ -14,6 +15,9 @@ export default async function ApplicationDetail({ params }: { params: Promise<{ 
   const a = await getApplication(id);
   if (!a) notFound();
   const st = STATUS_STYLE[a.status] ?? STATUS_STYLE.new;
+  // 상품 파트너 신청 → 티오 브랜드 연결 상태
+  const linked = a.type === "partner" && a.partner_brand_id ? await getBrand(a.partner_brand_id).catch(() => null) : null;
+  const linkedUsers = linked ? await listUsers(linked.id).catch(() => []) : [];
 
   const basic = [
     { label: "이름", value: a.name },
@@ -68,6 +72,22 @@ export default async function ApplicationDetail({ params }: { params: Promise<{ 
             </section>
           </div>
           <aside className="a-detail-side">
+            {a.type === "partner" &&
+              (linked ? (
+                <section className="a-card a-sec ob-link">
+                  <h2>티오 브랜드</h2>
+                  <p>
+                    <b>{linked.name_ko}</b> (코드 {linked.code}) · 담당자 계정 {linkedUsers.length}개 · {linked.active ? "리스트 노출 중" : "리스트 비노출"}
+                  </p>
+                  <a className="a-btn is-ghost" href={`/to/brands/${linked.id}`}>브랜드 화면으로 →</a>
+                </section>
+              ) : (
+                <section className="a-card a-sec ob-link ob-same">
+                  <h2>티오 브랜드로 등록</h2>
+                  <p className="a-sub">이 신청 내용으로 브랜드를 만들고 담당자 계정까지 한 번에 발급해요.</p>
+                  <a className="a-btn" href={`/applications/${a.id}/onboard`}>브랜드·담당자 계정 만들기 →</a>
+                </section>
+              ))}
             <EditForm id={a.id} status={a.status} note={a.admin_note ?? ""} updatedAt={kst(a.updated_at)} />
             <DeleteBox id={a.id} type={a.type} name={a.name} />
           </aside>

@@ -21,6 +21,8 @@ export type Application = {
   privacy_agreed: boolean;
   status: Status;
   admin_note: string | null;
+  /** 상품 파트너 신청으로 만든(연결한) 티오 브랜드 */
+  partner_brand_id?: string | null;
 };
 
 export function cfg() {
@@ -77,12 +79,13 @@ export async function getApplication(id: string) {
   return rows[0] ?? null;
 }
 
-export async function updateApplication(id: string, patch: { status?: Status; admin_note?: string | null }) {
+export async function updateApplication(id: string, patch: { status?: Status; admin_note?: string | null; partner_brand_id?: string | null }) {
   if (!isUuid(id)) throw new Error("잘못된 ID");
   const { url, headers } = cfg();
   const body: Record<string, unknown> = { updated_at: new Date().toISOString() };
   if (patch.status && (STATUSES as readonly string[]).includes(patch.status)) body.status = patch.status;
   if (patch.admin_note !== undefined) body.admin_note = patch.admin_note ? patch.admin_note.slice(0, 4000) : null;
+  if (patch.partner_brand_id !== undefined) body.partner_brand_id = patch.partner_brand_id;
   const res = await fetch(`${url}/rest/v1/applications?id=eq.${id}`, {
     method: "PATCH",
     headers: { ...headers, Prefer: "return=minimal" },

@@ -31,9 +31,9 @@ const TEXT = {
 
 const fmt = (s: string | null) => (s ? new Date(s).toLocaleString("ko-KR", { timeZone: "Asia/Seoul", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }) : "–");
 
-type Issued = { email: string; name: string; password: string; kind: "new" | "reset" };
+export type Issued = { email: string; name: string; password: string; kind: "new" | "reset" };
 
-function message(role: "admin" | "brand", it: Issued, brandName?: string) {
+export function message(role: "admin" | "brand", it: Issued, brandName?: string) {
   const reset = it.kind === "reset";
   if (role === "admin") {
     return `[대범한사람들 업무 관리] 직원 ${reset ? "비밀번호 재발급" : "계정"} 안내
@@ -55,7 +55,7 @@ ${it.name}님, ${reset ? "티오(TO) 파트너스 임시 비밀번호를 새로 
 로그인하면 새 비밀번호를 정하는 화면이 나와요.`;
 }
 
-function IssuedBox({ text, onClose }: { text: string; onClose: () => void }) {
+export function IssuedBox({ text, onClose }: { text: string; onClose: () => void }) {
   const [copied, setCopied] = useState(false);
   return (
     <div className="p-issued" role="status">
