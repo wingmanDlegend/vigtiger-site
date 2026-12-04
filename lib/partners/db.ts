@@ -270,21 +270,3 @@ export async function countWhere(table: string, filter: string) {
   return Number(res.headers.get("content-range")?.split("/")[1] ?? 0) || 0;
 }
 
-// ---------- 크리에이터 관심 (파트너스 홈) ----------
-/** 티오 상담신청 중 이 브랜드를 고른 건 — 신청자 정보는 읽지 않고 날짜와 고른 브랜드·제품 id만 가져옵니다. */
-export async function listToPicksForBrand(brandId: string, limit = 1000) {
-  if (!isUuid(brandId)) return [];
-  const p = new URLSearchParams({
-    select: "created_at,b1:details->>brand1_id,b2:details->>brand2_id,p1:details->>product1_id,p2:details->>product2_id",
-    type: "eq.to",
-    or: `(details->>brand1_id.eq.${brandId},details->>brand2_id.eq.${brandId})`,
-    order: "created_at.desc",
-    limit: String(limit),
-  });
-  const rows = await rest<{ created_at: string; b1: string | null; b2: string | null; p1: string | null; p2: string | null }[]>(`applications?${p}`);
-  // 이 브랜드 쪽에서 고른 제품만 남김
-  return rows.map((r) => ({
-    created_at: r.created_at,
-    products: [r.b1 === brandId ? r.p1 : null, r.b2 === brandId ? r.p2 : null].filter((x): x is string => !!x),
-  }));
-}

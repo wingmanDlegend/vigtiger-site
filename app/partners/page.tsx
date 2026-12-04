@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { requireBrand } from "@/lib/partners/auth";
-import { getBrand, listEvents, listProducts, listPromoRequests, listToPicksForBrand, type PartnerEvent } from "@/lib/partners/db";
+import { getBrand, listEvents, listProducts, listPromoRequests, type PartnerEvent } from "@/lib/partners/db";
 import { CATEGORY_LABEL, PROMO_KIND_LABEL, STATUS_LABEL, type ProductStatus, type PromoKind, type ToProduct } from "@/lib/partners/model";
 import { Kpi } from "@/components/admin/Charts";
-import { Thumb } from "@/components/partners/ui";
 import { TO_URL } from "@/lib/tosite/site";
 import PTop, { PHead } from "./PTop";
 
@@ -25,12 +24,11 @@ export default async function PartnersHome({ searchParams }: { searchParams: Pro
   const s = await requireBrand();
   const sp = await searchParams;
 
-  const [brand, products, promos, events, picks] = await Promise.all([
+  const [brand, products, promos, events] = await Promise.all([
     getBrand(s.brandId),
     listProducts({ brandId: s.brandId }),
     listPromoRequests({ brandId: s.brandId, limit: 100 }),
     listEvents({ brandId: s.brandId, limit: 40 }).catch(() => [] as PartnerEvent[]),
-    listToPicksForBrand(s.brandId).catch(() => null),
   ]);
   if (!brand) redirect("/login");
 
@@ -43,24 +41,6 @@ export default async function PartnersHome({ searchParams }: { searchParams: Pro
   const promoPending = promos.filter((r) => r.status === "pending").length;
   const waitingAll = waitingProducts + promoPending + (brand.pending_changes ? 1 : 0) + (brand.visibility_request ? 1 : 0);
   const onNow = live.filter((p) => p.pick_week || p.hot_deal);
-
-  // ---------- 크리에이터 관심 ----------
-  const in30 = picks?.filter((r) => now - Date.parse(r.created_at) < 30 * DAY).length ?? 0;
-  const prev30 = picks?.filter((r) => {
-    const age = now - Date.parse(r.created_at);
-    return age >= 30 * DAY && age < 60 * DAY;
-  }).length ?? 0;
-  const delta = prev30 ? Math.round(((in30 - prev30) / prev30) * 100) : in30 ? null : undefined;
-  const topCount = new Map<string, number>();
-  for (const r of picks ?? []) {
-    if (now - Date.parse(r.created_at) > 90 * DAY) continue;
-    for (const id of r.products) topCount.set(id, (topCount.get(id) ?? 0) + 1);
-  }
-  const top = [...topCount.entries()]
-    .filter(([id]) => nameOf.has(id))
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 5)
-    .map(([id, n]) => ({ p: products.find((x) => x.id === id)!, n }));
 
   // ---------- 확인할 일 ----------
   const rejected = products.filter((p) => p.status === "rejected");
@@ -151,55 +131,26 @@ export default async function PartnersHome({ searchParams }: { searchParams: Pro
           <Kpi label="크리에이터에게 보이는 제품" value={`${fmtNum(visible.length)}개`} sub={brand.active ? `게시 중 ${fmtNum(live.length)}개 중 TO 노출 켠 제품` : "브랜드 노출 전이에요"} href="/catalog" />
           <Kpi label="승인 기다리는 요청" value={`${fmtNum(waitingAll)}건`} sub={waitingAll ? "보통 영업일 1~2일 안에 확인해요" : "기다리는 요청이 없어요"} href={waitingProducts ? "/my?status=waiting" : promoPending ? "/promo" : "/my"} />
           <Kpi label="추천·핫딜 진행 중" value={`${fmtNum(onNow.length)}개`} sub={promoPending ? `확인 중인 신청 ${promoPending}건` : "이번 주 추천·핫딜에 오른 제품"} href="/promo" />
-          {picks && <Kpi label="크리에이터 상담 신청 (최근 30일)" value={`${fmtNum(in30)}건`} delta={delta} sub={`우리 브랜드를 고른 신청 · 누적 ${fmtNum(picks.length)}건`} />}
         </div>
 
-        <div className="db-grid">
-          <section className="a-card a-sec" aria-labelledby="ph-feed">
-            <h2 id="ph-feed">최근 진행 상황</h2>
-            {feed.length ? (
-              <ul className="db-recent ph-feed">
-                {feed.map(({ e, t }) => (
-                  <li key={e.id}>
-                    <div>
-                      <b className={t.tone ? `ph-${t.tone}` : undefined}>{t.text}</b>
-                      {t.sub && <span className="a-sub">{t.sub}</span>}
-                    </div>
-                    <span className="a-sub a-nowrap">{shortWhen(e.created_at)}</span>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="a-sub">아직 진행된 일이 없어요. 제품을 등록하면 승인 소식이 여기에 쌓여요.</p>
-            )}
-          </section>
-
-          <section className="a-card a-sec" aria-labelledby="ph-top">
-            <h2 id="ph-top">크리에이터가 고른 우리 제품</h2>
-            <p className="a-sub ph-note">최근 90일 동안 TO 상담 신청에서 선택된 횟수예요. 신청자 정보는 담당자가 확인 후 연락드려요.</p>
-            {top.length ? (
-              <ol className="db-recent ph-top">
-                {top.map(({ p, n }, i) => (
-                  <li key={p.id}>
-                    <div className="p-prod ph-prod">
-                      <span className="ph-rank">{i + 1}</span>
-                      <Thumb src={p.image_url} size={36} />
-                      <a href={`/my/${p.id}`}>
-                        <b>{p.name}</b>
-                        <span className="a-sub">{p.serial ?? STATUS_LABEL[p.status as ProductStatus]}</span>
-                      </a>
-                    </div>
-                    <span className="db-recent-val">{fmtNum(n)}회</span>
-                  </li>
-                ))}
-              </ol>
-            ) : (
-              <p className="a-sub">
-                아직 상담 신청에서 선택된 제품이 없어요. <a href="/promo">이번 주 추천·핫딜</a>에 신청하면 제품 리스트 맨 위에 올라가 눈에 잘 띄어요.
-              </p>
-            )}
-          </section>
-        </div>
+        <section className="a-card a-sec" aria-labelledby="ph-feed">
+          <h2 id="ph-feed">최근 진행 상황</h2>
+          {feed.length ? (
+            <ul className="db-recent ph-feed">
+              {feed.map(({ e, t }) => (
+                <li key={e.id}>
+                  <div>
+                    <b className={t.tone ? `ph-${t.tone}` : undefined}>{t.text}</b>
+                    {t.sub && <span className="a-sub">{t.sub}</span>}
+                  </div>
+                  <span className="a-sub a-nowrap">{shortWhen(e.created_at)}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="a-sub">아직 진행된 일이 없어요. 제품을 등록하면 승인 소식이 여기에 쌓여요.</p>
+          )}
+        </section>
 
         <section className="a-card a-sec" aria-labelledby="ph-how">
           <h2 id="ph-how">TO 파트너스는 이렇게 진행돼요</h2>
