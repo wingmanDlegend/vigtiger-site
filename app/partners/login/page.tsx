@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "로그인" };
 
 export default async function LoginPage() {
   const s = await getSession("partners");
-  if (s) redirect(s.mustChange ? "/password" : "/my");
+  if (s) redirect(s.mustChange ? "/password" : "/");
   return (
     <main className="a-login p-login">
       <div className="a-card a-login-box p-login-box">

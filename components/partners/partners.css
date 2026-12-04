@@ -204,3 +204,35 @@
 .ob-link { display: flex; flex-direction: column; gap: 8px; }
 @media (max-width: 1100px) { .ob-wrap { grid-template-columns: 1fr; } .ob-src { position: static; } }
 @media (max-width: 640px) { .ob-grid { grid-template-columns: 1fr; } }
+
+/* 파트너스 홈 */
+.ph-status { display: flex; align-items: center; gap: 12px; padding: 14px 18px; flex-wrap: wrap; }
+.ph-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #9a958d; }
+.ph-status.is-on { border-color: #b7dcc3; background: #f1faf4; }
+.ph-status.is-on .ph-dot { background: #1f8a4c; box-shadow: 0 0 0 4px #d6efde; }
+.ph-status.is-wait { border-color: #ecd9a8; background: #fffaf0; }
+.ph-status.is-wait .ph-dot { background: #c98a06; }
+.ph-status.is-off { border-color: #f3c9bd; background: #fff6f2; }
+.ph-status.is-off .ph-dot { background: #a12a00; }
+.ph-status-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 260px; }
+.ph-status-body b { font-size: 15px; font-weight: 800; }
+.ph-status-body span { font-size: 13px; color: var(--muted); }
+.ph-status-link { font-size: 13px; font-weight: 800; white-space: nowrap; }
+.ph-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1000px) { .ph-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.ph-feed li > div { display: flex; flex-direction: column; min-width: 0; }
+.ph-feed b { font-weight: 700; font-size: 14px; }
+.ph-feed .ph-good { color: #11552a; }
+.ph-feed .ph-bad { color: #a12a00; }
+.ph-note { margin-top: -4px; }
+.ph-top { padding: 0; }
+.ph-prod { min-width: 0; gap: 10px; }
+.ph-prod a { display: flex; flex-direction: column; min-width: 0; text-decoration: none; }
+.ph-rank { flex: none; width: 20px; text-align: center; font-weight: 800; color: var(--muted); font-variant-numeric: tabular-nums; }
+.ph-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; counter-reset: ph; }
+@media (max-width: 900px) { .ph-steps { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 520px) { .ph-steps { grid-template-columns: 1fr; } }
+.ph-steps li { counter-increment: ph; display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; }
+.ph-steps li::before { content: counter(ph, decimal-leading-zero); font-size: 12px; font-weight: 900; color: var(--to-blue); min-width: 2.1em; white-space: nowrap; }
+.ph-steps b { font-size: 14px; }
+.ph-steps span { font-size: 12px; color: var(--muted); }

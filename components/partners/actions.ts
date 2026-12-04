@@ -56,7 +56,7 @@ async function passwordLogin(scope: Scope, fd: FormData): Promise<FormState> {
   await patchUser(u.id, { failed_attempts: 0, locked_until: null, last_login_at: new Date().toISOString() });
   await setSession(scope, { kind: "user", userId: u.id, tv: u.token_version });
   await logEvent({ actor_id: u.id, actor_label: u.email, action: "login", brand_id: u.brand_id, product_id: null, detail: { site: scope } });
-  redirect(u.must_change_password ? "/password" : scope === "admin" ? "/" : "/my");
+  redirect(u.must_change_password ? "/password" : "/");
 }
 
 export async function brandLoginAction(_: FormState, fd: FormData) {
@@ -100,7 +100,7 @@ async function changePassword(scope: Scope, s: Session, fd: FormData): Promise<F
   const u = await patchUser(s.userId, { password_hash: await hashPassword(next), must_change_password: false, token_version: Math.floor(Date.now() / 1000) % 2_000_000_000 });
   await setSession(scope, { kind: "user", userId: u.id, tv: u.token_version });
   await logEvent({ ...actorOf(s), action: "password_changed", brand_id: s.brandId, product_id: null, detail: null });
-  redirect(scope === "admin" ? "/?pw=1" : "/my?pw=1");
+  redirect("/?pw=1");
 }
 
 export async function brandChangePasswordAction(_: FormState, fd: FormData) {
