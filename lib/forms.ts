@@ -197,13 +197,13 @@ export const FORMS: Record<
   to: { nameLabel: { ko: "", en: "" }, fields: [] }, // 아래에서 채움 (크리에이터 채널 항목을 재사용)
 };
 
-// to.vigtiger.com — 크리에이터 TO 상담 신청 (참여 희망 브랜드 2곳 필수)
+// to.vigtiger.com — 크리에이터 TO 상담 신청 (브랜드 최대 2곳 — 리스트에 없으면 고르지 않고 메모에 남김)
 // 브랜드·제품 값은 서버(/api/to-apply)에서 실제 게시 중인 브랜드·제품인지 확인한 뒤 이름으로 저장합니다.
 FORMS.to = {
   nameLabel: { ko: "이름(활동명)", en: "Name (or creator name)" },
   fields: [
     ...FORMS.creator.fields.filter((f) => ["channelName", "channelUrl", "subscribers", "category"].includes(f.key)),
-    { key: "brand1", kind: "text", required: true, label: { ko: "참여 희망 브랜드 1", en: "Brand 1" } },
+    { key: "brand1", kind: "text", label: { ko: "참여 희망 브랜드 1", en: "Brand 1" } },
     { key: "product1", kind: "text", label: { ko: "관심 제품 1", en: "Product 1" } },
     { key: "brand2", kind: "text", label: { ko: "참여 희망 브랜드 2", en: "Brand 2" } },
     { key: "product2", kind: "text", label: { ko: "관심 제품 2", en: "Product 2" } },

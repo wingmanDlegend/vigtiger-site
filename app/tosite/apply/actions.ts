@@ -24,6 +24,7 @@ export type ToApplyResult = { ok: true } | { ok: false; error: "invalid" | "serv
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const NEED_PICK_OR_MEMO = "써보고 싶은 브랜드를 고르거나, 리스트에 없는 브랜드·제품을 메모에 남겨 주세요.";
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
 export async function submitToApply(input: ToApplyInput): Promise<ToApplyResult> {
@@ -65,22 +66,26 @@ export async function submitToApply(input: ToApplyInput): Promise<ToApplyResult>
     const product = UUID_RE.test(productId) ? catalog.products.find((p) => p.id === productId && p.brand_id === brand.id) : undefined;
     return product ? { brand, product } : null;
   };
-  // 1곳은 필수, 2곳째는 선택. 같은 브랜드를 두 번 고르면 서로 다른 제품이어야 함
-  const c1 = pick(1);
+  // 최대 2곳. 리스트에 없는 브랜드·제품을 원하면 고르지 않고 메모에만 적어도 됨 (둘 다 비어 있으면 안 됨)
+  // 같은 브랜드를 두 번 고르면 서로 다른 제품이어야 함
+  const hasFirst = !!str(raw.brand1, 40);
   const hasSecond = !!str(raw.brand2, 40);
-  const c2 = hasSecond ? pick(2) : null;
-  if (!c1) return { ok: false, error: "invalid", message: "써보고 싶은 브랜드를 1곳 이상 골라 주세요." };
+  let c1 = hasFirst ? pick(1) : null;
+  let c2 = hasSecond ? pick(2) : null;
+  if (hasFirst && !c1) return { ok: false, error: "invalid", message: "고른 브랜드·제품을 다시 확인해 주세요." };
   if (hasSecond && !c2) return { ok: false, error: "invalid", message: "두 번째로 고른 브랜드·제품을 다시 확인해 주세요." };
-  if (c2 && c1.brand.id === c2.brand.id && (!c1.product || !c2.product || c1.product.id === c2.product.id)) {
+  if (!c1 && c2) [c1, c2] = [c2, null];
+  if (!c1 && !message) return { ok: false, error: "invalid", message: NEED_PICK_OR_MEMO };
+  if (c1 && c2 && c1.brand.id === c2.brand.id && (!c1.product || !c2.product || c1.product.id === c2.product.id)) {
     return { ok: false, error: "invalid", message: "같은 브랜드를 두 번 고르려면 서로 다른 제품을 골라 주세요." };
   }
 
   const label = (p: { serial: string | null; name: string } | null) => (p ? `${p.serial ? `${p.serial} · ` : ""}${p.name}` : "");
   const details: Record<string, string | string[]> = {};
   for (const f of FORMS.to.fields) {
-    if (f.key === "brand1") details.brand1 = c1.brand.name_ko;
+    if (f.key === "brand1") details.brand1 = c1 ? c1.brand.name_ko : "";
     else if (f.key === "brand2") details.brand2 = c2 ? c2.brand.name_ko : "";
-    else if (f.key === "product1") details.product1 = label(c1.product);
+    else if (f.key === "product1") details.product1 = c1 ? label(c1.product) : "";
     else if (f.key === "product2") details.product2 = c2 ? label(c2.product) : "";
     else if (f.kind === "checkboxes") {
       const allowed = f.options?.map((o) => o.value) ?? [];
@@ -98,9 +103,9 @@ export async function submitToApply(input: ToApplyInput): Promise<ToApplyResult>
     }
   }
   // 나중에 제품과 연결할 수 있도록 ID도 함께 남깁니다 (관리자 화면에는 이름이 보임)
-  details.brand1_id = c1.brand.id;
+  if (c1) details.brand1_id = c1.brand.id;
   if (c2) details.brand2_id = c2.brand.id;
-  if (c1.product) details.product1_id = c1.product.id;
+  if (c1?.product) details.product1_id = c1.product.id;
   if (c2?.product) details.product2_id = c2.product.id;
 
   const record = {

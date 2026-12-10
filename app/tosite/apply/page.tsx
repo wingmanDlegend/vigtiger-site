@@ -47,7 +47,7 @@ export default async function ToApply({ searchParams }: { searchParams: SP }) {
             <p className="hero-eyebrow">TO 상담신청</p>
             <h1>써보고 싶은 제품을 골라 주세요</h1>
             <p className="hero-body">
-              채널 정보와 써보고 싶은 브랜드·제품(1곳 이상, 최대 2곳)을 남겨 주시면, 담당자가 대여 가능 여부와 일정을 확인해 연락드려요. 제품 리스트에서 ♡로 찜해 둔 제품 중에서 고를 수도 있어요.
+              채널 정보와 써보고 싶은 브랜드·제품(최대 2곳)을 남겨 주시면, 담당자가 대여 가능 여부와 일정을 확인해 연락드려요. 제품 리스트에서 ♡로 찜해 둔 제품 중에서 고를 수도 있고, 리스트에 없는 제품은 메모에 남겨 주시면 돼요.
             </p>
           </div>
         </section>

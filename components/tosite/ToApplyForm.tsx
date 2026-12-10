@@ -16,7 +16,7 @@ const t = getDict("ko").apply;
 const def = FORMS.to;
 const CHANNEL_KEYS = ["channelName", "channelUrl", "subscribers", "category"];
 
-// to.vigtiger.com 상담신청서 — 써보고 싶은 브랜드·제품 1곳 필수, 최대 2곳
+// to.vigtiger.com 상담신청서 — 써보고 싶은 브랜드·제품 최대 2곳 (리스트에 없으면 고르지 않고 메모에만 적어도 됨)
 // 고르는 방법 두 가지: ① 제품 리스트에서 찜한 제품 중에서 고르기 ② 드롭다운으로 직접 고르기
 export default function ToApplyForm({
   brands,
@@ -69,9 +69,14 @@ export default function ToApplyForm({
     } else {
       slots = [{ brand: b1, product: p1 }, { brand: b2, product: p2 }].filter((x) => x.brand);
     }
-    if (slots.length === 0) {
-      setError(mode === "wish" ? "찜한 제품 중에서 1개 이상 골라 주세요. (최대 2개)" : "써보고 싶은 브랜드를 1곳 이상 골라 주세요.");
+    if (slots.length === 0 && !String(fd.get("message") ?? "").trim()) {
+      setError(
+        mode === "wish"
+          ? "찜한 제품 중에서 골라 주세요. 리스트에 없는 브랜드·제품을 원하시면 메모에 남겨 주세요."
+          : "써보고 싶은 브랜드를 고르거나, 리스트에 없는 브랜드·제품을 메모에 남겨 주세요.",
+      );
       setStatus("error");
+      document.getElementById("f-message")?.focus();
       return;
     }
     if (slots.length === 2 && slots[0].brand === slots[1].brand && (!slots[0].product || !slots[1].product || slots[0].product === slots[1].product)) {
@@ -80,8 +85,8 @@ export default function ToApplyForm({
       return;
     }
     const details: Record<string, string | string[]> = {
-      brand1: slots[0].brand,
-      product1: slots[0].product,
+      brand1: slots[0]?.brand ?? "",
+      product1: slots[0]?.product ?? "",
       brand2: slots[1]?.brand ?? "",
       product2: slots[1]?.product ?? "",
     };
@@ -137,19 +142,18 @@ export default function ToApplyForm({
     <div className="field">
       <label className="field-label" htmlFor={`f-brand${n}`}>
         참여 희망 브랜드 {n}
-        {n === 1 ? req : <span className="to-opt">선택</span>}
+        <span className="to-opt">선택</span>
       </label>
       <select
         id={`f-brand${n}`}
         className="select"
-        required={n === 1 && mode === "direct"}
         value={value}
         onChange={(e) => {
           set(e.target.value);
           setP("");
         }}
       >
-        <option value="" disabled={n === 1}>
+        <option value="">
           {n === 1 ? "브랜드를 골라 주세요" : "더 고르지 않을래요"}
         </option>
         {groups.map(([label, list]) => (
@@ -217,7 +221,7 @@ export default function ToApplyForm({
       </fieldset>
 
       <fieldset className="to-fieldset">
-        <legend>써보고 싶은 브랜드·제품 (1곳 필수, 최대 2곳)</legend>
+        <legend>써보고 싶은 브랜드·제품 (최대 2곳)</legend>
         <div className="to-mode" role="group" aria-label="고르는 방법">
           <button type="button" aria-pressed={mode === "wish"} onClick={() => setMode("wish")}>
             ♥ 찜한 제품에서 고르기{ready && wished.length ? ` (${wished.length})` : ""}
@@ -234,7 +238,7 @@ export default function ToApplyForm({
             </div>
           ) : (
             <>
-              <p className="to-help">찜한 제품 중에서 <b>1~2개</b>를 골라 주세요. {picked.length === 2 ? "2개를 모두 골랐어요." : `${picked.length}개 골랐어요.`}</p>
+              <p className="to-help">찜한 제품 중에서 <b>최대 2개</b>를 골라 주세요. {picked.length === 2 ? "2개를 모두 골랐어요." : `${picked.length}개 골랐어요.`}</p>
               <ul className="to-wishlist">
                 {wished.map((p) => {
                   const idx = picked.indexOf(p.id);
@@ -274,7 +278,7 @@ export default function ToApplyForm({
           )
         ) : (
           <>
-            <p className="to-help">티오에 참여 중인 브랜드를 <b>1곳 이상</b> 골라 주세요 (최대 2곳). 제품까지 정했다면 함께 골라 주시고, 아직이면 상담 때 추천해 드려요.</p>
+            <p className="to-help">티오에 참여 중인 브랜드를 <b>최대 2곳</b> 골라 주세요. 제품까지 정했다면 함께 골라 주시고, 아직이면 상담 때 추천해 드려요.</p>
             <div className="to-pair">
               <div className="to-pair-col">
                 {brandSelect(1, b1, setB1, setP1)}
@@ -287,6 +291,9 @@ export default function ToApplyForm({
             </div>
           </>
         )}
+        <p className="to-help to-help-memo">
+          리스트에 없는 브랜드·제품을 원하시면 고르지 않고 아래 <a href="#f-message">메모</a>에 남겨 주세요.
+        </p>
         {def.fields
           .filter((f) => f.kind === "checkboxes")
           .map((f) => (
