@@ -837,3 +837,6 @@
   color: var(--muted);
 }
 .to-wishlist > li { position: relative; }
+.to-page-head .to-head-note {
+  margin-top: -8px;
+}

@@ -77,6 +77,9 @@ export default async function ToProducts({ searchParams }: { searchParams: SP })
             <p className="hero-body">
               브랜드 {brandCount}곳의 제품 {products.length}개를 무료로 써볼 수 있어요. 마음에 드는 제품의 <b>신청하기</b>를 누르면 상담신청서에 바로 담겨요.
             </p>
+            <p className="hero-body to-head-note">
+              관심이 있는 제품이 있는데, 리스트에 없다면 브랜드와 제품을 <a href="/apply#f-message">신청서 메모란</a>에 남겨 주세요.
+            </p>
             <nav className="to-jump" aria-label="바로 가기">
               {picks.length > 0 && <a href="#picks">이번 주 추천 <small>{picks.length}</small></a>}
               {hots.length > 0 && <a href="#hot">핫딜 <small>{hots.length}</small></a>}

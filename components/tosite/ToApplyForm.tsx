@@ -296,9 +296,9 @@ export default function ToApplyForm({
 
       <div className="field">
         <label className="field-label" htmlFor="f-message">
-          {t.message}
+          메모
         </label>
-        <textarea id="f-message" name="message" className="textarea" maxLength={LIMITS.message} placeholder="원하는 대여 시기, 촬영 계획, 궁금한 점 등을 자유롭게 적어 주세요." />
+        <textarea id="f-message" name="message" className="textarea" maxLength={LIMITS.message} placeholder="리스트에 없는 관심 브랜드·제품, 원하는 대여 시기, 촬영 계획, 궁금한 점 등을 자유롭게 적어 주세요." />
       </div>
 
       {/* 스팸 봇 차단용 숨김 필드 — 사람은 보지 못합니다 */}
