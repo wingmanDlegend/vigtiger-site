@@ -168,7 +168,7 @@ export default async function PartnersHome({ searchParams }: { searchParams: Pro
             </li>
             <li>
               <b>크리에이터에게 노출</b>
-              <span>to.vigtiger.com 제품 리스트에 올라가요. 추천·핫딜로 더 눈에 띄게.</span>
+              <span>to.vigtiger.com 제품 리스트에 올라가요. 추천·핫딜에 뽑히면 맨 위에 보여요.</span>
             </li>
             <li>
               <b>상담·진행</b>

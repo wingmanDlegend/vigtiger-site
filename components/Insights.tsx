@@ -7,6 +7,7 @@ import { ContactSection, SubHero } from "@/components/Sections";
 import {
   INSIGHT_KINDS,
   KIND_META,
+  cleanItemTitle,
   formatKoDate,
   getPublishedInsight,
   listPublishedInsights,
@@ -16,6 +17,7 @@ import {
   type InsightKind,
   type InsightPost,
 } from "@/lib/insights";
+import { OG_IMAGES } from "@/lib/meta";
 
 // 인사이트 공통 화면 (한국어 전용)
 
@@ -106,10 +108,10 @@ export async function postMetadata(kind: InsightKind, lang: string, slug: string
   if (!p) return {};
   const description = (p.intro ?? "").slice(0, 150) || KIND_META[kind].metaDesc;
   return {
-    title: `${p.title} — ${KIND_META[kind].label}`,
+    title: `${p.title} · ${KIND_META[kind].label}`,
     description,
     alternates: { canonical: postPath(p) },
-    openGraph: { title: p.title, description, type: "article", publishedTime: p.published_at ?? undefined },
+    openGraph: { title: p.title, description, type: "article", publishedTime: p.published_at ?? undefined, images: OG_IMAGES },
   };
 }
 
@@ -134,7 +136,7 @@ function TrendItem({ it }: { it: InsightItem }) {
         {it.published && <time dateTime={it.published}>{it.published.replaceAll("-", ".")}</time>}
       </p>
       <h3>
-        <ExtLink href={safeUrl(it.url)}>{it.title}</ExtLink>
+        <ExtLink href={safeUrl(it.url)}>{cleanItemTitle(it.title)}</ExtLink>
       </h3>
       <p className="insight-item-summary">{it.summary}</p>
     </li>
@@ -164,7 +166,7 @@ function HotItem({ it, rank }: { it: InsightItem; rank: number }) {
           {it.published && <time dateTime={it.published}>{it.published.replaceAll("-", ".")}</time>}
         </p>
         <h3>
-          <ExtLink href={href}>{it.title}</ExtLink>
+          <ExtLink href={href}>{cleanItemTitle(it.title)}</ExtLink>
         </h3>
         {it.metric && <p className="hot-metric">{it.metric}</p>}
         <dl className="hot-dl">
@@ -292,7 +294,7 @@ export async function TodayIssue() {
                   {p.items.slice(0, 3).map((it, i) => (
                     <li key={`${it.url}-${i}`}>
                       <span>{p.kind === "hot" ? it.platform || it.source : it.source}</span>
-                      {it.title}
+                      {cleanItemTitle(it.title)}
                     </li>
                   ))}
                 </ul>

@@ -10,7 +10,7 @@ export default function WishBar() {
     <a className="to-wishbar" href="/apply?from=wish">
       <span className="to-wishbar-heart" aria-hidden="true">♥</span>
       찜한 제품 <b>{ids.length}</b>개
-      <span className="to-wishbar-cta">· 상담신청하기 →</span>
+      <span className="to-wishbar-cta">· 상담 신청하기 →</span>
     </a>
   );
 }

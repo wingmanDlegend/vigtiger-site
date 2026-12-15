@@ -2,7 +2,7 @@ import { ArrowRight } from "@/components/Icons";
 import { CONTACT } from "@/lib/dictionary";
 import { TO_NAV, WWW_URL, type ToNavKey } from "@/lib/tosite/site";
 
-// to.vigtiger.com 머리·바닥 — 메뉴: TO 서비스 소개 / TO 제품 리스트 / 상담신청 / 회사소개
+// to.vigtiger.com 머리·바닥 — 메뉴: TO 서비스 소개 / TO 제품 리스트 / 상담 신청 / 회사소개
 // (주의) 이 사이트 안의 링크는 to.vigtiger.com 기준 경로, 홈페이지로 가는 링크는 절대 주소로 씁니다.
 export function ToHeader({ current }: { current?: ToNavKey }) {
   return (
@@ -90,14 +90,14 @@ export function ToCta() {
       <div className="container to-cta-inner">
         <div>
           <h2>
-            써보고 싶은 제품이 있나요?
+            써 보고 싶은 제품이 있나요?
             <br />
             ♡로 찜해 두고 한 번에 신청하세요.
           </h2>
         </div>
         <div className="hero-ctas">
           <a className="btn btn-accent" href="/apply">
-            상담신청
+            상담 신청
             <ArrowRight size={18} />
           </a>
           <a className="btn to-btn-ghost" href="/products">

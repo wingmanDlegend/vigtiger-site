@@ -4,7 +4,7 @@ import { CONTACT } from "@/lib/dictionary";
 import { sendMail } from "@/lib/mail";
 import { cfg } from "@/lib/admin/db";
 
-// 신청 접수 확인 메일 (신청자에게) — 홈페이지 3종 + to.vigtiger.com 상담신청
+// 신청 접수 확인 메일 (신청자에게) — 홈페이지 3종 + to.vigtiger.com 상담 신청
 type Record_ = {
   type: FormType;
   lang: Lang;
@@ -21,7 +21,7 @@ const FONT = "'Apple SD Gothic Neo','AppleSDGothicNeo','Noto Sans KR','Malgun Go
 
 const COPY = {
   ko: {
-    kind: { creator: "크리에이터 비즈니스 상담", advertiser: "광고 신청", partner: "상품 파트너 입점 신청", to: "티오(TO) 상담신청" } as Record<FormType, string>,
+    kind: { creator: "크리에이터 비즈니스 상담", advertiser: "광고 신청", partner: "상품 파트너 입점 신청", to: "티오(TO) 상담 신청" } as Record<FormType, string>,
     subject: (k: string) => `[대범한사람들] ${k}이 접수되었어요`,
     hello: (n: string) => `${n}님, 안녕하세요.`,
     body: (k: string) => `${k}을 잘 받았어요. 담당자가 내용을 확인한 뒤 남겨 주신 연락처로 연락드릴게요.`,
@@ -35,7 +35,7 @@ const COPY = {
     kakao: "카카오톡 상담",
     sign: "대범한사람들 드림",
     footer: "이 메일은 신청서를 제출하신 분께 자동으로 보내 드리는 확인 메일이에요. 신청하신 적이 없다면 이 메일을 무시해 주세요.",
-    toMore: "더 써보고 싶은 제품이 있다면 티오 제품 리스트에서 찜해 두세요.",
+    toMore: "더 써 보고 싶은 제품이 있다면 티오 제품 리스트에서 찜해 두세요.",
   },
   en: {
     kind: { creator: "creator business inquiry", advertiser: "advertising request", partner: "product partner application", to: "TO try-out request" } as Record<FormType, string>,

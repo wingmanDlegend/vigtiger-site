@@ -16,7 +16,7 @@ const t = getDict("ko").apply;
 const def = FORMS.to;
 const CHANNEL_KEYS = ["channelName", "channelUrl", "subscribers", "category"];
 
-// to.vigtiger.com 상담신청서 — 써보고 싶은 브랜드·제품 최대 2곳 (리스트에 없으면 고르지 않고 메모에만 적어도 됨)
+// to.vigtiger.com 상담 신청서 — 써 보고 싶은 브랜드·제품 최대 2곳 (리스트에 없으면 고르지 않고 메모에만 적어도 됨)
 // 고르는 방법 두 가지: ① 제품 리스트에서 찜한 제품 중에서 고르기 ② 드롭다운으로 직접 고르기
 export default function ToApplyForm({
   brands,
@@ -73,7 +73,7 @@ export default function ToApplyForm({
       setError(
         mode === "wish"
           ? "찜한 제품 중에서 골라 주세요. 리스트에 없는 브랜드·제품을 원하시면 메모에 남겨 주세요."
-          : "써보고 싶은 브랜드를 고르거나, 리스트에 없는 브랜드·제품을 메모에 남겨 주세요.",
+          : "써 보고 싶은 브랜드를 고르거나, 리스트에 없는 브랜드·제품을 메모에 남겨 주세요.",
       );
       setStatus("error");
       document.getElementById("f-message")?.focus();
@@ -128,7 +128,7 @@ export default function ToApplyForm({
         <span className="success-mark">
           <Check />
         </span>
-        <h2>상담신청이 접수되었어요.</h2>
+        <h2>상담 신청이 접수되었어요.</h2>
         <p>담당자가 브랜드와 대여 일정을 확인한 뒤 남겨 주신 연락처로 연락드릴게요. 영업일 기준 2~3일 정도 걸릴 수 있어요.</p>
         <a className="btn btn-dark" href="/products">
           제품 더 둘러보기
@@ -221,7 +221,7 @@ export default function ToApplyForm({
       </fieldset>
 
       <fieldset className="to-fieldset">
-        <legend>써보고 싶은 브랜드·제품 (최대 2곳)</legend>
+        <legend>써 보고 싶은 브랜드·제품 (최대 2곳)</legend>
         <div className="to-mode" role="group" aria-label="고르는 방법">
           <button type="button" aria-pressed={mode === "wish"} onClick={() => setMode("wish")}>
             ♥ 찜한 제품에서 고르기{ready && wished.length ? ` (${wished.length})` : ""}
@@ -339,7 +339,7 @@ export default function ToApplyForm({
 
       <div>
         <button className="btn btn-dark" type="submit" disabled={status === "sending"}>
-          {status === "sending" ? t.submitting : "상담신청 보내기"}
+          {status === "sending" ? t.submitting : "상담 신청 보내기"}
         </button>
       </div>
     </form>

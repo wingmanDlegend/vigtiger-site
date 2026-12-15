@@ -7,7 +7,7 @@ import { notifySlack } from "@/lib/notify";
 import { sendConfirmation } from "@/lib/confirmMail";
 import { getToCatalog } from "@/lib/tosite/data";
 
-// to.vigtiger.com 상담신청 — 홈페이지 신청서와 같은 applications 테이블(type='to')에 저장해
+// to.vigtiger.com 상담 신청 — 홈페이지 신청서와 같은 applications 테이블(type='to')에 저장해
 // admin.vigtiger.com '제휴 신청'에서 함께 관리합니다.
 // 브랜드·제품은 화면에서 ID로 받고, 서버에서 실제 게시 중인 브랜드·제품인지 확인한 뒤 이름으로 바꿔 저장합니다.
 
@@ -24,7 +24,7 @@ export type ToApplyResult = { ok: true } | { ok: false; error: "invalid" | "serv
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const NEED_PICK_OR_MEMO = "써보고 싶은 브랜드를 고르거나, 리스트에 없는 브랜드·제품을 메모에 남겨 주세요.";
+const NEED_PICK_OR_MEMO = "써 보고 싶은 브랜드를 고르거나, 리스트에 없는 브랜드·제품을 메모에 남겨 주세요.";
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
 export async function submitToApply(input: ToApplyInput): Promise<ToApplyResult> {

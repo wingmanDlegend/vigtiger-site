@@ -6,8 +6,8 @@ import { CATEGORY_LABEL } from "@/lib/partners/model";
 import { getToCatalog } from "@/lib/tosite/data";
 
 export const metadata: Metadata = {
-  title: "상담신청",
-  description: "티오(TO)로 써보고 싶은 제품을 찜해 두거나 바로 골라 상담을 신청하세요. 대여 일정과 협찬 조건을 안내해 드립니다.",
+  title: "상담 신청",
+  description: "티오(TO)로 써 보고 싶은 제품을 찜해 두거나 바로 골라 상담을 신청하세요. 대여 일정과 협찬 조건을 안내해 드립니다.",
   alternates: { canonical: "/apply" },
 };
 
@@ -44,10 +44,10 @@ export default async function ToApply({ searchParams }: { searchParams: SP }) {
       <main>
         <section className="to-page-head">
           <div className="container">
-            <p className="hero-eyebrow">TO 상담신청</p>
-            <h1>써보고 싶은 제품을 골라 주세요</h1>
+            <p className="hero-eyebrow">TO 상담 신청</p>
+            <h1>써 보고 싶은 제품을 골라 주세요</h1>
             <p className="hero-body">
-              채널 정보와 써보고 싶은 브랜드·제품(최대 2곳)을 남겨 주시면, 담당자가 대여 가능 여부와 일정을 확인해 연락드려요. 제품 리스트에서 ♡로 찜해 둔 제품 중에서 고를 수도 있고, 리스트에 없는 제품은 메모에 남겨 주시면 돼요.
+              채널 정보와 써 보고 싶은 브랜드·제품(최대 2곳)을 남겨 주시면, 담당자가 대여 가능 여부와 일정을 확인해 연락드려요. 제품 리스트에서 ♡로 찜해 둔 제품 중에서 고를 수도 있고, 리스트에 없는 제품은 메모에 남겨 주시면 돼요.
             </p>
           </div>
         </section>
@@ -79,7 +79,7 @@ export default async function ToApply({ searchParams }: { searchParams: SP }) {
               </li>
               <li>
                 <b>수령 후 사용</b>
-                <span>별도 요구 없이 편하게 써보세요.</span>
+                <span>별도 요구 없이 편하게 써 보세요.</span>
               </li>
               <li>
                 <b>반납 · 공구 제안</b>

@@ -32,7 +32,7 @@ export default async function ToProducts({ searchParams }: { searchParams: SP })
         <main className="container section">
           <h1 className="h2">TO 제품 리스트</h1>
           <p className="lead" style={{ marginTop: 16 }}>
-            제품 리스트를 잠시 불러오지 못했어요. 잠시 뒤 다시 열어 주세요. 급하시면 <a href="/apply">상담신청</a>으로 남겨 주셔도 돼요.
+            제품 리스트를 잠시 불러오지 못했어요. 잠시 뒤 다시 열어 주세요. 급하시면 <a href="/apply">상담 신청</a>으로 남겨 주셔도 돼요.
           </p>
         </main>
         <ToFooter />
@@ -75,7 +75,7 @@ export default async function ToProducts({ searchParams }: { searchParams: SP })
             <p className="hero-eyebrow">크리에이터 무료 제품 대여</p>
             <h1>TO 제품 리스트</h1>
             <p className="hero-body">
-              브랜드 {brandCount}곳의 제품 {products.length}개를 무료로 써볼 수 있어요. 마음에 드는 제품의 <b>신청하기</b>를 누르면 상담신청서에 바로 담겨요.
+              브랜드 {brandCount}곳의 제품 {products.length}개를 무료로 써 볼 수 있어요. 마음에 드는 제품의 <b>신청하기</b>를 누르면 상담 신청서에 바로 담겨요.
             </p>
             <p className="hero-body to-head-note">
               관심이 있는 제품이 있는데, 리스트에 없다면 브랜드와 제품을 <a href="/apply#f-message">신청서 메모란</a>에 남겨 주세요.

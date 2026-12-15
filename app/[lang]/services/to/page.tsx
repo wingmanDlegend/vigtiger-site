@@ -66,7 +66,7 @@ export default async function ToPage({ params }: Props) {
             <Link href={applyPath(lang, "partner")}>{p.ctaSecondary}</Link>
             {" · "}
             <SiteLink site="partners" path="/login" placement="to_page_hero">
-              {lang === "ko" ? "참여 브랜드 파트너스 로그인 ↗" : "Partners login ↗"}
+              {lang === "ko" ? "TO 파트너스 로그인 ↗" : "TO Partners login ↗"}
             </SiteLink>
           </p>
         </SubHero>
@@ -174,7 +174,7 @@ export default async function ToPage({ params }: Props) {
                     <ArrowUpRight />
                   </SiteLink>
                   <SiteLink site="partners" path="/login" placement="to_page_count" className="link-arrow muted-link">
-                    {lang === "ko" ? "참여 브랜드 파트너스" : "Brand Partners"}
+                    {lang === "ko" ? "TO 파트너스" : "TO Partners"}
                     <ArrowUpRight />
                   </SiteLink>
                 </div>

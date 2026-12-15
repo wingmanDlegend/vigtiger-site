@@ -289,7 +289,7 @@ export function ContactSection({ lang }: { lang: Lang }) {
           <SiteLink site="partners" path="/login" placement="contact" className="contact-family-link">
             <small>{lang === "ko" ? "티오 참여 브랜드 담당자" : "TO brand managers"}</small>
             <b>
-              {lang === "ko" ? "브랜드 파트너스 로그인" : "Brand Partners login (Korean)"}
+              {lang === "ko" ? "TO 파트너스 로그인" : "TO Partners login (Korean)"}
               <ArrowUpRight />
             </b>
           </SiteLink>

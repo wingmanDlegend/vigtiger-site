@@ -77,7 +77,7 @@ export const BRAND_TEXT = {
   ko: {
     eyebrow: "PARTNER BRANDS",
     homeTitle: (n: number) => [`${n}개 브랜드가`, "대범한사람들과 함께합니다"],
-    homeLead: "생활가전부터 식품·헬스케어까지, 크리에이터가 직접 써 보고 소개할 수 있는 브랜드들이 티오(TO)에 참여하고 있어요.",
+    homeLead: "생활가전부터 식품·헬스케어까지, 크리에이터가 직접 써 보고 소개할 수 있는 브랜드가 티오(TO)에 참여하고 있습니다.",
     seeAll: "전체 브랜드 보기",
     dirTitle: "티오 참여 브랜드",
     dirLead: (n: number) => `${n}개 브랜드의 제품을 무료로 대여해 콘텐츠를 만들고, 마음에 들면 공동구매로 이어 갈 수 있어요.`,

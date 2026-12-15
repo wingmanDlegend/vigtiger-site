@@ -84,6 +84,10 @@ export const safeUrl = (u: string) => {
   }
 };
 
+/** 초안 작성 때 붙은 '(짧은 설명)' 같은 꼬리표가 남아 있어도 화면에는 보이지 않게 */
+export const cleanItemTitle = (t: string) =>
+  t.replace(/,\s*(짧은 )?설명\)\s*$/, ")").replace(/\s*\((짧은 설명|설명|제목 없음)\)\s*$/, "").trim();
+
 export const isSlug = (s: string) => /^\d{4}-\d{2}-\d{2}(-\d+)?$/.test(s);
 
 export async function listPublishedInsights(kind?: InsightKind, limit = 60): Promise<InsightPost[]> {

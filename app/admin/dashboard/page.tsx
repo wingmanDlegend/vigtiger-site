@@ -166,7 +166,7 @@ export default async function Dashboard() {
     <>
       <AdminTop current="home" />
       <main className="a-wrap">
-        <PageHead title="전체 업무 현황" desc="오늘 처리할 일과 비즈니스 · 티오 파트너스 · 콘텐츠 숫자를 한눈에 봅니다." />
+        <PageHead title="전체 업무 현황" desc="오늘 처리할 일과 비즈니스, 티오 파트너스, 콘텐츠 숫자를 모아 봐요." />
         {errors.map((e) => (
           <p key={e} className="a-error" role="alert">{e}</p>
         ))}
@@ -207,7 +207,7 @@ export default async function Dashboard() {
         <section className="db-group" aria-label="비즈니스">
           <GroupHead
             title="비즈니스"
-            desc="제휴 신청과 공동구매 — 이번 달과 지난달 비교"
+            desc="제휴 신청과 공동구매를 이번 달과 지난달로 비교해요"
             links={[
               { href: "/dashboard/applications", label: "제휴 신청 현황" },
               { href: "/dashboard/groupbuys", label: "공동구매 현황" },
@@ -289,9 +289,9 @@ export default async function Dashboard() {
               tone={activeBrands.length - withAccount ? "warn" : undefined}
             />
             <Kpi label="이번 달 브랜드 요청" value={`${fmtNum(evIn(thisM, REQUESTS))}건`} delta={delta(evIn(thisM, REQUESTS), evIn(prevM, REQUESTS))} sub={`승인·반려 처리 ${fmtNum(evIn(thisM, DECISIONS))}건`} href="/settings/log" />
-            <Kpi label="이번 달 TO 신청" value={`${fmtNum(appsIn(thisM).filter((a) => a.type === "to").length)}건`} sub="to.vigtiger.com 상담신청" href="/applications?type=to" />
+            <Kpi label="이번 달 TO 신청" value={`${fmtNum(appsIn(thisM).filter((a) => a.type === "to").length)}건`} sub="to.vigtiger.com 상담 신청" href="/applications?type=to" />
             <Kpi
-              label="to 사이트 노출"
+              label="TO 사이트 노출"
               value={`추천 ${fmtNum(livePicks)} · 핫딜 ${fmtNum(liveHots)}`}
               sub={livePicks ? "추천·핫딜 관리하기" : "이번 주 추천이 비어 있어요"}
               href="/to/promo"
