@@ -4,7 +4,7 @@ import type { Lang } from "@/lib/forms";
 import { CONTACT, applyPath, getDict, pagePath } from "@/lib/dictionary";
 import { ArrowRight, ArrowUpRight, Bag, Chat, Mail, Phone } from "./Icons";
 import SiteLink from "./SiteLink";
-import { BRAND_TEXT, BRAND_TOTAL, FEATURED_BRANDS, categoryOf } from "@/lib/brands";
+import { BRAND_CATEGORIES, BRAND_TEXT, BRAND_TOTAL, FEATURED_BRANDS } from "@/lib/brands";
 import { getToCounts } from "@/lib/tosite/data";
 import { brandKey } from "@/lib/partners/model";
 
@@ -337,9 +337,19 @@ export async function BrandsBand({ lang }: { lang: Lang }) {
   const t = BRAND_TEXT[lang];
   const live = await getToCounts();
   const total = live?.brands ?? BRAND_TOTAL;
-  // 주요 브랜드 중 지금 노출 중인 브랜드만
-  const liveNames = live ? new Set(live.groups.flatMap((g) => g.brands).map(brandKey)) : null;
-  const featured = liveNames ? FEATURED_BRANDS.filter((b) => liveNames.has(brandKey(b))) : FEATURED_BRANDS;
+  // 분류별로 묶어서: 잘 알려진 브랜드를 앞에 진하게, 나머지는 '외 N곳'
+  const groups = live
+    ? live.groups.map((g) => ({ key: g.key, label: lang === "ko" ? g.ko : g.en, brands: g.brands }))
+    : BRAND_CATEGORIES.map((c) => ({ key: c.key, label: lang === "ko" ? c.ko : c.en, brands: c.brands }));
+  const featuredKeys = new Set(FEATURED_BRANDS.map(brandKey));
+  const SHOW = 6;
+  const rows = groups
+    .map((g) => {
+      const top = g.brands.filter((b) => featuredKeys.has(brandKey(b)));
+      const ordered = [...top, ...g.brands.filter((b) => !featuredKeys.has(brandKey(b)))];
+      return { ...g, shown: ordered.slice(0, SHOW), top: new Set(top.map(brandKey)), rest: Math.max(0, ordered.length - SHOW) };
+    })
+    .sort((a, b) => b.brands.length - a.brands.length);
   return (
     <section className="brands-band" aria-labelledby="brands-title">
       <div className="container section-tight">
@@ -351,14 +361,26 @@ export async function BrandsBand({ lang }: { lang: Lang }) {
           </div>
           <p className="lead">{t.homeLead}</p>
         </div>
-        <ul className="brand-grid is-featured">
-          {featured.map((b) => (
-            <li key={b}>
-              <b>{b}</b>
-              <small>{lang === "ko" ? categoryOf(b)?.ko : categoryOf(b)?.en}</small>
-            </li>
+        <dl className="brand-index">
+          {rows.map((g) => (
+            <div key={g.key}>
+              <dt>
+                {g.label}
+                <span>{lang === "ko" ? `${g.brands.length}곳` : g.brands.length}</span>
+              </dt>
+              <dd>
+                <ul>
+                  {g.shown.map((b) => (
+                    <li key={b} className={g.top.has(brandKey(b)) ? "is-top" : undefined}>
+                      {b}
+                    </li>
+                  ))}
+                  {g.rest > 0 && <li className="is-rest">{lang === "ko" ? `외 ${g.rest}곳` : `+${g.rest} more`}</li>}
+                </ul>
+              </dd>
+            </div>
           ))}
-        </ul>
+        </dl>
         <Link className="link-arrow" href={`${pagePath(lang, "services/to")}#brands`}>
           {t.seeAll} ({total})
           <ArrowRight size={16} />

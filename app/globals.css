@@ -2241,6 +2241,75 @@ p {
 .brands-head .lead {
   max-width: 460px;
 }
+/* 홈: 분류별 브랜드 목록 */
+.brand-index {
+  margin: 0;
+  border-top: 2px solid var(--ink);
+}
+.brand-index > div {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 8px 32px;
+  align-items: baseline;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+}
+.brand-index dt {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.brand-index dt span {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.brand-index dd {
+  margin: 0;
+}
+.brand-index ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 0;
+  font-size: 17px;
+  line-height: 1.5;
+  color: #6b6760;
+}
+.brand-index li {
+  white-space: nowrap;
+}
+.brand-index li:not(:last-child)::after {
+  content: ",";
+  margin-right: 0.5em;
+}
+.brand-index li:has(+ .is-rest)::after {
+  content: "";
+  margin-right: 0.35em;
+}
+.brand-index li.is-top {
+  color: var(--ink);
+  font-weight: 700;
+}
+.brand-index li.is-rest {
+  color: var(--muted);
+  font-size: 15px;
+}
+@media (max-width: 720px) {
+  .brand-index > div {
+    grid-template-columns: 1fr;
+    padding: 14px 0;
+  }
+  .brand-index ul {
+    font-size: 15px;
+  }
+}
 .brand-grid {
   list-style: none;
   margin: 0;
