@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import "../fonts.css";
 import "../globals.css";
 import "./to.css";
 import Analytics from "@/components/Analytics";
@@ -23,12 +24,6 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, them
 export default function ToSiteLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ko">
-      <head>
-        {/* 기본 글꼴은 Apple SD Gothic Neo. Mac/iOS가 아닌 환경에서 깨지지 않도록 Noto Sans KR을 대체 글꼴로 불러옵니다. */}
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap" />
-      </head>
       <body className="to-body">
         {children}
         <Analytics />

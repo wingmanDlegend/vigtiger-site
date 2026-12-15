@@ -63,7 +63,6 @@ export default async function ShoppingPage({ params }: Props) {
           <div className="container section">
             <div className="split">
               <div className="split-main section-head">
-                <p className="eyebrow">{p.why.eyebrow}</p>
                 <h2 className="h2">{p.why.title}</h2>
                 {p.why.body.map((para) => (
                   <p className="lead" key={para}>
@@ -86,7 +85,6 @@ export default async function ShoppingPage({ params }: Props) {
         {/* 역할 분담 */}
         <section className="container section stack-48">
           <div className="section-head">
-            <p className="eyebrow">{p.roles.eyebrow}</p>
             <h2 className="h2">{p.roles.title}</h2>
           </div>
           <div className="roles">
@@ -113,7 +111,6 @@ export default async function ShoppingPage({ params }: Props) {
         <section className="services">
           <div className="container section stack-48">
             <div className="section-head">
-              <p className="eyebrow">{p.brands.eyebrow}</p>
               <h2 className="h2">{p.brands.title}</h2>
             </div>
             <div className="cards">
@@ -135,7 +132,6 @@ export default async function ShoppingPage({ params }: Props) {
         <section className="container section">
           <div className="split">
             <div className="split-main section-head">
-              <p className="eyebrow">{p.flow.eyebrow}</p>
               <h2 className="h2">{p.flow.title}</h2>
             </div>
             <Steps steps={p.flow.steps} className="split-side" />

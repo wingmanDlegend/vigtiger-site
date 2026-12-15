@@ -267,7 +267,6 @@ export async function TodayIssue() {
       <div className="container section-tight today-in">
         <div className="today-head">
           <div>
-            <p className="eyebrow">TODAY&apos;S ISSUE</p>
             <h2 className="h2" id="today-title">
               오늘의 크리에이터 마케팅 이슈
             </h2>

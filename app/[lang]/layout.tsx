@@ -1,5 +1,7 @@
+import { OG_IMAGES } from "@/lib/meta";
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
+import "../fonts.css";
 import "../globals.css";
 import { LANGS, getDict, isLang } from "@/lib/dictionary";
 import { SITE_URL } from "@/lib/site";
@@ -30,7 +32,9 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
       siteName: lang === "ko" ? "대범한사람들" : "VIGTIGER",
       locale: lang === "ko" ? "ko_KR" : "en_US",
       type: "website",
+      images: OG_IMAGES,
     },
+    twitter: { card: "summary_large_image", images: OG_IMAGES },
   };
 }
 
@@ -51,15 +55,6 @@ export default async function RootLayout({
   if (!isLang(lang)) notFound();
   return (
     <html lang={lang}>
-      <head>
-        {/* 기본 글꼴은 Apple SD Gothic Neo. Mac/iOS가 아닌 환경에서 깨지지 않도록 Noto Sans KR을 대체 글꼴로 불러옵니다. */}
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap"
-        />
-      </head>
       <body>
         {children}
         <Analytics />

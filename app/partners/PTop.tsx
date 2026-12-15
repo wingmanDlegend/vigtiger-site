@@ -1,3 +1,4 @@
+import SideScroll from "@/components/admin/SideScroll";
 import type { Session } from "@/lib/partners/auth";
 import { brandLogoutAction } from "@/components/partners/actions";
 
@@ -38,6 +39,7 @@ export default function PTop({ s, current, brandName }: { s: Session; current: P
         </div>
       </header>
       <aside className="a-side">
+        <SideScroll />
         <nav aria-label="메뉴">
           {NAV.map((g, i) => (
             <div className="a-side-group" key={g.group ?? i}>

@@ -89,7 +89,6 @@ export function ToCta() {
     <section className="to-cta">
       <div className="container to-cta-inner">
         <div>
-          <p className="eyebrow">TRY IT FIRST</p>
           <h2>
             써보고 싶은 제품이 있나요?
             <br />

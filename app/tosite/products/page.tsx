@@ -72,7 +72,7 @@ export default async function ToProducts({ searchParams }: { searchParams: SP })
       <main>
         <section className="to-page-head">
           <div className="container">
-            <p className="hero-eyebrow">TO PRODUCTS</p>
+            <p className="hero-eyebrow">크리에이터 무료 제품 대여</p>
             <h1>TO 제품 리스트</h1>
             <p className="hero-body">
               브랜드 {brandCount}곳의 제품 {products.length}개를 무료로 써볼 수 있어요. 마음에 드는 제품의 <b>신청하기</b>를 누르면 상담신청서에 바로 담겨요.
@@ -91,7 +91,6 @@ export default async function ToProducts({ searchParams }: { searchParams: SP })
         {picks.length > 0 && (
           <section id="picks" className="container to-block" aria-labelledby="picks-title">
             <div className="to-block-head">
-              <p className="eyebrow">THIS WEEK</p>
               <h2 className="h2" id="picks-title">이번 주 추천 제품</h2>
               <p className="lead">대범한사람들 MD가 이번 주에 고른 제품이에요.</p>
             </div>
@@ -107,7 +106,6 @@ export default async function ToProducts({ searchParams }: { searchParams: SP })
           <section id="hot" className="to-hot" aria-labelledby="hot-title">
             <div className="container to-block">
               <div className="to-block-head">
-                <p className="eyebrow">HOT DEAL</p>
                 <h2 className="h2" id="hot-title">핫딜 제품</h2>
                 <p className="lead">지금 조건이 특히 좋은 제품이에요. 기간이 정해진 제품은 마감일까지만 보여요.</p>
               </div>
@@ -122,7 +120,6 @@ export default async function ToProducts({ searchParams }: { searchParams: SP })
 
         <section id="all" className="container to-block" aria-labelledby="all-title">
           <div className="to-block-head">
-            <p className="eyebrow">ALL PRODUCTS</p>
             <h2 className="h2" id="all-title">전체 제품</h2>
           </div>
           <div className="to-filter">

@@ -8,7 +8,7 @@
   --paper: #ffffff;
   --paper-2: #f4f4f2;
   --radius: 18px;
-  --font: "Apple SD Gothic Neo", "AppleSDGothicNeo", "Noto Sans KR", "Malgun Gothic", "맑은 고딕", sans-serif;
+  --font: "Apple SD Gothic Neo", "AppleSDGothicNeo", "Pretendard Variable", "Noto Sans KR", "Malgun Gothic", "맑은 고딕", sans-serif;
 }
 
 *,
@@ -274,23 +274,32 @@ p {
   border-radius: 18px;
   overflow: hidden;
 }
-.mock-head {
+.mock-scene {
   position: absolute;
-  left: 36%;
-  top: 18%;
-  width: 22%;
-  aspect-ratio: 1 / 1;
-  border-radius: 50%;
-  background: #3a3a3a;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
 }
-.mock-body {
+/* 벽 액자 자리 — 그림 속 좌표(1600×900)와 맞춤 */
+.mock-slot {
   position: absolute;
-  left: 27%;
-  top: 52%;
-  width: 40%;
-  height: 60%;
-  border-radius: 40% 40% 0 0;
-  background: #3a3a3a;
+  left: 61.6%;
+  top: 19.6%;
+  width: 28%;
+  height: 37.6%;
+  border: 2px dashed rgba(255, 255, 255, 0.55);
+  border-radius: 6px;
+}
+.mock-slot-tag {
+  position: absolute;
+  left: -2px;
+  bottom: calc(100% + 6px);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  font-size: clamp(10px, 1vw, 12px);
+  font-weight: 700;
+  color: #fff;
+  white-space: nowrap;
 }
 .mock-label {
   position: absolute;
@@ -305,25 +314,53 @@ p {
 }
 .mock-ad {
   position: absolute;
-  right: 5%;
-  top: 30%;
-  width: 32%;
-  padding: 12px 14px;
+  inset: 6px;
+  padding: 10px 12px;
   background: var(--accent);
   color: var(--ink);
-  border-radius: 10px;
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.9);
+  border-radius: 4px;
   display: flex;
   flex-direction: column;
+  justify-content: flex-end;
   gap: 2px;
+  animation: mock-ad-in 0.5s ease-out 0.9s both;
+}
+/* 좁은 화면: 자리 이름표를 액자 아래로 내려 왼쪽 위 이름표와 겹치지 않게 */
+@media (max-width: 560px) {
+  .mock-slot-tag {
+    bottom: auto;
+    top: calc(100% + 4px);
+  }
+  .mock-label {
+    left: 10px;
+    top: 10px;
+    font-size: 11px;
+    padding: 4px 8px;
+  }
+}
+/* 처음 한 번만: 빈 자리 → 광고가 얹힘 */
+@keyframes mock-ad-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mock-ad {
+    animation: none;
+  }
 }
 .mock-ad span:first-child {
-  font-size: 11px;
+  font-size: clamp(9px, 0.9vw, 11px);
   font-weight: 700;
   letter-spacing: 0.06em;
 }
 .mock-ad span:last-child {
-  font-size: clamp(12px, 1.4vw, 15px);
+  font-size: clamp(12px, 1.6vw, 18px);
   font-weight: 900;
   line-height: 1.25;
 }
@@ -431,6 +468,31 @@ p {
 .stats-note {
   font-size: 12px;
   color: #a8a8a8;
+}
+/* 휴대폰: 숫자 4개를 2×2로 */
+@media (max-width: 640px) {
+  .stats-inner {
+    padding-top: 40px;
+    padding-bottom: 32px;
+  }
+  .stats-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px 16px;
+  }
+  .stat {
+    padding-left: 14px;
+    border-left-width: 3px;
+  }
+  .stat dd {
+    font-size: 40px;
+  }
+  .stat dd small {
+    font-size: 18px;
+  }
+  .stat dt {
+    font-size: 13px;
+  }
 }
 
 /* ---------- Sections ---------- */
@@ -1294,6 +1356,16 @@ p {
 .big-stats dt {
   font-size: 16px;
   color: #444444;
+}
+.big-stats dd.big-stat-src {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+.big-stats dd.big-stat-src::after {
+  display: none;
 }
 .big-stats.is-stacked {
   flex: 1 1 340px;
@@ -2696,19 +2768,21 @@ p {
 }
 .family-perks li {
   display: grid;
-  grid-template-columns: 34px 1fr;
-  align-items: baseline;
+  grid-template-columns: 22px 1fr;
+  align-items: start;
   padding: 12px 0;
   border-top: 1px solid #e4e1db;
 }
 .family-perks li:last-child {
   border-bottom: 1px solid #e4e1db;
 }
+/* 순서가 없는 장점 목록이라 번호 대신 표시만 */
 .family-perk-no {
-  font-size: 13px;
-  font-weight: 900;
-  color: var(--accent);
-  letter-spacing: 0.04em;
+  width: 8px;
+  height: 8px;
+  margin-top: 9px;
+  border-radius: 2px;
+  background: var(--accent);
 }
 .family-perks b {
   display: block;

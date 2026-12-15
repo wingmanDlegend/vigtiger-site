@@ -34,8 +34,9 @@ const ko = {
     primary: "크리에이터 상담 신청",
     secondary: "브랜드 광고·입점 문의",
     mock: {
-      alt: "크리에이터 영상 위 지정 영역에 브랜드 광고 소재와 유튜브 쇼핑 버튼이 얹힌 예시 화면",
-      video: "이미 업로드된 크리에이터 영상",
+      alt: "크리에이터 촬영 공간을 그린 예시 그림. 벽의 미리 협의한 자리에 브랜드 광고가 얹히고, 화면 아래에 유튜브 쇼핑 버튼이 붙어 있습니다.",
+      video: "크리에이터 영상 (예시 그림)",
+      slot: "미리 협의한 자리",
       adTag: "AD · 오버레이",
       adTitle: "브랜드 광고 소재",
       shopTitle: "제품 보기",
@@ -222,8 +223,9 @@ const en: Dict = {
     primary: "Apply as a creator",
     secondary: "Advertise or partner with us",
     mock: {
-      alt: "Example frame: a brand ad overlaid on an agreed area of a creator video, with a YouTube Shopping button",
-      video: "A creator's existing video",
+      alt: "Illustration of a creator's filming space: a brand ad placed on a pre-agreed spot on the wall, with a YouTube Shopping button below",
+      video: "Creator video (illustration)",
+      slot: "Pre-agreed spot",
       adTag: "AD · OVERLAY",
       adTitle: "Brand creative",
       shopTitle: "View product",

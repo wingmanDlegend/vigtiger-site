@@ -66,45 +66,14 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
 
         <FamilyCrossroads lang={lang} />
 
-        <section id="about" className="container section stack-48">
-          <div className="section-head">
-            <p className="eyebrow">{t.about.eyebrow}</p>
-            <h2 className="h2">
-              <Lines lines={t.about.title} />
-            </h2>
-            <p className="lead">{t.about.body}</p>
-          </div>
-          <div className="cards">
-            {t.about.cards.map((c) => (
-              <article className="card" key={c.type}>
-                <span className="pill">{c.tag}</span>
-                <h3>
-                  <Lines lines={c.title} />
-                </h3>
-                <ul className="bullets">
-                  {c.points.map((p) => (
-                    <li key={p}>{p}</li>
-                  ))}
-                </ul>
-                <Link className="link-arrow" href={applyPath(lang, c.type)}>
-                  {c.cta}
-                  <ArrowRight />
-                </Link>
-              </article>
-            ))}
-          </div>
-        </section>
-
         <section id="services" className="services">
           <div className="container section services-inner">
             <div className="section-head" style={{ paddingBottom: 16 }}>
-              <p className="eyebrow">{s.eyebrow}</p>
               <h2 className="h2">{s.title}</h2>
             </div>
 
             <article className="service">
               <div className="service-copy">
-                <p className="service-num">{s.advirtual.num}</p>
                 <h3>{s.advirtual.name}</h3>
                 <p className="service-tagline">{s.advirtual.tagline}</p>
                 <p className="service-body">{s.advirtual.body}</p>
@@ -120,7 +89,6 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
 
             <article className="service">
               <div className="service-copy">
-                <p className="service-num">{s.shopping.num}</p>
                 <h3>{s.shopping.name}</h3>
                 <p className="service-tagline">{s.shopping.tagline}</p>
                 <p className="service-body">{s.shopping.body}</p>
@@ -143,7 +111,6 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
 
             <article className="service">
               <div className="service-copy">
-                <p className="service-num">{s.to.num}</p>
                 <h3>{s.to.name}</h3>
                 <p className="service-tagline">{s.to.tagline}</p>
                 <p className="service-body">{s.to.body}</p>

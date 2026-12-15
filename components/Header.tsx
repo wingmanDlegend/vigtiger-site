@@ -27,7 +27,6 @@ export default function Header({ lang, onHome = false }: { lang: Lang; onHome?: 
           },
         ]
       : []),
-    { href: contact, label: t.nav.contact },
   ];
 
   return (

@@ -104,6 +104,64 @@ export default async function Dashboard() {
   const drafts = posts.filter((p) => p.status === "draft").length;
   const recentPosts = posts.filter((p) => p.status === "published").slice(0, 5);
 
+  // 오늘 확인할 일 — 할 일이 있는 것만 크게, 없는 것은 아래 한 줄로
+  const noAccount = activeBrands.length - withAccount;
+  const todos: { key: string; on: boolean; warn?: boolean; href: string; title: string; sub: string; done: string }[] = [
+    {
+      key: "apps",
+      on: newApps.length > 0,
+      warn: true,
+      href: "/applications?status=new",
+      title: `신규 제휴 신청 ${fmtNum(newApps.length)}건`,
+      sub: newApps.length ? `가장 오래된 건 ${kst(newApps[newApps.length - 1].created_at, false)} 접수` : "",
+      done: "제휴 신청",
+    },
+    {
+      key: "settle",
+      on: unsettled.length > 0,
+      warn: true,
+      href: "/groupbuys?unsettled=1",
+      title: `정산 대기 공동구매 ${fmtNum(unsettled.length)}건`,
+      sub: `크리에이터 정산 ${fmtWon(unsettled.reduce((s, g) => s + (g.creator_payout ?? 0), 0))}`,
+      done: "공동구매 정산",
+    },
+    {
+      key: "review",
+      on: toWaiting > 0,
+      warn: true,
+      href: "/to/review",
+      title: `티오 승인 대기 ${fmtNum(toWaiting)}건`,
+      sub: `새 제품 ${toQueue.filter((p) => p.status === "pending").length} · 수정·삭제 ${toQueue.filter((p) => p.status !== "pending").length} · 브랜드 정보 ${toBrandInfo} · 노출 신청 ${toBrandVis}`,
+      done: "티오 승인",
+    },
+    {
+      key: "promo",
+      on: promoReqs.length > 0,
+      warn: true,
+      href: "/to/promo",
+      title: `추천·핫딜 신청 ${fmtNum(promoReqs.length)}건`,
+      sub: "브랜드가 신청한 이번 주 추천·핫딜을 확인해 주세요",
+      done: "추천·핫딜 신청",
+    },
+    ...todayPosts.map(({ k, p }) => ({
+      key: `post-${k}`,
+      on: p?.status === "draft",
+      warn: true,
+      href: p ? `/insights/${p.id}` : `/insights?kind=${k}`,
+      title: `오늘 ${ADMIN_KIND_LABEL[k]} · 검토 대기`,
+      sub: p?.title ?? "",
+      done: `오늘 ${ADMIN_KIND_LABEL[k]}${p ? " (게시됨)" : " (초안 없음)"}`,
+    })),
+    {
+      key: "accounts",
+      on: noAccount > 0,
+      href: "/to/brands",
+      title: `계정 미발급 브랜드 ${fmtNum(noAccount)}곳`,
+      sub: "계정을 발급하면 브랜드가 직접 제품을 등록·수정해요",
+      done: "브랜드 계정 발급",
+    },
+  ];
+
   return (
     <>
       <AdminTop current="home" />
@@ -115,40 +173,34 @@ export default async function Dashboard() {
 
         <section className="a-card a-sec db-todo" aria-label="오늘 할 일">
           <h2>오늘 확인할 일</h2>
-          <ul>
-            <li className={newApps.length ? "is-warn" : ""}>
-              <a href="/applications?status=new">
-                <b>신규 제휴 신청 {fmtNum(newApps.length)}건</b>
-                <span>{newApps.length ? `가장 오래된 건 ${kst(newApps[newApps.length - 1].created_at, false)} 접수` : "모두 처리했어요"}</span>
-              </a>
-            </li>
-            <li className={unsettled.length ? "is-warn" : ""}>
-              <a href="/groupbuys?unsettled=1">
-                <b>정산 대기 공동구매 {fmtNum(unsettled.length)}건</b>
-                <span>{unsettled.length ? `크리에이터 정산 ${fmtWon(unsettled.reduce((s, g) => s + (g.creator_payout ?? 0), 0))}` : "밀린 정산이 없어요"}</span>
-              </a>
-            </li>
-            <li className={toWaiting ? "is-warn" : ""}>
-              <a href="/to/review">
-                <b>티오 승인 대기 {fmtNum(toWaiting)}건</b>
-                <span>{toWaiting ? `새 제품 ${toQueue.filter((p) => p.status === "pending").length} · 수정·삭제 ${toQueue.filter((p) => p.status !== "pending").length} · 브랜드 정보 ${toBrandInfo} · 노출 신청 ${toBrandVis}` : "브랜드 요청을 모두 처리했어요"}</span>
-              </a>
-            </li>
-            <li className={promoReqs.length ? "is-warn" : ""}>
-              <a href="/to/promo">
-                <b>추천·핫딜 신청 {fmtNum(promoReqs.length)}건</b>
-                <span>{promoReqs.length ? "브랜드가 신청한 이번 주 추천·핫딜을 확인해 주세요" : "확인할 신청이 없어요"}</span>
-              </a>
-            </li>
-            {todayPosts.map(({ k, p }) => (
-              <li key={k} className={p?.status === "draft" ? "is-warn" : ""}>
-                <a href={p ? `/insights/${p.id}` : `/insights?kind=${k}`}>
-                  <b>오늘 {ADMIN_KIND_LABEL[k]} · {p ? (p.status === "published" ? "게시됨" : "검토 대기") : "초안 없음"}</b>
-                  <span>{p ? p.title : "평일 아침에 자동으로 만들어져요"}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
+          {todos.some((x) => x.on) ? (
+            <ul>
+              {todos
+                .filter((x) => x.on)
+                .map((x) => (
+                  <li key={x.key} className={x.warn ? "is-warn" : ""}>
+                    <a href={x.href}>
+                      <b>{x.title}</b>
+                      <span>{x.sub}</span>
+                    </a>
+                  </li>
+                ))}
+            </ul>
+          ) : (
+            <p className="a-sub db-todo-clear">지금 처리할 일이 없어요.</p>
+          )}
+          {todos.some((x) => !x.on) && (
+            <p className="db-todo-done">
+              <span>처리 끝</span>
+              {todos
+                .filter((x) => !x.on)
+                .map((x) => (
+                  <a key={x.key} href={x.href}>
+                    {x.done}
+                  </a>
+                ))}
+            </p>
+          )}
         </section>
 
         {/* ---------- 비즈니스 ---------- */}

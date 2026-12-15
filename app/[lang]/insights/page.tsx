@@ -1,3 +1,4 @@
+import { OG_IMAGES } from "@/lib/meta";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -24,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: META.title,
     description: META.description,
     alternates: { canonical: "/insights" },
-    openGraph: { title: META.title, description: META.description, type: "website" },
+    openGraph: { title: META.title, description: META.description, type: "website", images: OG_IMAGES },
   };
 }
 
@@ -39,7 +40,7 @@ export default async function InsightsHome({ params }: Props) {
       <Header lang="ko" />
       <main>
         <SubHero
-          eyebrow="INSIGHTS"
+          eyebrow="인사이트"
           title={["크리에이터 마케팅,", "매일 한눈에"]}
           lead="업계 동향에서는 국내외 인플루언서 마케팅 소식을, Hot Contents에서는 어제 화제가 된 소셜 콘텐츠와 활용 포인트를 매일 정리합니다."
         />
@@ -52,7 +53,6 @@ export default async function InsightsHome({ params }: Props) {
               <div className="container">
                 <div className="insights-head">
                   <div>
-                    <p className="eyebrow">{m.eyebrow}</p>
                     <h2 className="h2" id={`sec-${k}`}>
                       {m.label}
                     </h2>

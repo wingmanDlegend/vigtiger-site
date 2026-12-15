@@ -3,7 +3,7 @@
 .cat-bar { display: flex; flex-wrap: wrap; gap: 12px 20px; justify-content: space-between; align-items: flex-end; }
 .cat-bar .a-sub { max-width: 640px; }
 
-.cat-doc { display: flex; flex-direction: column; gap: 24px; font-family: "Apple SD Gothic Neo", "AppleSDGothicNeo", "Noto Sans KR", "Malgun Gothic", sans-serif; color: #111; }
+.cat-doc { display: flex; flex-direction: column; gap: 24px; font-family: "Apple SD Gothic Neo", "AppleSDGothicNeo", "Pretendard Variable", "Noto Sans KR", "Malgun Gothic", sans-serif; color: #111; }
 .cat-page, .cat-brand { background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); border-radius: 4px; padding: 40px 44px; position: relative; }
 .cat-page::before, .cat-brand::before { content: ""; position: absolute; left: 44px; top: 0; width: 10px; height: 64px; background: #3b5bdb; }
 

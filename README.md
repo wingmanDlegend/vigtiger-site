@@ -184,3 +184,14 @@ Vercel 프로젝트 → Settings → Domains 에서 `vigtiger.com`, `www.vigtige
 - 구글 워크스페이스 Gmail(SMTP + 앱 비밀번호)로 발송: cs@vigtiger.com 계정으로 로그인해 별칭 `no-reply@vigtiger.com` 이름으로 보냄. Vercel 환경변수(Sensitive): `GMAIL_USER`(cs@vigtiger.com), `GMAIL_APP_PASSWORD`. 답장 주소(Reply-To)는 넣지 않음 — no-reply@가 cs@의 별칭이라 답장은 cs@ 받은편지함으로 들어감 (`MAIL_FROM`, `MAIL_REPLY_TO`는 바꿀 때만)
 - 환경변수가 없으면 보내지 않음. 메일이 실패해도 신청은 정상 저장
 - 같은 주소로 1시간에 3건 넘게 들어오면 회신 생략 (남의 주소로 메일을 반복해 보내는 악용 방지)
+
+
+## 화면 개선 (2026-12)
+- **글꼴**: Apple SD Gothic Neo가 기본, 없는 기기(윈도우·안드로이드)에서는 자체 호스팅한 Pretendard(`public/fonts/pretendard`, `app/fonts.css`, OFL)로 보입니다. 구글 폰트 외부 호출은 없앴어요. 맥·아이폰은 Pretendard를 내려받지 않아요(쓰는 글자 범위만 필요할 때 받음).
+- **공유 미리보기 이미지**: 홈페이지 `public/og/vigtiger.png`(`lib/meta.ts`의 `OG_IMAGES`, 페이지별 openGraph에도 넣어야 함), 티오·파트너스·admin은 각 폴더의 `opengraph-image.png`/`twitter-image.png`.
+- **홈 첫 화면 그림**(`MockFrame`): 실제 크리에이터 영상은 저작권 때문에 쓰지 않고 도형으로 그린 촬영 공간 예시 그림. 벽의 빈 액자가 '미리 협의한 자리'이고 광고가 처음 한 번만 얹힘(움직임 줄이기 설정 존중).
+- **홈 구성**: '누구와 일하나요' 카드 섹션은 서비스·문의 섹션과 겹쳐서 뺐고, 상단 메뉴의 '협업 문의'(상담 신청과 같은 곳) 제거. 섹션 위 영어 대문자 소제목 제거.
+- **티오 홈**: 첫 화면 오른쪽에 제품 사진 4장(추천·핫딜과 겹치지 않게, 분류가 다른 제품을 방문마다 무작위), 추천과 핫딜을 각각 표시. 70% 수치는 출처(골드만삭스 리서치, 2023) 표시. 카드의 일련번호는 뺌(신청서 드롭다운에는 그대로).
+- **파트너스 로그인**: 입점 신청 안내·링크와 비밀번호 문의(cs@) 추가.
+- **admin 홈 '오늘 확인할 일'**: 할 일 있는 것만 카드로, 처리 끝난 것은 아래 한 줄. 계정 미발급 브랜드 수 추가.
+- **휴대폰**: 옆으로 미는 메뉴는 오른쪽 끝을 흐리게 하고 지금 메뉴가 보이도록 자동 이동(`components/admin/SideScroll.tsx`), 숫자 카드 2~3열.

@@ -8,7 +8,7 @@ import { TO_URL } from "@/lib/tosite/site";
 import PTop, { PHead } from "./PTop";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "홈" };
+export const metadata: Metadata = { title: { absolute: "홈 · TO 파트너스" } };
 
 const DAY = 86_400_000;
 const fmtNum = (n: number) => n.toLocaleString("ko-KR");
@@ -152,8 +152,11 @@ export default async function PartnersHome({ searchParams }: { searchParams: Pro
           )}
         </section>
 
-        <section className="a-card a-sec" aria-labelledby="ph-how">
-          <h2 id="ph-how">TO 파트너스는 이렇게 진행돼요</h2>
+        {/* 처음(등록한 제품이 없을 때)만 펼쳐 두고, 그다음부터는 접어 둠 */}
+        <details className="a-card a-sec ph-how" open={products.length === 0}>
+          <summary>
+            <h2>TO 파트너스는 이렇게 진행돼요</h2>
+          </summary>
           <ol className="ph-steps">
             <li>
               <b>제품 등록</b>
@@ -175,7 +178,7 @@ export default async function PartnersHome({ searchParams }: { searchParams: Pro
           <p className="a-sub">
             궁금한 점은 <a href="mailto:cs@vigtiger.com">cs@vigtiger.com</a>으로 보내 주세요.
           </p>
-        </section>
+        </details>
       </main>
     </>
   );

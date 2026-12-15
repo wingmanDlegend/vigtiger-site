@@ -1,3 +1,4 @@
+import SideScroll from "@/components/admin/SideScroll";
 import { adminLogoutAction } from "@/components/partners/actions";
 import { adminSession } from "@/lib/admin/auth";
 import { ADMIN_NAV, navBadges, type NavKey } from "@/lib/admin/nav";
@@ -39,6 +40,7 @@ export default async function AdminTop({ current }: { current: NavKey }) {
         </div>
       </header>
       <aside className="a-side">
+        <SideScroll />
         <nav aria-label="관리자 메뉴">
           {ADMIN_NAV.map((g, i) => (
             <div className="a-side-group" key={g.group ?? i}>

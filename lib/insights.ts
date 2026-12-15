@@ -16,7 +16,7 @@ export const KIND_META: Record<
   trends: {
     label: "업계 동향",
     path: "/insights/trends",
-    eyebrow: "INSIGHTS · 업계 동향",
+    eyebrow: "인사이트 · 업계 동향",
     title: ["인플루언서 마케팅,", "오늘의 흐름"],
     lead: "국내외 인플루언서·크리에이터 마케팅 소식을 매일 골라 핵심만 정리합니다. 원문은 각 기사 링크에서 확인하세요.",
     metaTitle: "업계 동향 — 오늘의 인플루언서 마케팅",
@@ -26,7 +26,7 @@ export const KIND_META: Record<
   hot: {
     label: "Hot Contents",
     path: "/insights/hot",
-    eyebrow: "INSIGHTS · HOT CONTENTS",
+    eyebrow: "인사이트 · Hot Contents",
     title: ["어제 가장 뜨거웠던", "소셜 콘텐츠"],
     lead: "유튜브·인스타그램·틱톡·X에서 어제 화제가 된 콘텐츠를 골라, 왜 떴는지와 브랜드·크리에이터가 참고할 포인트를 정리합니다.",
     metaTitle: "Hot Contents — 어제의 화제 소셜 콘텐츠",

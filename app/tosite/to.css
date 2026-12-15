@@ -22,6 +22,74 @@
   font-weight: 800;
 }
 
+/* 첫 화면 제품 사진 */
+.to-shelf ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.to-shelf a {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-decoration: none;
+  color: var(--ink);
+}
+.to-shelf img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 12px;
+  background: var(--paper);
+}
+.to-shelf a span {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+.to-shelf a small {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.to-shelf a:hover img {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.to-shelf-foot {
+  margin: 14px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.to-shelf-foot b {
+  color: var(--ink);
+}
+.to-name-note {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0;
+}
+@media (max-width: 640px) {
+  .to-shelf ul {
+    gap: 10px;
+  }
+  .to-shelf a span {
+    font-size: 13px;
+  }
+}
+.to-home-group + .to-home-group {
+  padding-top: 0;
+}
+
 /* 첫 화면 숫자 */
 .to-live {
   display: flex;

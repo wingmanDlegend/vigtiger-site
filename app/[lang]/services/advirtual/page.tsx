@@ -42,7 +42,6 @@ export default async function AdvirtualPage({ params }: Props) {
         <section className="services">
           <div className="container section stack-48">
             <div className="section-head">
-              <p className="eyebrow">{p.how.eyebrow}</p>
               <h2 className="h2">{p.how.title}</h2>
             </div>
             <ol className="flow">
@@ -68,7 +67,6 @@ export default async function AdvirtualPage({ params }: Props) {
         {/* 광고주 */}
         <section className="container section stack-48">
           <div className="section-head">
-            <p className="eyebrow">{p.advertiser.eyebrow}</p>
             <h2 className="h2">{p.advertiser.title}</h2>
           </div>
           <div className="split">
@@ -111,7 +109,6 @@ export default async function AdvirtualPage({ params }: Props) {
         {/* 진행 프로세스 */}
         <section className="container section stack-48">
           <div className="section-head">
-            <p className="eyebrow">{p.process.eyebrow}</p>
             <h2 className="h2">{p.process.title}</h2>
             <p className="lead">{p.process.body}</p>
           </div>

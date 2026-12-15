@@ -48,7 +48,6 @@ export default function ToAbout() {
         <section className="services">
           <div className="container section stack-48">
             <div className="section-head">
-              <p className="eyebrow">{p.why.eyebrow}</p>
               <h2 className="h2">{p.why.title}</h2>
               <p className="lead">{p.why.body}</p>
             </div>
@@ -66,7 +65,6 @@ export default function ToAbout() {
 
         <section className="container section stack-48">
           <div className="section-head">
-            <p className="eyebrow">SERVICES</p>
             <h2 className="h2">{p.whatTitle}</h2>
             <p className="lead">{p.whatLead}</p>
           </div>
@@ -89,7 +87,6 @@ export default function ToAbout() {
 
         <section className="container" style={{ paddingBottom: 48 }}>
           <div className="section-head">
-            <p className="eyebrow">GROWTH</p>
             <h2 className="h2">{p.growthTitle}</h2>
             <p className="lead">{p.growthBody}</p>
           </div>

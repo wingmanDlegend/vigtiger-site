@@ -128,7 +128,6 @@ export async function FamilyCrossroads({ lang, placement = "home" }: { lang: Lan
   return (
     <section className="container section family" aria-labelledby={`family-title-${placement}`}>
       <div className="section-head">
-        <p className="eyebrow">{t.eyebrow}</p>
         <h2 className="h2" id={`family-title-${placement}`}>
           {t.title[0]}
           <br />
@@ -182,9 +181,9 @@ export async function FamilyCrossroads({ lang, placement = "home" }: { lang: Lan
           <h3>{t.pTitle}</h3>
           <p className="family-plead">{t.pLead}</p>
           <ul className="family-perks">
-            {t.pPoints.map((x, i) => (
+            {t.pPoints.map((x) => (
               <li key={x.k}>
-                <span className="family-perk-no" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+                <span className="family-perk-no" aria-hidden="true" />
                 <span>
                   <b>{x.k}</b>
                   <small>{x.v}</small>

@@ -28,7 +28,6 @@ export default function ProductCard({ p, brand, variant }: { p: PubProduct; bran
           {p.rental && <span className="tp-chip is-rental">대여 가능</span>}
           {p.sponsor && <span className="tp-chip is-sponsor">협찬 가능</span>}
           {variant === "hot" && p.hot_until && <span className="tp-chip is-until">~{md(p.hot_until)}까지</span>}
-          {p.serial && <span className="tp-serial">{p.serial}</span>}
         </div>
         <div className="tp-actions">
           <a className="tp-apply" href={applyHref(p)} aria-label={`${p.name} 신청하기`}>

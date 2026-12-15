@@ -18,7 +18,12 @@
 .p-login-head .a-mark { flex: none; width: 36px; height: 36px; font-size: 13px; }
 .p-form { display: flex; flex-direction: column; gap: 8px; }
 .p-form .a-btn { justify-content: center; margin-top: 6px; }
-.p-login-foot { border-top: 1px solid var(--line); padding-top: 12px; font-size: 12px; }
+.p-login-foot { border-top: 1px solid var(--line); padding-top: 12px; font-size: 12px; display: flex; flex-direction: column; gap: 14px; }
+.p-login-foot p { margin: 0; }
+.p-login-join { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: 10px; background: #fff6f0; border: 1px solid #f6d9c6; }
+.p-login-join b { font-size: 14px; color: var(--ink); }
+.p-login-join span { font-size: 13px; color: var(--muted); }
+.p-login-join .a-btn { align-self: flex-start; margin-top: 6px; }
 .a-top .a-mark { font-size: 11px; letter-spacing: -0.02em; }
 
 /* 목록 */
@@ -219,7 +224,20 @@
 .ph-status-body span { font-size: 13px; color: var(--muted); }
 .ph-status-link { font-size: 13px; font-weight: 800; white-space: nowrap; }
 .ph-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-@media (max-width: 700px) { .ph-kpis { grid-template-columns: 1fr; } }
+/* 휴대폰: 숫자 3개를 한 줄에, 설명 줄은 숨김 */
+@media (max-width: 700px) {
+  .ph-kpis { gap: 8px; }
+  .ph-kpis .db-kpi { padding: 12px; }
+  .ph-kpis .db-kpi-sub { display: none; }
+  .ph-kpis .db-kpi-label { font-size: 11px; line-height: 1.35; }
+  .ph-kpis .db-kpi-value { font-size: 18px; }
+}
+.ph-how summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ph-how summary::-webkit-details-marker { display: none; }
+.ph-how summary::after { content: "펼치기"; font-size: 12px; font-weight: 700; color: var(--muted); }
+.ph-how[open] summary::after { content: "접기"; }
+.ph-how summary h2 { margin: 0; }
+.ph-how[open] summary { margin-bottom: 14px; }
 .ph-feed li > div { display: flex; flex-direction: column; min-width: 0; }
 .ph-feed b { font-weight: 700; font-size: 14px; }
 .ph-feed .ph-good { color: #11552a; }

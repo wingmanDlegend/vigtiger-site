@@ -76,7 +76,6 @@ export default async function ToPage({ params }: Props) {
           <div className="container section">
             <div className="split">
               <div className="split-main section-head">
-                <p className="eyebrow">{p.why.eyebrow}</p>
                 <h2 className="h2">{p.why.title}</h2>
                 {p.why.body.map((para) => (
                   <p className="lead" key={para}>
@@ -86,6 +85,8 @@ export default async function ToPage({ params }: Props) {
               </div>
               <dl className="big-stats is-stacked">
                 <div>
+                  {/* 세로 순서가 거꾸로 쌓이므로 출처를 맨 앞에 둡니다 (화면에서는 맨 아래) */}
+                  <dd className="big-stat-src">{p.why.stat.source}</dd>
                   <dt>{p.why.stat.label}</dt>
                   <dd>{p.why.stat.value}</dd>
                 </div>
@@ -97,7 +98,6 @@ export default async function ToPage({ params }: Props) {
         {/* 세 가지 조건 */}
         <section className="container section stack-48">
           <div className="section-head">
-            <p className="eyebrow">{p.pillars.eyebrow}</p>
             <h2 className="h2">{p.pillars.title}</h2>
           </div>
           <ol className="pillars">
@@ -117,7 +117,6 @@ export default async function ToPage({ params }: Props) {
         <section className="services">
           <div className="container section stack-48">
             <div className="section-head">
-              <p className="eyebrow">{p.diff.eyebrow}</p>
               <h2 className="h2">{p.diff.title}</h2>
             </div>
             <div className="cards">
@@ -135,7 +134,6 @@ export default async function ToPage({ params }: Props) {
         <section id="brands" className="services brand-dir-section" aria-labelledby="brand-dir-title">
           <div className="container section stack-48">
             <div className="section-head">
-              <p className="eyebrow">{BRAND_TEXT[lang].eyebrow}</p>
               <h2 className="h2" id="brand-dir-title">
                 {BRAND_TEXT[lang].dirTitle}
               </h2>
