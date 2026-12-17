@@ -3,7 +3,7 @@ import { cfg } from "./db";
 
 // 관리자 메뉴 정보구조(IA)와 처리할 일 배지
 export type NavKey =
-  | "home" | "applications" | "groupbuys" | "trends" | "hot"
+  | "home" | "applications" | "groupbuys" | "trends" | "hot" | "tomail"
   | "to-home" | "to-review" | "to-products" | "to-brands" | "to-catalog" | "to-promo"
   | "accounts" | "log" | "password";
 
@@ -32,6 +32,7 @@ export const ADMIN_NAV: { group?: string; items: { key: NavKey; label: string; h
     items: [
       { key: "trends", label: "업계 동향", href: "/insights?kind=trends" },
       { key: "hot", label: "핫 콘텐츠", href: "/insights?kind=hot" },
+      { key: "tomail", label: "TO 제안 메일", href: "/mails" },
     ],
   },
   {
@@ -57,7 +58,7 @@ export async function navBadges(): Promise<Partial<Record<NavKey, number>>> {
       });
       return Number(res.headers.get("content-range")?.split("/")[1] ?? 0) || 0;
     };
-    const [applications, groupbuys, trends, hot, toProducts, toBrands, toVis, toPromo] = await Promise.all([
+    const [applications, groupbuys, trends, hot, toProducts, toBrands, toVis, toPromo, tomail] = await Promise.all([
       count("applications?select=id&status=eq.new"),
       count("groupbuys?select=id&status=eq.done&settled=is.false"),
       count("insight_posts?select=id&status=eq.draft&kind=eq.trends"),
@@ -66,8 +67,9 @@ export async function navBadges(): Promise<Partial<Record<NavKey, number>>> {
       count("partner_brands?select=id&pending_changes=not.is.null"),
       count("partner_brands?select=id&visibility_request=not.is.null"),
       count("to_promo_requests?select=id&status=eq.pending"),
+      count("to_mails?select=id&status=eq.draft"),
     ]);
-    return { applications, groupbuys, trends, hot, "to-review": toProducts + toBrands + toVis, "to-promo": toPromo };
+    return { applications, groupbuys, trends, hot, "to-review": toProducts + toBrands + toVis, "to-promo": toPromo, tomail };
   } catch {
     return {};
   }

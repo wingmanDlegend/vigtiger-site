@@ -1,0 +1,31 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { createDraftAction } from "./actions";
+
+export default function CreateDraftButton({ sendDate, ai }: { sendDate: string; ai: boolean }) {
+  const [pending, start] = useTransition();
+  const [msg, setMsg] = useState("");
+  const router = useRouter();
+  return (
+    <div className="tm-next-row">
+      <button
+        type="button"
+        className="a-btn"
+        disabled={pending}
+        onClick={() =>
+          start(async () => {
+            setMsg("");
+            const r = await createDraftAction(sendDate);
+            if (r.ok && r.id) router.push(`/mails/${r.id}`);
+            else setMsg(r.message);
+          })
+        }
+      >
+        {pending ? (ai ? "AI가 고르는 중… (1분 안팎)" : "만드는 중…") : ai ? "지금 AI 초안 만들기" : "빈 초안 만들기"}
+      </button>
+      {msg && <span className="a-error" role="alert">{msg}</span>}
+    </div>
+  );
+}

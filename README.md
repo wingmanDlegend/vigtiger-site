@@ -202,3 +202,15 @@ Vercel 프로젝트 → Settings → Domains 에서 `vigtiger.com`, `www.vigtige
 - 링크: 홈 애드버추얼 블록("자세히 보기" 옆), `/services/advirtual` 히어로 버튼 아래. 한국어 페이지는 한글판, 영어 페이지는 영문판.
 - 받는 파일 이름은 `next.config.ts` headers의 Content-Disposition에서 정합니다(한글판: 애드버추얼_상품소개서.pdf).
 - 원본은 Claude 슬라이드 "애드버추얼 상품소개서" / "Advirtual Product Introduction (English)". 슬라이드를 고치면 PDF로 내보내 같은 이름으로 덮어쓰고, 용량이 바뀌면 `lib/brochure.ts`의 size도 고칩니다.
+
+## TO 제안 메일 (티오픽, 2026-12)
+
+관리 사이트 **콘텐츠 › TO 제안 메일**(`/mails`). 매월 둘째·넷째 화요일에 크리에이터에게 스티비로 보내는 제품 제안 메일의 초안을 만듭니다.
+
+- 일정: 발송일 5일 전 목요일 09:07(한국 시간) 버셀 예약 실행(`vercel.json` schedules `tomail-draft` → `/api/tomail-draft`)이 그 회차 초안을 만듭니다. 이미 있으면 건너뜀. 슬랙 알림(SLACK_WEBHOOK_URL).
+- AI: 클로드 API(`ANTHROPIC_API_KEY`, 모델은 `TOMAIL_MODEL`, 기본 claude-sonnet-5-5). AI는 주제·제품(P번호로만)·문구만 JSON으로 주고, 메일 모양과 링크는 `lib/tomail/render.ts`가 만듭니다.
+- 후보 점수(`lib/tomail/candidates.ts`): 최근 90일 상담 신청 횟수, 새 제품(21일), 핫딜, 이번 주 추천. 직전 3회 메일에 들어간 제품은 제외.
+- 메일 HTML: 스티비 "HTML 에디터로 만들기"용. `<style>`을 못 써서 휴대폰 기준 한 겹 표·인라인 스타일. 치환자 `$%unsubscribe%$`, `$%permalink%$`, 미리 보기 문구 `id="$stb-htmlv3$"`.
+- 이미지: 제품 사진 `/mail-img/<제품id>.jpg`(webp→jpg), 회차 대표 이미지 자동 `/mail-img/hero/<id>_<id>_<id>.jpg`(제품 3개 콜라주) 또는 직접 올린 이미지(Supabase partners/tomail/).
+- 보안: `CRON_SECRET`이 있으면 예약 실행 요청의 Bearer 확인, 없으면 vercel-cron 요청만 받음(같은 회차는 한 번만 만들어짐).
+- 테이블: `to_mails` (send_date 고유, status draft/ready/sent, doc jsonb).

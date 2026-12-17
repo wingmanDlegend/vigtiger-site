@@ -14,6 +14,8 @@ import { eventLabel } from "../to/events";
 import AdminTop from "../AdminTop";
 import { PageHead } from "../SubNav";
 import { ADMIN_KIND_LABEL } from "@/lib/admin/nav";
+import { listMails, type ToMail } from "@/lib/tomail/db";
+import { koDate, nextSendDate } from "@/lib/tomail/schedule";
 
 export const dynamic = "force-dynamic";
 
@@ -48,7 +50,7 @@ function GroupHead({ title, desc, links }: { title: string; desc: string; links:
 
 export default async function Dashboard() {
   if (!(await isAuthed())) redirect("/login");
-  const [[apps, e1], [gbs, e2], [posts, e3], [toQueue, e4], [toBrandReq], [brands], [products], [users], [events], [promoReqs]] = await Promise.all([
+  const [[apps, e1], [gbs, e2], [posts, e3], [toQueue, e4], [toBrandReq], [brands], [products], [users], [events], [promoReqs], [mails]] = await Promise.all([
     safe<ApplicationLite[]>(listAllApplicationsLite(), []),
     safe<GroupBuy[]>(listGroupbuys(), []),
     safe<InsightPost[]>(listInsights(), []),
@@ -59,6 +61,7 @@ export default async function Dashboard() {
     safe<PartnerUser[]>(listUsers(), []),
     safe<PartnerEvent[]>(listEvents({ limit: 500 }), []),
     safe<PromoRequest[]>(listPromoRequests({ status: "pending" }), []),
+    safe<ToMail[]>(listMails(10), []),
   ]);
   const errors = [e1, e2, e3, e4].filter(Boolean);
 
@@ -143,6 +146,19 @@ export default async function Dashboard() {
       sub: "브랜드가 신청한 이번 주 추천·핫딜을 확인해 주세요",
       done: "추천·핫딜 신청",
     },
+    (() => {
+      const next = nextSendDate(today);
+      const m = mails.find((x) => x.send_date === next);
+      return {
+        key: "tomail",
+        on: m?.status === "draft",
+        warn: true,
+        href: m ? `/mails/${m.id}` : "/mails",
+        title: `TO 제안 메일 검토 · ${koDate(next)} 발송`,
+        sub: m?.subject ?? "",
+        done: `다음 TO 제안 메일 (${koDate(next)})${m ? (m.status === "draft" ? "" : " 검토 끝") : " 초안 전"}`,
+      };
+    })(),
     ...todayPosts.map(({ k, p }) => ({
       key: `post-${k}`,
       on: p?.status === "draft",

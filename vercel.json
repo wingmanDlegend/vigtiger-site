@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "schedules": {
+    "tomail-draft": {
+      "schedule": "7 9 * * 4",
+      "timezone": "Asia/Seoul",
+      "path": "/api/tomail-draft",
+      "requestMethod": "POST"
+    }
+  }
+}

@@ -8,6 +8,7 @@ const BADGE_TITLE: Partial<Record<NavKey, string>> = {
   groupbuys: "정산 대기",
   trends: "검토 대기 초안",
   hot: "검토 대기 초안",
+  tomail: "검토 대기 메일 초안",
   "to-review": "승인 대기 요청",
   "to-promo": "브랜드 추천·핫딜 신청",
 };
