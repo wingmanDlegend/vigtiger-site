@@ -1,4 +1,5 @@
 import "server-only";
+import { jsonrepair } from "jsonrepair";
 import { cfg } from "@/lib/admin/db";
 import type { Candidate } from "./candidates";
 import { GREETING, type DocItem, type MailDocData, type ToMail } from "./db";
@@ -46,7 +47,7 @@ const STYLE = `
 `;
 
 const OUTPUT = `
-[제출] 완성한 초안은 submit 도구로 제출합니다. 각 항목의 뜻은 아래와 같습니다.
+[제출] 완성한 초안은 아래 모양의 JSON으로 답합니다. 각 항목의 뜻은 아래와 같습니다.
 {
   "label": "머리말 오른쪽 문구 (기본은 주어진 회차 이름, 특집이면 '12월 연말 특집'처럼)",
   "subject": "메일 제목",
@@ -84,7 +85,7 @@ function candidateLines(cands: Candidate[]) {
   });
 }
 
-// AI는 정해진 도구(submit) 하나로만 답하게 합니다 → 응답이 항상 올바른 JSON 객체로 옴 (따옴표 등으로 형식이 깨지지 않음)
+// AI 답의 JSON 모양 (구조화 출력 schema)
 const ITEM_SCHEMA = {
   type: "object",
   properties: {
@@ -94,6 +95,7 @@ const ITEM_SCHEMA = {
     why: { type: "string", description: "고른 이유 한 문장 (관리자만 봄)" },
   },
   required: ["ref", "tag", "desc", "why"],
+  additionalProperties: false,
 };
 const DRAFT_SCHEMA = {
   type: "object",
@@ -110,58 +112,65 @@ const DRAFT_SCHEMA = {
         type: "object",
         properties: { title: { type: "string" }, desc: { type: "string" }, items: { type: "array", items: ITEM_SCHEMA } },
         required: ["title", "desc", "items"],
+        additionalProperties: false,
       },
     },
     closingTitle: { type: "string" },
     closingBody: { type: "string" },
     note: { type: "string" },
   },
-  required: ["subject", "preheader", "heroTitle", "heroSub", "intro", "sections", "closingTitle", "closingBody", "note"],
+  required: ["label", "subject", "preheader", "heroTitle", "heroSub", "intro", "sections", "closingTitle", "closingBody", "note"],
+  additionalProperties: false,
 };
 
+async function post(body: Record<string, unknown>) {
+  const key = process.env.ANTHROPIC_API_KEY;
+  if (!key) throw new Error("클로드 API 키(ANTHROPIC_API_KEY)가 아직 버셀 환경 변수에 없습니다.");
+  return fetch(`${process.env.ANTHROPIC_BASE_URL || "https://api.anthropic.com"}/v1/messages`, {
+    method: "POST",
+    headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+    body: JSON.stringify(body),
+    cache: "no-store",
+    signal: AbortSignal.timeout(240_000),
+  }).catch((e: unknown) => {
+    throw new Error(e instanceof Error && e.name === "TimeoutError" ? "클로드 API 응답이 4분 안에 오지 않았어요. 잠시 뒤 다시 시도해 주세요." : `클로드 API에 연결하지 못했어요: ${e instanceof Error ? e.message : e}`);
+  });
+}
+
+async function fail(res: Response): Promise<never> {
+  const t = (await res.text()).slice(0, 400);
+  const hint =
+    res.status === 401 ? " · 키가 맞지 않아요. 버셀 환경 변수의 ANTHROPIC_API_KEY를 확인해 주세요."
+    : res.status === 400 && /credit|balance/i.test(t) ? " · 콘솔의 사용 크레딧(결제)이 부족해요."
+    : res.status === 404 ? ` · 모델 이름(${MODEL})을 찾지 못했어요.`
+    : res.status === 429 || res.status === 529 ? " · 요청이 몰렸어요. 잠시 뒤 다시 시도해 주세요."
+    : "";
+  throw new Error(`클로드 API 호출 실패 (${res.status})${hint} ${t}`);
+}
+
+/**
+ * AI 답을 정해진 JSON 모양(schema)으로 받습니다.
+ * 1) 구조화 출력(output_config.format)으로 요청 → 항상 올바른 JSON
+ * 2) 그 요청 방식이 거절되면(400) 일반 요청으로 다시 받고, 깨진 JSON은 고쳐서 읽음
+ */
 async function callClaude(
   system: string,
   user: string,
   schema: Record<string, unknown>,
   maxTokens = 8000,
 ): Promise<{ data: Record<string, unknown>; usage: unknown }> {
-  const key = process.env.ANTHROPIC_API_KEY;
-  if (!key) throw new Error("클로드 API 키(ANTHROPIC_API_KEY)가 아직 버셀 환경 변수에 없습니다.");
-  const res = await fetch(`${process.env.ANTHROPIC_BASE_URL || "https://api.anthropic.com"}/v1/messages`, {
-    method: "POST",
-    headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-    body: JSON.stringify({
-      model: MODEL,
-      max_tokens: maxTokens,
-      system,
-      messages: [{ role: "user", content: user }],
-      tools: [{ name: "submit", description: "완성한 결과를 제출합니다.", input_schema: schema }],
-      tool_choice: { type: "tool", name: "submit" },
-    }),
-    cache: "no-store",
-    signal: AbortSignal.timeout(240_000),
-  }).catch((e: unknown) => {
-    throw new Error(e instanceof Error && e.name === "TimeoutError" ? "클로드 API 응답이 4분 안에 오지 않았어요. 잠시 뒤 다시 시도해 주세요." : `클로드 API에 연결하지 못했어요: ${e instanceof Error ? e.message : e}`);
-  });
-  if (!res.ok) {
-    const t = (await res.text()).slice(0, 400);
-    const hint =
-      res.status === 401 ? " · 키가 맞지 않아요. 버셀 환경 변수의 ANTHROPIC_API_KEY를 확인해 주세요."
-      : res.status === 400 && /credit|balance/i.test(t) ? " · 콘솔의 사용 크레딧(결제)이 부족해요."
-      : res.status === 404 ? ` · 모델 이름(${MODEL})을 찾지 못했어요.`
-      : res.status === 429 || res.status === 529 ? " · 요청이 몰렸어요. 잠시 뒤 다시 시도해 주세요."
-      : "";
-    throw new Error(`클로드 API 호출 실패 (${res.status})${hint} ${t}`);
+  const base = { model: MODEL, max_tokens: maxTokens, system, messages: [{ role: "user", content: user }] };
+  let res = await post({ ...base, output_config: { format: { type: "json_schema", schema } } });
+  if (res.status === 400) {
+    const t = await res.clone().text();
+    if (/output_config|json_schema|format/i.test(t) && !/credit|balance/i.test(t)) {
+      res = await post({ ...base, system: `${system}\n\n[중요] 답은 JSON 객체 하나만 출력합니다. 문자열 안의 큰따옴표는 \\" 로 씁니다. 설명이나 코드 블록 표시는 쓰지 않습니다.` });
+    }
   }
-  const j = (await res.json()) as {
-    content?: { type: string; text?: string; name?: string; input?: Record<string, unknown> }[];
-    usage?: unknown;
-    stop_reason?: string;
-  };
+  if (!res.ok) await fail(res);
+  const j = (await res.json()) as { content?: { type: string; text?: string }[]; usage?: unknown; stop_reason?: string };
   if (j.stop_reason === "max_tokens") throw new Error("AI 답이 너무 길어 중간에 끊겼어요. 다시 만들어 주세요.");
-  const tool = (j.content ?? []).find((b) => b.type === "tool_use" && b.input);
-  if (tool?.input) return { data: tool.input, usage: j.usage };
-  // 혹시 도구 없이 글로 답하면 글 속 JSON을 읽어 봄
+  if (j.stop_reason === "refusal") throw new Error("AI가 이번 요청에 답하지 않았어요. 요청 문구를 바꿔 다시 만들어 주세요.");
   const text = (j.content ?? []).filter((b) => b.type === "text").map((b) => b.text ?? "").join("");
   return { data: parseJson(text), usage: j.usage };
 }
@@ -170,10 +179,15 @@ function parseJson(text: string): Record<string, unknown> {
   const a = text.indexOf("{");
   const b = text.lastIndexOf("}");
   if (a < 0 || b <= a) throw new Error("AI 응답에서 내용을 찾지 못했습니다. 다시 만들어 주세요.");
+  const raw = text.slice(a, b + 1);
   try {
-    return JSON.parse(text.slice(a, b + 1));
+    return JSON.parse(raw);
   } catch {
-    throw new Error("AI 응답을 읽지 못했습니다(형식 오류). 다시 만들어 주세요.");
+    try {
+      return JSON.parse(jsonrepair(raw)); // 따옴표·쉼표가 빠진 답 고쳐 읽기
+    } catch {
+      throw new Error("AI 응답을 읽지 못했습니다(형식 오류). 다시 만들어 주세요.");
+    }
   }
 }
 
@@ -295,7 +309,7 @@ export async function replaceItem(args: {
   const inMail = new Set(args.doc.sections.flatMap((s) => s.items.map((i) => i.productId)));
   const pool = args.candidates.filter((c) => !c.recentlyMailed && !inMail.has(c.id));
   const byRef = new Map(pool.map((c, i) => [`P${i + 1}`, c]));
-  const system = `당신은 (주)대범한사람들 티오팀의 뉴스레터 편집자입니다.\n${STYLE}\n[제출] 고른 제품을 submit 도구로 제출합니다: ref(P번호), tag(장면 한 줄), desc(두 문장 소개), why(고른 이유 한 문장)`;
+  const system = `당신은 (주)대범한사람들 티오팀의 뉴스레터 편집자입니다.\n${STYLE}\n[제출] 고른 제품을 JSON으로 답합니다: ref(P번호), tag(장면 한 줄), desc(두 문장 소개), why(고른 이유 한 문장)`;
   const user = `발송일: ${koDate(args.sendDate)}
 메일 주제: ${args.doc.heroTitle.replace(/\n/g, " ")}
 바꿀 섹션: "${sec.title}" (${sec.desc})
