@@ -4,7 +4,8 @@ import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import type { DocItem, HeroMode, MailDocData, MailStatus, ToMail } from "@/lib/tomail/db";
 import { buildMailHtml, heroOf } from "@/lib/tomail/build";
 import { MAIL_STATE, mailState } from "@/lib/tomail/state";
-import { deleteMailAction, regenerateAction, replaceItemAction, saveMailAction, uploadHeroAction } from "../actions";
+import { kst } from "@/lib/admin/format";
+import { applyPicksAction, deleteMailAction, regenerateAction, replaceItemAction, saveMailAction, uploadHeroAction } from "../actions";
 
 export type PickCandidate = {
   id: string;
@@ -30,7 +31,7 @@ async function safe<T extends { ok: boolean; message: string }>(p: Promise<T>): 
 }
 
 
-export default function MailEditor({ mail, candidates, ai }: { mail: ToMail; candidates: PickCandidate[]; ai: boolean }) {
+export default function MailEditor({ mail, candidates, ai, pickCount }: { mail: ToMail; candidates: PickCandidate[]; ai: boolean; pickCount: number }) {
   const [subject, setSubject] = useState(mail.subject);
   const [doc, setDoc] = useState<MailDocData>(mail.doc);
   const [note, setNote] = useState(mail.ai_note);
@@ -45,6 +46,10 @@ export default function MailEditor({ mail, candidates, ai }: { mail: ToMail; can
   const [pending, start] = useTransition();
   const [asking, setAsking] = useState(false);
   const [askRegen, setAskRegen] = useState(false);
+  const [askSent, setAskSent] = useState(false);
+  const [askPicks, setAskPicks] = useState(false);
+  const [replacePicks, setReplacePicks] = useState(true);
+  const [picksAt, setPicksAt] = useState<string | null>(mail.picks_applied_at ?? null);
   const frame = useRef<HTMLIFrameElement>(null);
 
   const html = useMemo(() => buildMailHtml(mail.send_date, doc), [mail.send_date, doc]);
@@ -103,14 +108,16 @@ export default function MailEditor({ mail, candidates, ai }: { mail: ToMail; can
     setQ("");
   };
 
-  function save(next?: MailStatus) {
+  function save(next?: MailStatus, opts: { replacePicks?: boolean } = {}) {
     setMsg(null);
+    setAskSent(false);
     start(async () => {
-      const r = await safe(saveMailAction(mail.id, subject, doc, next));
+      const r = await safe(saveMailAction(mail.id, subject, doc, next, opts));
       setMsg(r);
+      if ("status" in r && r.status) setStatus(r.status);
+      if ("picksAppliedAt" in r && r.picksAppliedAt) setPicksAt(r.picksAppliedAt);
       if (r.ok && "status" in r) {
         setDirty(false);
-        if (r.status) setStatus(r.status);
       }
     });
   }
@@ -364,11 +371,59 @@ export default function MailEditor({ mail, candidates, ai }: { mail: ToMail; can
           {status === "draft" && (
             <button type="button" className="a-btn is-ghost" onClick={() => save("ready")} disabled={locked} style={{ justifyContent: "center" }}>저장하고 검토 끝으로 표시</button>
           )}
-          {status === "ready" && (
-            <>
-              <button type="button" className="a-btn is-ghost" onClick={() => save("sent")} disabled={locked} style={{ justifyContent: "center" }}>발송함으로 표시</button>
-              <p className="a-sub">스티비로 보낸 뒤에 눌러 주세요. 이 회차 제품은 다음 3회 동안 AI 추천에서 빠져요.</p>
-            </>
+          {status === "ready" && !askSent && (
+            <button type="button" className="a-btn is-ghost" onClick={() => setAskSent(true)} disabled={locked} style={{ justifyContent: "center" }}>발송함으로 표시</button>
+          )}
+          {status === "ready" && askSent && (
+            <div className="tm-confirm" role="group" aria-label="발송함 표시 확인">
+              <p><b>스티비로 보낸 뒤에 표시해 주세요.</b> 이 회차 제품은 다음 3회 동안 AI 추천에서 빠져요.</p>
+              <label className="tm-check tm-check-top">
+                <input type="checkbox" checked={replacePicks} onChange={(e) => setReplacePicks(e.target.checked)} />
+                <span>
+                  TO 사이트 ‘이번 주 추천’을 이 메일 제품 {total}개로 바꾸기
+                  <small>{pickCount ? `지금 추천 중인 제품 ${pickCount}개는 내려가요. ` : ""}핫딜은 그대로예요.</small>
+                </span>
+              </label>
+              <div className="a-row">
+                <button type="button" className="a-btn" onClick={() => save("sent", { replacePicks })} disabled={locked}>{replacePicks ? "발송함 표시하고 추천 바꾸기" : "발송함으로 표시"}</button>
+                <button type="button" className="a-btn is-ghost" onClick={() => setAskSent(false)}>아직 안 보냈어요</button>
+              </div>
+            </div>
+          )}
+          {status === "sent" && (
+            <div className="tm-picks-state">
+              {picksAt ? <p className="tm-picked">TO 이번 주 추천에 올림 · {kst(picksAt)}</p> : <p className="a-sub">아직 TO 이번 주 추천에 올리지 않았어요.</p>}
+              {!askPicks ? (
+                <button type="button" className="a-btn is-ghost" disabled={locked} style={{ justifyContent: "center" }} onClick={() => setAskPicks(true)}>
+                  {picksAt ? "TO 추천으로 다시 올리기" : "TO 추천으로 올리기"}
+                </button>
+              ) : (
+                <div className="tm-confirm" role="group" aria-label="TO 추천 교체 확인">
+                  <p>
+                    <b>TO 사이트 ‘이번 주 추천’을 이 메일 제품 {total}개로 바꿀까요?</b> {pickCount ? `지금 추천 중인 제품 ${pickCount}개는 내려가요. ` : ""}핫딜은 그대로예요.
+                  </p>
+                  <div className="a-row">
+                    <button
+                      type="button"
+                      className="a-btn"
+                      disabled={locked}
+                      onClick={() => {
+                        setMsg(null);
+                        setAskPicks(false);
+                        start(async () => {
+                          const r = await safe(applyPicksAction(mail.id));
+                          setMsg(r);
+                          if (r.ok) setPicksAt(new Date().toISOString());
+                        });
+                      }}
+                    >
+                      추천 바꾸기
+                    </button>
+                    <button type="button" className="a-btn is-ghost" onClick={() => setAskPicks(false)}>그대로 두기</button>
+                  </div>
+                </div>
+              )}
+            </div>
           )}
           {status !== "draft" && (
             <button type="button" className="a-btn is-ghost" onClick={() => save("draft")} disabled={locked} style={{ justifyContent: "center" }}>검토 대기로 되돌리기</button>

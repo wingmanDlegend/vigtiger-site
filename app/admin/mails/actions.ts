@@ -2,7 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { isAuthed } from "@/lib/admin/auth";
+import { adminSession, isAuthed } from "@/lib/admin/auth";
+import { actorOf } from "@/lib/partners/auth";
+import { applyMailPicks } from "@/lib/tomail/picks";
 import { aiConfigured, replaceItem } from "@/lib/tomail/ai";
 import { loadCandidates } from "@/lib/tomail/candidates";
 import { cleanDoc, deleteMail, getMail, patchMail, type DocItem, type MailDocData, type MailStatus } from "@/lib/tomail/db";
@@ -13,6 +15,16 @@ type Result = { ok: boolean; message: string };
 
 async function guard() {
   if (!(await isAuthed())) redirect("/login");
+}
+
+async function actor() {
+  const s = await adminSession();
+  return s ? actorOf(s) : { actor_id: null, actor_label: "관리자" };
+}
+
+/** 추천 교체 결과 문구 */
+function picksMsg(r: { applied: number; removed: number; skipped: number }) {
+  return `TO 사이트 이번 주 추천을 이 메일 제품 ${r.applied}개로 바꿨어요.${r.removed ? ` 기존 추천 ${r.removed}개는 내렸어요.` : ""}${r.skipped ? ` 지금 티오에 보이지 않는 제품 ${r.skipped}개는 건너뛰었어요.` : ""}`;
 }
 
 const errMsg = (e: unknown, fallback: string) => {
@@ -38,7 +50,13 @@ export async function createDraftAction(sendDate: string): Promise<Result & { id
 }
 
 /** 내용 저장 (+ 선택: 상태 바꾸기) */
-export async function saveMailAction(id: string, subject: string, doc: MailDocData, status?: MailStatus): Promise<Result & { status?: MailStatus }> {
+export async function saveMailAction(
+  id: string,
+  subject: string,
+  doc: MailDocData,
+  status?: MailStatus,
+  opts: { replacePicks?: boolean } = {},
+): Promise<Result & { status?: MailStatus; picksAppliedAt?: string }> {
   await guard();
   try {
     const before = await getMail(id);
@@ -56,6 +74,14 @@ export async function saveMailAction(id: string, subject: string, doc: MailDocDa
     }
     const after = await patchMail(id, patch);
     revalidatePath("/admin/mails");
+    if (status === "sent" && opts.replacePicks) {
+      try {
+        const r = await applyMailPicks(after, await actor());
+        return { ok: true, message: `발송함으로 표시했어요. ${picksMsg(r)}`, status: after.status, picksAppliedAt: new Date().toISOString() };
+      } catch (e) {
+        return { ok: false, message: `발송함으로는 표시했지만 추천은 바꾸지 못했어요. ${errMsg(e, "")}`, status: after.status };
+      }
+    }
     const message =
       status === "ready" ? "저장하고 검토 끝으로 표시했어요." : status === "sent" ? "발송함으로 표시했어요. 다음 회차부터 이 제품들은 빠져요." : status === "draft" ? "검토 대기로 되돌렸어요." : "저장했어요.";
     return { ok: true, message, status: after.status };
@@ -109,18 +135,38 @@ export async function deleteMailAction(id: string, stay = false): Promise<Result
   redirect("/mails?deleted=1");
 }
 
-/** 목록에서 바로 "발송함으로 표시" (내용은 그대로) */
-export async function markSentAction(id: string): Promise<Result> {
+/** 목록에서 바로 "발송함으로 표시" (내용은 그대로). replacePicks면 TO 이번 주 추천도 이 회차 제품으로 교체 */
+export async function markSentAction(id: string, replacePicks = true): Promise<Result> {
   await guard();
   try {
     const m = await getMail(id);
     if (!m) return { ok: false, message: "회차를 찾을 수 없습니다." };
     if (!m.subject || (m.doc?.sections ?? []).every((s) => !s.items?.length)) return { ok: false, message: "제목과 제품이 있어야 발송함으로 표시할 수 있어요. 먼저 수정해 주세요." };
-    await patchMail(id, { status: "sent", sent_at: m.sent_at ?? new Date().toISOString() });
+    const after = await patchMail(id, { status: "sent", sent_at: m.sent_at ?? new Date().toISOString() });
     revalidatePath("/admin/mails");
-    return { ok: true, message: "발송함으로 표시했어요. 다음 회차부터 이 제품들은 빠져요." };
+    if (!replacePicks) return { ok: true, message: "발송함으로 표시했어요. 다음 회차부터 이 제품들은 빠져요." };
+    try {
+      const r = await applyMailPicks(after, await actor());
+      return { ok: true, message: `발송함으로 표시했어요. ${picksMsg(r)}` };
+    } catch (e) {
+      return { ok: false, message: `발송함으로는 표시했지만 추천은 바꾸지 못했어요. ${errMsg(e, "")} ‘TO 추천으로 올리기’로 다시 시도할 수 있어요.` };
+    }
   } catch (e) {
     return { ok: false, message: errMsg(e, "표시하지 못했습니다.") };
+  }
+}
+
+/** 이미 보낸 회차의 제품으로 TO 이번 주 추천 교체 (다시 올리기) */
+export async function applyPicksAction(id: string): Promise<Result> {
+  await guard();
+  try {
+    const m = await getMail(id);
+    if (!m) return { ok: false, message: "회차를 찾을 수 없습니다." };
+    const r = await applyMailPicks(m, await actor());
+    revalidatePath("/admin/mails");
+    return { ok: true, message: picksMsg(r) };
+  } catch (e) {
+    return { ok: false, message: errMsg(e, "추천을 바꾸지 못했습니다.") };
   }
 }
 

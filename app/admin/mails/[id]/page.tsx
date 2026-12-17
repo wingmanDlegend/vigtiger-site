@@ -5,6 +5,7 @@ import { aiConfigured } from "@/lib/tomail/ai";
 import { loadCandidates, type Candidate } from "@/lib/tomail/candidates";
 import { getMail } from "@/lib/tomail/db";
 import { koDate } from "@/lib/tomail/schedule";
+import { currentPickCount } from "@/lib/tomail/picks";
 import AdminTop from "../../AdminTop";
 import MailEditor, { type PickCandidate } from "./MailEditor";
 
@@ -42,7 +43,7 @@ export default async function AdminMailEdit({ params }: { params: Promise<{ id: 
           만든 시각 {kst(m.created_at)} · 마지막 수정 {kst(m.updated_at)}
           {m.sent_at && <> · 발송 표시 {kst(m.sent_at)}</>}
         </p>
-        <MailEditor mail={m} candidates={picks} ai={aiConfigured()} />
+        <MailEditor mail={m} candidates={picks} ai={aiConfigured()} pickCount={await currentPickCount()} />
       </main>
     </>
   );

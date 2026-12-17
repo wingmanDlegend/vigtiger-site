@@ -352,3 +352,8 @@ a.db-kpi:hover { border-color: #b9b4ac; }
   .tm-table .tm-td-mail, .tm-table .tm-act-cell { grid-column: 1 / -1; }
   .tm-table .a-empty { grid-column: 1 / -1; }
 }
+.tm-check-top { align-items: flex-start; min-height: 0; font-weight: 700; }
+.tm-check-top input { margin-top: 2px; flex: none; }
+.tm-check small { display: block; font-weight: 500; color: var(--muted); font-size: 12px; margin-top: 2px; }
+.tm-picked { font-size: 12px; color: #11552a; font-weight: 700; margin-top: 4px; }
+.tm-picks-state { display: flex; flex-direction: column; gap: 6px; }

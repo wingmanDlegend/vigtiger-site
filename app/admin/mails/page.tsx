@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { isAuthed } from "@/lib/admin/auth";
 import { kst } from "@/lib/admin/format";
 import { aiConfigured } from "@/lib/tomail/ai";
+import { currentPickCount } from "@/lib/tomail/picks";
 import { listMails, type ToMail } from "@/lib/tomail/db";
 import { itemCount, lastError, MAIL_STATE, mailState } from "@/lib/tomail/state";
 import MailActions from "./MailActions";
@@ -35,6 +36,7 @@ export default async function AdminMails({ searchParams }: { searchParams: Promi
   const drafts = rows.filter((r) => mailState(r) === "draft").length;
   const blanks = rows.filter((r) => ["empty", "failed"].includes(mailState(r))).length;
   const ai = aiConfigured();
+  const pickCount = await currentPickCount();
 
   return (
     <>
@@ -88,7 +90,7 @@ export default async function AdminMails({ searchParams }: { searchParams: Promi
                         {u.mail.subject && <span className="tm-next-subject">{u.mail.subject}</span>}
                       </p>
                       {lastError(u.mail) && mailState(u.mail) === "failed" && <p className="tm-fail">실패 이유: {lastError(u.mail)}</p>}
-                      <MailActions mail={u.mail} ai={ai} dateLabel={shortDate(u.date)} />
+                      <MailActions mail={u.mail} ai={ai} dateLabel={shortDate(u.date)} pickCount={pickCount} />
                     </>
                   ) : (
                     <CreateDraftButton sendDate={u.date} ai={ai} />
@@ -129,12 +131,13 @@ export default async function AdminMails({ searchParams }: { searchParams: Promi
                           {n ? `제품 ${n}개 · ` : ""}마지막 수정 {kst(r.updated_at)}
                         </p>
                         {err && <p className="tm-fail">실패 이유: {err}</p>}
+                        {r.picks_applied_at && <p className="tm-picked">TO 이번 주 추천에 올림 · {kst(r.picks_applied_at)}</p>}
                       </td>
                       <td className="tm-td-state">
                         <span className="a-badge" style={{ background: b.bg, color: b.fg }}>{b.label}</span>
                       </td>
                       <td className="tm-act-cell">
-                        <MailActions mail={r} ai={ai} dateLabel={shortDate(r.send_date)} />
+                        <MailActions mail={r} ai={ai} dateLabel={shortDate(r.send_date)} pickCount={pickCount} />
                       </td>
                     </tr>
                   );

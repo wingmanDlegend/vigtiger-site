@@ -41,6 +41,7 @@ export type ToMail = {
   created_at: string;
   updated_at: string;
   sent_at: string | null;
+  picks_applied_at?: string | null; // 이 회차 제품으로 TO 이번 주 추천을 교체한 시각
 };
 
 export const MAIL_STATUS_LABEL: Record<MailStatus, { label: string; bg: string; fg: string }> = {
