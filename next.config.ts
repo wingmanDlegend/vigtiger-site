@@ -32,7 +32,18 @@ const nextConfig: NextConfig = {
     ];
   },
   async headers() {
-    return [{ source: "/:path*", has: PRIVATE_HOST, headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] }];
+    return [
+      { source: "/:path*", has: PRIVATE_HOST, headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
+      // 상품소개서 PDF: 받을 때 파일 이름을 한글/영문으로 정해 줍니다.
+      {
+        source: "/files/advirtual-brochure-ko.pdf",
+        headers: [{ key: "Content-Disposition", value: "attachment; filename=\"Advirtual_Brochure_KO.pdf\"; filename*=UTF-8''%EC%95%A0%EB%93%9C%EB%B2%84%EC%B6%94%EC%96%BC_%EC%83%81%ED%92%88%EC%86%8C%EA%B0%9C%EC%84%9C.pdf" }],
+      },
+      {
+        source: "/files/advirtual-brochure-en.pdf",
+        headers: [{ key: "Content-Disposition", value: "attachment; filename=\"Advirtual_Product_Introduction.pdf\"" }],
+      },
+    ];
   },
   async redirects() {
     return [

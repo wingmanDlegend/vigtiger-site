@@ -195,3 +195,10 @@ Vercel 프로젝트 → Settings → Domains 에서 `vigtiger.com`, `www.vigtige
 - **파트너스 로그인**: 입점 신청 안내·링크와 비밀번호 문의(cs@) 추가.
 - **admin 홈 '오늘 확인할 일'**: 할 일 있는 것만 카드로, 처리 끝난 것은 아래 한 줄. 계정 미발급 브랜드 수 추가.
 - **휴대폰**: 옆으로 미는 메뉴는 오른쪽 끝을 흐리게 하고 지금 메뉴가 보이도록 자동 이동(`components/admin/SideScroll.tsx`), 숫자 카드 2~3열.
+
+## 애드버추얼 상품소개서 PDF (2026-12)
+
+- 파일: `public/files/advirtual-brochure-ko.pdf`, `public/files/advirtual-brochure-en.pdf`
+- 링크: 홈 애드버추얼 블록("자세히 보기" 옆), `/services/advirtual` 히어로 버튼 아래. 한국어 페이지는 한글판, 영어 페이지는 영문판.
+- 받는 파일 이름은 `next.config.ts` headers의 Content-Disposition에서 정합니다(한글판: 애드버추얼_상품소개서.pdf).
+- 원본은 Claude 슬라이드 "애드버추얼 상품소개서" / "Advirtual Product Introduction (English)". 슬라이드를 고치면 PDF로 내보내 같은 이름으로 덮어쓰고, 용량이 바뀌면 `lib/brochure.ts`의 size도 고칩니다.

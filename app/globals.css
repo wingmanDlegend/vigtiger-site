@@ -211,6 +211,23 @@ p {
   font-size: 15px;
 }
 
+.service-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 28px;
+}
+.link-download small {
+  display: inline-block;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.hero-download {
+  margin-top: 14px;
+}
+
 /* ---------- Hero ---------- */
 .hero {
   padding-top: 88px;

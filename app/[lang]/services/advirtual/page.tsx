@@ -3,7 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import { ArrowRight } from "@/components/Icons";
+import { ArrowRight, Download } from "@/components/Icons";
+import { ADVIRTUAL_BROCHURE } from "@/lib/brochure";
 import { AdvirtualChart, ContactSection, MockFrame, SubHero } from "@/components/Sections";
 import { applyPath, isLang } from "@/lib/dictionary";
 import { getPages } from "@/lib/pages";
@@ -36,6 +37,11 @@ export default async function AdvirtualPage({ params }: Props) {
               {p.ctaSecondary}
             </Link>
           </div>
+          <a className="link-arrow link-download hero-download" href={ADVIRTUAL_BROCHURE[lang].href} download={ADVIRTUAL_BROCHURE[lang].file}>
+            <Download />
+            {ADVIRTUAL_BROCHURE[lang].label}
+            <small>{ADVIRTUAL_BROCHURE[lang].size}</small>
+          </a>
         </SubHero>
 
         {/* 작동 방식 */}

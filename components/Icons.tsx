@@ -57,3 +57,11 @@ export const Check = ({ size = 26 }: P) => (
     <path d="M5 12.5l4.5 4.5L19 7.5" />
   </svg>
 );
+
+export const Download = ({ size = 16 }: P) => (
+  <svg {...base(size)} strokeWidth={2.4}>
+    <path d="M12 4v11" />
+    <path d="M7 10l5 5 5-5" />
+    <path d="M5 20h14" />
+  </svg>
+);

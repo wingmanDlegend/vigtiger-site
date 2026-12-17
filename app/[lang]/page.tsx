@@ -2,7 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import { ArrowRight, ArrowUpRight } from "@/components/Icons";
+import { ArrowRight, ArrowUpRight, Download } from "@/components/Icons";
+import { ADVIRTUAL_BROCHURE } from "@/lib/brochure";
 import {
   AdvirtualChart,
   BrandsBand,
@@ -82,7 +83,14 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
                     <li key={p}>{p}</li>
                   ))}
                 </ul>
-                <More href={pagePath(lang, "services/advirtual")} />
+                <div className="service-links">
+                  <More href={pagePath(lang, "services/advirtual")} />
+                  <a className="link-arrow link-download" href={ADVIRTUAL_BROCHURE[lang].href} download={ADVIRTUAL_BROCHURE[lang].file}>
+                    <Download />
+                    {ADVIRTUAL_BROCHURE[lang].label}
+                    <small>{ADVIRTUAL_BROCHURE[lang].size}</small>
+                  </a>
+                </div>
               </div>
               <AdvirtualChart lang={lang} />
             </article>
