@@ -131,9 +131,9 @@ async function post(body: Record<string, unknown>) {
     headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
     body: JSON.stringify(body),
     cache: "no-store",
-    signal: AbortSignal.timeout(240_000),
+    signal: AbortSignal.timeout(270_000),
   }).catch((e: unknown) => {
-    throw new Error(e instanceof Error && e.name === "TimeoutError" ? "클로드 API 응답이 4분 안에 오지 않았어요. 잠시 뒤 다시 시도해 주세요." : `클로드 API에 연결하지 못했어요: ${e instanceof Error ? e.message : e}`);
+    throw new Error(e instanceof Error && e.name === "TimeoutError" ? "클로드 API 응답이 4분 30초 안에 오지 않았어요. 잠시 뒤 다시 시도해 주세요." : `클로드 API에 연결하지 못했어요: ${e instanceof Error ? e.message : e}`);
   });
 }
 
@@ -157,19 +157,26 @@ async function callClaude(
   system: string,
   user: string,
   schema: Record<string, unknown>,
-  maxTokens = 8000,
+  maxTokens = 32000,
 ): Promise<{ data: Record<string, unknown>; usage: unknown }> {
   const base = { model: MODEL, max_tokens: maxTokens, system, messages: [{ role: "user", content: user }] };
-  let res = await post({ ...base, output_config: { format: { type: "json_schema", schema } } });
+  // 이 모델은 답하기 전에 스스로 생각(thinking)하고, 그 분량도 max_tokens에 포함됨 → 생각 강도를 medium으로 두고 여유 있게 잡음
+  const effort = process.env.TOMAIL_EFFORT || "medium";
+  let res = await post({ ...base, output_config: { effort, format: { type: "json_schema", schema } } });
   if (res.status === 400) {
     const t = await res.clone().text();
-    if (/output_config|json_schema|format/i.test(t) && !/credit|balance/i.test(t)) {
-      res = await post({ ...base, system: `${system}\n\n[중요] 답은 JSON 객체 하나만 출력합니다. 문자열 안의 큰따옴표는 \\" 로 씁니다. 설명이나 코드 블록 표시는 쓰지 않습니다.` });
+    if (/output_config|json_schema|format|effort/i.test(t) && !/credit|balance/i.test(t)) {
+      const oc = /effort/i.test(t) ? {} : { output_config: { effort } };
+      res = await post({ ...base, ...oc, system: `${system}\n\n[중요] 답은 JSON 객체 하나만 출력합니다. 문자열 안의 큰따옴표는 \\" 로 씁니다. 설명이나 코드 블록 표시는 쓰지 않습니다.` });
     }
   }
   if (!res.ok) await fail(res);
-  const j = (await res.json()) as { content?: { type: string; text?: string }[]; usage?: unknown; stop_reason?: string };
-  if (j.stop_reason === "max_tokens") throw new Error("AI 답이 너무 길어 중간에 끊겼어요. 다시 만들어 주세요.");
+  const j = (await res.json()) as { content?: { type: string; text?: string }[]; usage?: { output_tokens?: number }; stop_reason?: string };
+  if (j.stop_reason === "max_tokens") {
+    const kinds = (j.content ?? []).map((b) => b.type).join(",");
+    console.error("[tomail] max_tokens", MODEL, j.usage, kinds);
+    throw new Error(`AI 답이 너무 길어 중간에 끊겼어요(출력 ${j.usage?.output_tokens ?? "?"}토큰, ${kinds || "내용 없음"}). 다시 만들어 주세요.`);
+  }
   if (j.stop_reason === "refusal") throw new Error("AI가 이번 요청에 답하지 않았어요. 요청 문구를 바꿔 다시 만들어 주세요.");
   const text = (j.content ?? []).filter((b) => b.type === "text").map((b) => b.text ?? "").join("");
   return { data: parseJson(text), usage: j.usage };
@@ -318,7 +325,7 @@ export async function replaceItem(args: {
 
 이 섹션 주제에 어울리는 다른 제품 하나를 아래 목록에서 골라 주세요. 이미 메일에 있는 브랜드는 되도록 피합니다.
 ${candidateLines(pool).join("\n")}`;
-  const { data } = await callClaude(system, user, ITEM_SCHEMA, 1500);
+  const { data } = await callClaude(system, user, ITEM_SCHEMA, 8000);
   const item = toItem(data, byRef, new Set());
   if (!item) throw new Error("AI가 고른 제품을 찾지 못했습니다. 다시 시도해 주세요.");
   return item;
