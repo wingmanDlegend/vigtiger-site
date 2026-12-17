@@ -92,10 +92,19 @@ async function callClaude(system: string, user: string, maxTokens = 8000): Promi
     headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
     body: JSON.stringify({ model: MODEL, max_tokens: maxTokens, system, messages: [{ role: "user", content: user }] }),
     cache: "no-store",
+    signal: AbortSignal.timeout(240_000),
+  }).catch((e: unknown) => {
+    throw new Error(e instanceof Error && e.name === "TimeoutError" ? "클로드 API 응답이 4분 안에 오지 않았어요. 잠시 뒤 다시 시도해 주세요." : `클로드 API에 연결하지 못했어요: ${e instanceof Error ? e.message : e}`);
   });
   if (!res.ok) {
-    const t = (await res.text()).slice(0, 300);
-    throw new Error(`클로드 API 호출 실패 (${res.status}): ${t}`);
+    const t = (await res.text()).slice(0, 400);
+    const hint =
+      res.status === 401 ? " · 키가 맞지 않아요. 버셀 환경 변수의 ANTHROPIC_API_KEY를 확인해 주세요."
+      : res.status === 400 && /credit|balance/i.test(t) ? " · 콘솔의 사용 크레딧(결제)이 부족해요."
+      : res.status === 404 ? ` · 모델 이름(${MODEL})을 찾지 못했어요.`
+      : res.status === 429 || res.status === 529 ? " · 요청이 몰렸어요. 잠시 뒤 다시 시도해 주세요."
+      : "";
+    throw new Error(`클로드 API 호출 실패 (${res.status})${hint} ${t}`);
   }
   const j = (await res.json()) as { content?: { type: string; text?: string }[]; usage?: unknown };
   const text = (j.content ?? []).filter((b) => b.type === "text").map((b) => b.text ?? "").join("");
@@ -106,7 +115,11 @@ function parseJson(text: string): Record<string, unknown> {
   const a = text.indexOf("{");
   const b = text.lastIndexOf("}");
   if (a < 0 || b <= a) throw new Error("AI 응답에서 JSON을 찾지 못했습니다.");
-  return JSON.parse(text.slice(a, b + 1));
+  try {
+    return JSON.parse(text.slice(a, b + 1));
+  } catch {
+    throw new Error("AI 응답을 읽지 못했습니다(형식 오류). 다시 만들어 주세요.");
+  }
 }
 
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/\r/g, "").trim().slice(0, max) : "");

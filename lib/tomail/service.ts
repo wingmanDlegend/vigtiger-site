@@ -18,8 +18,16 @@ export async function draftFor(sendDate: string, opts: { instruction?: string; o
   if (!mail) mail = await createMail({ send_date: sendDate, doc: emptyDoc(label), subject: "" });
   if (!aiConfigured()) return { mail, ai: false };
 
-  const [candidates, recent] = await Promise.all([loadCandidates(sendDate), recentMailsBefore(sendDate, 3).catch(() => [])]);
-  const r = await generateDraft({ sendDate, label, candidates, recent, instruction: opts.instruction });
-  mail = await patchMail(mail.id, { subject: r.subject, doc: r.doc, ai_note: r.note, ai_meta: { ...r.meta, instruction: opts.instruction || null } });
-  return { mail, ai: true };
+  try {
+    const [candidates, recent] = await Promise.all([loadCandidates(sendDate), recentMailsBefore(sendDate, 3).catch(() => [])]);
+    const r = await generateDraft({ sendDate, label, candidates, recent, instruction: opts.instruction });
+    mail = await patchMail(mail.id, { subject: r.subject, doc: r.doc, ai_note: r.note, ai_meta: { ...r.meta, instruction: opts.instruction || null } });
+    return { mail, ai: true };
+  } catch (e) {
+    const message = e instanceof Error ? e.message : String(e);
+    console.error("[tomail] AI 초안 실패", sendDate, message);
+    // 실패 이유를 회차에 남겨 편집 화면에서 보이게 함
+    await patchMail(mail.id, { ai_meta: { ...(mail.ai_meta ?? {}), error: message.slice(0, 500), error_at: new Date().toISOString() } }).catch(() => {});
+    throw e;
+  }
 }

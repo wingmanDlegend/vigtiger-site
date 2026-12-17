@@ -17,9 +17,17 @@ export default function CreateDraftButton({ sendDate, ai }: { sendDate: string; 
         onClick={() =>
           start(async () => {
             setMsg("");
-            const r = await createDraftAction(sendDate);
-            if (r.ok && r.id) router.push(`/mails/${r.id}`);
-            else setMsg(r.message);
+            try {
+              const r = await createDraftAction(sendDate);
+              if (r.ok && r.id) router.push(`/mails/${r.id}`);
+              else {
+                setMsg(r.message);
+                router.refresh();
+              }
+            } catch {
+              setMsg("서버 응답이 끊겼어요. 시간이 오래 걸렸을 수 있어요. 목록을 새로 고친 뒤 회차를 열어 확인해 주세요.");
+              router.refresh();
+            }
           })
         }
       >

@@ -15,7 +15,10 @@ async function guard() {
   if (!(await isAuthed())) redirect("/login");
 }
 
-const errMsg = (e: unknown, fallback: string) => (e instanceof Error ? e.message : fallback);
+const errMsg = (e: unknown, fallback: string) => {
+  console.error("[tomail]", e);
+  return e instanceof Error ? e.message : fallback;
+};
 
 /** 목록에서 "초안 만들기" */
 export async function createDraftAction(sendDate: string): Promise<Result & { id?: string }> {

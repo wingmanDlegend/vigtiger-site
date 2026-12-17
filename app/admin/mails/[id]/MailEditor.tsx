@@ -18,6 +18,16 @@ export type PickCandidate = {
 
 type Msg = { ok: boolean; message: string } | null;
 
+const CUT = { ok: false, message: "서버 응답이 끊겼어요. 시간이 오래 걸렸을 수 있어요. 새로 고침 후 다시 확인해 주세요." };
+/** 서버 작업이 예외로 끝나도(시간 초과·연결 끊김) 화면이 깨지지 않게 */
+async function safe<T extends { ok: boolean; message: string }>(p: Promise<T>): Promise<T | typeof CUT> {
+  try {
+    return await p;
+  } catch {
+    return CUT;
+  }
+}
+
 const STATUS: Record<MailStatus, { label: string; bg: string; fg: string }> = {
   draft: { label: "검토 대기", bg: "#fff1e6", fg: "#a12a00" },
   ready: { label: "검토 끝", bg: "#e8efff", fg: "#1c3fb8" },
@@ -54,10 +64,10 @@ export default function MailEditor({ mail, candidates, ai }: { mail: ToMail; can
     const fd = new FormData();
     fd.set("file", file);
     start(async () => {
-      const r = await uploadHeroAction(fd);
+      const r = await safe(uploadHeroAction(fd));
       setBusy("");
       setMsg(r);
-      if (r.ok && r.url) edit({ hero: { ...hero, mode: "custom", url: r.url } });
+      if (r.ok && "url" in r && r.url) edit({ hero: { ...hero, mode: "custom", url: r.url } });
     });
   }
 
@@ -99,9 +109,9 @@ export default function MailEditor({ mail, candidates, ai }: { mail: ToMail; can
   function save(next?: MailStatus) {
     setMsg(null);
     start(async () => {
-      const r = await saveMailAction(mail.id, subject, doc, next);
+      const r = await safe(saveMailAction(mail.id, subject, doc, next));
       setMsg(r);
-      if (r.ok) {
+      if (r.ok && "status" in r) {
         setDirty(false);
         if (r.status) setStatus(r.status);
       }
@@ -113,10 +123,10 @@ export default function MailEditor({ mail, candidates, ai }: { mail: ToMail; can
     setMsg(null);
     setBusy("all");
     start(async () => {
-      const r = await regenerateAction(mail.id, instruction);
+      const r = await safe(regenerateAction(mail.id, instruction));
       setBusy("");
       setMsg(r);
-      if (r.ok && r.doc) {
+      if (r.ok && "doc" in r && r.doc) {
         setDoc(r.doc);
         setSubject(r.subject ?? "");
         setNote(r.note ?? null);
@@ -129,10 +139,10 @@ export default function MailEditor({ mail, candidates, ai }: { mail: ToMail; can
     setMsg(null);
     setBusy(`${si}-${ii}`);
     start(async () => {
-      const r = await replaceItemAction(mail.id, doc, si, ii);
+      const r = await safe(replaceItemAction(mail.id, doc, si, ii));
       setBusy("");
       setMsg(r);
-      if (r.ok && r.item) editItem(si, ii, r.item);
+      if (r.ok && "item" in r && r.item) editItem(si, ii, r.item);
     });
   }
 
@@ -168,6 +178,11 @@ export default function MailEditor({ mail, candidates, ai }: { mail: ToMail; can
   return (
     <div className="a-detail tm-editor">
       <div className="a-detail-main">
+        {!note && typeof mail.ai_meta?.error === "string" && (
+          <p className="a-error" role="alert">
+            지난번 AI 초안 만들기가 실패했어요: {mail.ai_meta.error} {ai ? "오른쪽 ‘전체 다시 만들기’로 다시 시도할 수 있어요." : ""}
+          </p>
+        )}
         {note && (
           <section className="a-card a-sec tm-ai-note">
             <h2>AI가 이렇게 구성했어요</h2>
