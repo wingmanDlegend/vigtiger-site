@@ -214,3 +214,4 @@ Vercel 프로젝트 → Settings → Domains 에서 `vigtiger.com`, `www.vigtige
 - 이미지: 제품 사진 `/mail-img/<제품id>.jpg`(webp→jpg), 회차 대표 이미지 자동 `/mail-img/hero/<id>_<id>_<id>.jpg`(제품 3개 콜라주) 또는 직접 올린 이미지(Supabase partners/tomail/).
 - 보안: `CRON_SECRET`이 있으면 예약 실행 요청의 Bearer 확인, 없으면 vercel-cron 요청만 받음(같은 회차는 한 번만 만들어짐).
 - 테이블: `to_mails` (send_date 고유, status draft/ready/sent, doc jsonb).
+- 목록 관리(`app/admin/mails/MailActions.tsx`): 회차 상태(비어 있음·만들기 실패·검토 대기·검토 끝·발송함, `lib/tomail/state.ts`)마다 할 수 있는 일만 버튼으로 보여 줌. AI로 초안 만들기/다시 만들기(내용이 있으면 확인 후), 수정, HTML 복사, 발송함으로 표시(확인), 삭제(검토 대기·빈 회차만, 확인). 휴대폰에서는 표가 카드로 쌓임.

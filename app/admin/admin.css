@@ -322,3 +322,33 @@ a.db-kpi:hover { border-color: #b9b4ac; }
 .tm-file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 .tm-hero-thumb { width: 100%; max-width: 420px; border-radius: 10px; border: 1px solid #e2ddd5; }
 @media (min-width: 1100px) { .tm-side { position: sticky; top: 16px; } }
+.tm-acts { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.tm-act-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.a-btn.tm-act { min-height: 34px; padding: 0 12px; font-size: 13px; }
+.tm-act-cell { min-width: 260px; }
+.tm-confirm { border: 1.5px solid #c9d6f5; background: #f5f8ff; border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; line-height: 1.6; max-width: 460px; }
+.tm-confirm.is-danger { border-color: #efc2b3; background: #fff6f2; }
+.tm-confirm .a-input { width: 100%; }
+.tm-running { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: #1c3fb8; }
+.tm-spin { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #c9d6f5; border-top-color: #1c3fb8; animation: tm-spin 0.9s linear infinite; flex: none; }
+@keyframes tm-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .tm-spin { animation: none; } }
+.tm-fail { font-size: 12px; color: #a3191c; margin-top: 4px; word-break: break-all; }
+.tm-noname { font-weight: 700; color: #6b6259; }
+.tm-next-subject { font-size: 13px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.tm-next-item .tm-acts { margin-top: 2px; }
+.tm-table td { vertical-align: top; }
+@media (max-width: 720px) { .tm-act-cell { min-width: 0; } }
+/* 휴대폰: 회차 표를 카드처럼 쌓기 (관리 버튼이 화면 밖으로 밀리지 않게) */
+@media (max-width: 720px) {
+  .tm-table thead { display: none; }
+  .tm-table, .tm-table tbody { display: block; width: 100%; min-width: 0 !important; }
+  .tm-table tr { width: 100%; box-sizing: border-box; }
+  .tm-table td { display: block; width: auto; min-width: 0; }
+  .tm-table tr { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; padding: 14px 16px; border-bottom: 1px solid #ebe6de; }
+  .tm-table td { padding: 0; border: 0; }
+  .tm-table .tm-td-date { grid-column: 1; font-size: 13px; color: var(--muted); }
+  .tm-table .tm-td-state { grid-column: 2; grid-row: 1; text-align: right; }
+  .tm-table .tm-td-mail, .tm-table .tm-act-cell { grid-column: 1 / -1; }
+  .tm-table .a-empty { grid-column: 1 / -1; }
+}

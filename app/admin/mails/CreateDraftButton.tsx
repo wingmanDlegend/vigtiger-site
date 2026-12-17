@@ -31,7 +31,7 @@ export default function CreateDraftButton({ sendDate, ai }: { sendDate: string; 
           })
         }
       >
-        {pending ? (ai ? "AI가 고르는 중… (1분 안팎)" : "만드는 중…") : ai ? "지금 AI 초안 만들기" : "빈 초안 만들기"}
+        {pending ? (ai ? "AI가 초안을 만드는 중… 1분 안팎" : "만드는 중…") : ai ? "AI로 초안 만들기" : "빈 초안 만들기"}
       </button>
       {msg && <span className="a-error" role="alert">{msg}</span>}
     </div>

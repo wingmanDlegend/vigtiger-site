@@ -2,7 +2,9 @@ import { redirect } from "next/navigation";
 import { isAuthed } from "@/lib/admin/auth";
 import { kst } from "@/lib/admin/format";
 import { aiConfigured } from "@/lib/tomail/ai";
-import { listMails, MAIL_STATUS_LABEL, type ToMail } from "@/lib/tomail/db";
+import { listMails, type ToMail } from "@/lib/tomail/db";
+import { itemCount, lastError, MAIL_STATE, mailState } from "@/lib/tomail/state";
+import MailActions from "./MailActions";
 import { addDays, DRAFT_LEAD_DAYS, koDate, nextSendDate, todayKst } from "@/lib/tomail/schedule";
 import { PageHead } from "../SubNav";
 import AdminTop from "../AdminTop";
@@ -10,6 +12,11 @@ import CreateDraftButton from "./CreateDraftButton";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
+
+const shortDate = (d: string) => {
+  const [, m, day] = d.split("-").map(Number);
+  return `${m}월 ${day}일 발송`;
+};
 
 export default async function AdminMails({ searchParams }: { searchParams: Promise<{ deleted?: string }> }) {
   if (!(await isAuthed())) redirect("/login");
@@ -25,7 +32,8 @@ export default async function AdminMails({ searchParams }: { searchParams: Promi
   const next1 = nextSendDate(today);
   const next2 = nextSendDate(addDays(next1, 1));
   const upcoming = [next1, next2].map((d) => ({ date: d, draftDay: addDays(d, -DRAFT_LEAD_DAYS), mail: rows.find((r) => r.send_date === d) }));
-  const drafts = rows.filter((r) => r.status === "draft").length;
+  const drafts = rows.filter((r) => mailState(r) === "draft").length;
+  const blanks = rows.filter((r) => ["empty", "failed"].includes(mailState(r))).length;
   const ai = aiConfigured();
 
   return (
@@ -48,14 +56,21 @@ export default async function AdminMails({ searchParams }: { searchParams: Promi
             클로드 API 키(ANTHROPIC_API_KEY)가 아직 없어 AI 초안을 만들 수 없어요. 키를 넣기 전에는 빈 초안을 만들어 직접 채울 수 있습니다.
           </p>
         )}
-        {drafts > 0 && <p className="a-note" role="status">검토 대기 중인 메일 초안이 {drafts}건 있어요.</p>}
+        {drafts + blanks > 0 && (
+          <p className="a-note" role="status">
+            확인이 필요한 회차가 {drafts + blanks}건 있어요.
+            {drafts > 0 && ` 검토 대기 ${drafts}건`}
+            {drafts > 0 && blanks > 0 && " ·"}
+            {blanks > 0 && ` 내용 없음(비어 있음·만들기 실패) ${blanks}건`}
+          </p>
+        )}
         {error && <p className="a-error" role="alert">{error}</p>}
 
         <section className="a-card a-sec" aria-label="다가오는 발송">
           <h2>다가오는 발송</h2>
           <div className="tm-next">
             {upcoming.map((u) => {
-              const b = u.mail ? MAIL_STATUS_LABEL[u.mail.status] : null;
+              const b = u.mail ? MAIL_STATE[mailState(u.mail)] : null;
               return (
                 <div className="tm-next-item" key={u.date}>
                   <p className="tm-next-date">{koDate(u.date)} 발송</p>
@@ -67,10 +82,14 @@ export default async function AdminMails({ searchParams }: { searchParams: Promi
                         : `초안 만드는 날(${koDate(u.draftDay)})이 지났어요`}
                   </p>
                   {u.mail ? (
-                    <p className="tm-next-row">
-                      <span className="a-badge" style={{ background: b!.bg, color: b!.fg }}>{b!.label}</span>
-                      <a className="a-btn is-ghost" href={`/mails/${u.mail.id}`}>열기</a>
-                    </p>
+                    <>
+                      <p className="tm-next-row">
+                        <span className="a-badge" style={{ background: b!.bg, color: b!.fg }}>{b!.label}</span>
+                        {u.mail.subject && <span className="tm-next-subject">{u.mail.subject}</span>}
+                      </p>
+                      {lastError(u.mail) && mailState(u.mail) === "failed" && <p className="tm-fail">실패 이유: {lastError(u.mail)}</p>}
+                      <MailActions mail={u.mail} ai={ai} dateLabel={shortDate(u.date)} />
+                    </>
                   ) : (
                     <CreateDraftButton sendDate={u.date} ai={ai} />
                   )}
@@ -82,37 +101,49 @@ export default async function AdminMails({ searchParams }: { searchParams: Promi
 
         <section className="a-card" aria-label="회차 목록">
           <div className="a-table-box">
-            <table className="a-table">
+            <table className="a-table tm-table">
               <thead>
                 <tr>
                   <th scope="col">발송일</th>
-                  <th scope="col">메일 제목</th>
-                  <th scope="col">제품</th>
+                  <th scope="col">메일</th>
                   <th scope="col">상태</th>
-                  <th scope="col">마지막 수정</th>
+                  <th scope="col">관리</th>
                 </tr>
               </thead>
               <tbody>
                 {rows.map((r) => {
-                  const b = MAIL_STATUS_LABEL[r.status];
-                  const n = (r.doc?.sections ?? []).reduce((k, s) => k + (s.items?.length ?? 0), 0);
+                  const st = mailState(r);
+                  const b = MAIL_STATE[st];
+                  const n = itemCount(r);
+                  const err = st === "failed" ? lastError(r) : null;
                   return (
                     <tr key={r.id}>
-                      <td className="a-nowrap">{koDate(r.send_date)}</td>
-                      <td>
-                        <a className="a-name" href={`/mails/${r.id}`}>{r.subject || "(제목 없음)"}</a>
+                      <td className="a-nowrap tm-td-date">{koDate(r.send_date)}</td>
+                      <td className="tm-td-mail">
+                        {r.subject ? (
+                          <a className="a-name" href={`/mails/${r.id}`}>{r.subject}</a>
+                        ) : (
+                          <span className="tm-noname">{st === "failed" ? "AI 초안을 만들지 못했어요" : "아직 내용이 없어요"}</span>
+                        )}
+                        <p className="a-sub">
+                          {n ? `제품 ${n}개 · ` : ""}마지막 수정 {kst(r.updated_at)}
+                        </p>
+                        {err && <p className="tm-fail">실패 이유: {err}</p>}
                       </td>
-                      <td className="a-nowrap">{n}개</td>
-                      <td>
+                      <td className="tm-td-state">
                         <span className="a-badge" style={{ background: b.bg, color: b.fg }}>{b.label}</span>
                       </td>
-                      <td className="a-nowrap a-sub">{kst(r.updated_at)}</td>
+                      <td className="tm-act-cell">
+                        <MailActions mail={r} ai={ai} dateLabel={shortDate(r.send_date)} />
+                      </td>
                     </tr>
                   );
                 })}
                 {rows.length === 0 && !error && (
                   <tr>
-                    <td colSpan={5} className="a-empty">아직 회차가 없어요. 위에서 다가오는 발송의 초안을 만들 수 있어요.</td>
+                    <td colSpan={4} className="a-empty">
+                      아직 만든 회차가 없어요. 위 ‘다가오는 발송’에서 초안을 만들거나, 발송 5일 전 목요일 오전에 자동으로 만들어질 때까지 기다려 주세요.
+                    </td>
                   </tr>
                 )}
               </tbody>

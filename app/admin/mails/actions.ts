@@ -57,7 +57,7 @@ export async function saveMailAction(id: string, subject: string, doc: MailDocDa
     const after = await patchMail(id, patch);
     revalidatePath("/admin/mails");
     const message =
-      status === "ready" ? "검토 끝으로 표시했어요." : status === "sent" ? "발송함으로 표시했어요. 다음 회차에서 이 제품들은 빠집니다." : status === "draft" ? "검토 대기로 되돌렸어요." : "저장했어요.";
+      status === "ready" ? "저장하고 검토 끝으로 표시했어요." : status === "sent" ? "발송함으로 표시했어요. 다음 회차부터 이 제품들은 빠져요." : status === "draft" ? "검토 대기로 되돌렸어요." : "저장했어요.";
     return { ok: true, message, status: after.status };
   } catch (e) {
     return { ok: false, message: errMsg(e, "저장하지 못했습니다.") };
@@ -71,10 +71,10 @@ export async function regenerateAction(id: string, instruction: string): Promise
     if (!aiConfigured()) return { ok: false, message: "클로드 API 키(ANTHROPIC_API_KEY)를 버셀 환경 변수에 넣어야 쓸 수 있어요." };
     const m = await getMail(id);
     if (!m) return { ok: false, message: "회차를 찾을 수 없습니다." };
-    if (m.status !== "draft") return { ok: false, message: "검토 대기 상태에서만 다시 만들 수 있어요. 상태를 먼저 되돌려 주세요." };
+    if (m.status !== "draft") return { ok: false, message: "검토 대기 상태에서만 AI로 다시 만들 수 있어요. 편집 화면에서 ‘검토 대기로 되돌리기’를 먼저 눌러 주세요." };
     const r = await draftFor(m.send_date, { instruction: instruction.trim(), overwrite: true });
     revalidatePath("/admin/mails");
-    return { ok: true, message: "AI 초안을 새로 만들었어요.", subject: r.mail.subject, doc: r.mail.doc, note: r.mail.ai_note };
+    return { ok: true, message: "AI가 초안을 새로 만들었어요. 내용을 확인해 주세요.", subject: r.mail.subject, doc: r.mail.doc, note: r.mail.ai_note };
   } catch (e) {
     return { ok: false, message: errMsg(e, "AI 초안을 만들지 못했습니다.") };
   }
@@ -96,7 +96,8 @@ export async function replaceItemAction(id: string, doc: MailDocData, sectionInd
   }
 }
 
-export async function deleteMailAction(id: string): Promise<Result> {
+/** 회차 삭제. 목록에서 지우면(stay) 이동하지 않고 결과만 돌려줌 */
+export async function deleteMailAction(id: string, stay = false): Promise<Result> {
   await guard();
   try {
     await deleteMail(id);
@@ -104,7 +105,23 @@ export async function deleteMailAction(id: string): Promise<Result> {
     return { ok: false, message: errMsg(e, "삭제하지 못했습니다.") };
   }
   revalidatePath("/admin/mails");
+  if (stay) return { ok: true, message: "회차를 삭제했어요." };
   redirect("/mails?deleted=1");
+}
+
+/** 목록에서 바로 "발송함으로 표시" (내용은 그대로) */
+export async function markSentAction(id: string): Promise<Result> {
+  await guard();
+  try {
+    const m = await getMail(id);
+    if (!m) return { ok: false, message: "회차를 찾을 수 없습니다." };
+    if (!m.subject || (m.doc?.sections ?? []).every((s) => !s.items?.length)) return { ok: false, message: "제목과 제품이 있어야 발송함으로 표시할 수 있어요. 먼저 수정해 주세요." };
+    await patchMail(id, { status: "sent", sent_at: m.sent_at ?? new Date().toISOString() });
+    revalidatePath("/admin/mails");
+    return { ok: true, message: "발송함으로 표시했어요. 다음 회차부터 이 제품들은 빠져요." };
+  } catch (e) {
+    return { ok: false, message: errMsg(e, "표시하지 못했습니다.") };
+  }
 }
 
 /** 대표 이미지 직접 올리기 (저장은 편집 화면의 "저장"에서) */

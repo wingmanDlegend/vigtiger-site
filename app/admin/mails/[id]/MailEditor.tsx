@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import type { DocItem, HeroMode, MailDocData, MailStatus, ToMail } from "@/lib/tomail/db";
 import { buildMailHtml, heroOf } from "@/lib/tomail/build";
+import { MAIL_STATE, mailState } from "@/lib/tomail/state";
 import { deleteMailAction, regenerateAction, replaceItemAction, saveMailAction, uploadHeroAction } from "../actions";
 
 export type PickCandidate = {
@@ -28,11 +29,6 @@ async function safe<T extends { ok: boolean; message: string }>(p: Promise<T>): 
   }
 }
 
-const STATUS: Record<MailStatus, { label: string; bg: string; fg: string }> = {
-  draft: { label: "검토 대기", bg: "#fff1e6", fg: "#a12a00" },
-  ready: { label: "검토 끝", bg: "#e8efff", fg: "#1c3fb8" },
-  sent: { label: "발송함", bg: "#e9f7ee", fg: "#11552a" },
-};
 
 export default function MailEditor({ mail, candidates, ai }: { mail: ToMail; candidates: PickCandidate[]; ai: boolean }) {
   const [subject, setSubject] = useState(mail.subject);
@@ -48,6 +44,7 @@ export default function MailEditor({ mail, candidates, ai }: { mail: ToMail; can
   const [width, setWidth] = useState<375 | 600>(375);
   const [pending, start] = useTransition();
   const [asking, setAsking] = useState(false);
+  const [askRegen, setAskRegen] = useState(false);
   const frame = useRef<HTMLIFrameElement>(null);
 
   const html = useMemo(() => buildMailHtml(mail.send_date, doc), [mail.send_date, doc]);
@@ -119,7 +116,7 @@ export default function MailEditor({ mail, candidates, ai }: { mail: ToMail; can
   }
 
   function regenerate() {
-    if (dirty && !window.confirm("저장하지 않은 수정 내용이 있어요. AI로 다시 만들면 지금 내용이 모두 바뀝니다. 계속할까요?")) return;
+    setAskRegen(false);
     setMsg(null);
     setBusy("all");
     start(async () => {
@@ -172,15 +169,17 @@ export default function MailEditor({ mail, candidates, ai }: { mail: ToMail; can
       .slice(0, 40);
   }, [candidates, inMail, q]);
 
-  const sb = STATUS[status];
+  const empty = !subject && total === 0;
+  const failedReason = typeof mail.ai_meta?.error === "string" ? mail.ai_meta.error : null;
+  const sb = MAIL_STATE[mailState({ status, subject, doc, ai_meta: empty ? mail.ai_meta : null })];
   const locked = pending;
 
   return (
     <div className="a-detail tm-editor">
       <div className="a-detail-main">
-        {!note && typeof mail.ai_meta?.error === "string" && (
+        {empty && failedReason && (
           <p className="a-error" role="alert">
-            지난번 AI 초안 만들기가 실패했어요: {mail.ai_meta.error} {ai ? "오른쪽 ‘전체 다시 만들기’로 다시 시도할 수 있어요." : ""}
+            AI 초안을 만들지 못했어요. 실패 이유: {failedReason} {ai ? "오른쪽 ‘AI로 초안 만들기’로 다시 시도하거나, 아래에서 직접 채울 수 있어요." : ""}
           </p>
         )}
         {note && (
@@ -363,10 +362,13 @@ export default function MailEditor({ mail, candidates, ai }: { mail: ToMail; can
             {pending && !busy ? "처리 중…" : "저장"}
           </button>
           {status === "draft" && (
-            <button type="button" className="a-btn is-ghost" onClick={() => save("ready")} disabled={locked} style={{ justifyContent: "center" }}>저장하고 검토 끝</button>
+            <button type="button" className="a-btn is-ghost" onClick={() => save("ready")} disabled={locked} style={{ justifyContent: "center" }}>저장하고 검토 끝으로 표시</button>
           )}
-          {status !== "sent" && (
-            <button type="button" className="a-btn is-ghost" onClick={() => save("sent")} disabled={locked} style={{ justifyContent: "center" }}>스티비로 보냈어요 (발송함)</button>
+          {status === "ready" && (
+            <>
+              <button type="button" className="a-btn is-ghost" onClick={() => save("sent")} disabled={locked} style={{ justifyContent: "center" }}>발송함으로 표시</button>
+              <p className="a-sub">스티비로 보낸 뒤에 눌러 주세요. 이 회차 제품은 다음 3회 동안 AI 추천에서 빠져요.</p>
+            </>
           )}
           {status !== "draft" && (
             <button type="button" className="a-btn is-ghost" onClick={() => save("draft")} disabled={locked} style={{ justifyContent: "center" }}>검토 대기로 되돌리기</button>
@@ -388,31 +390,49 @@ export default function MailEditor({ mail, candidates, ai }: { mail: ToMail; can
         </section>
 
         <section className="a-card a-sec">
-          <h2>AI로 다시 만들기</h2>
-          {ai ? (
-            <>
-              <p className="a-sub">원하는 방향이 있으면 적어 주세요. 예: “설 연휴 귀성길 위주로”, “주방용품은 빼고”</p>
-              <textarea className="a-textarea tm-short" value={instruction} maxLength={500} onChange={(e) => setInstruction(e.target.value)} aria-label="AI에게 줄 요청" />
-              <button type="button" className="a-btn is-ghost" onClick={regenerate} disabled={locked || status !== "draft"} style={{ justifyContent: "center" }}>
-                {busy === "all" ? "AI가 만드는 중… (1분 안팎)" : "전체 다시 만들기"}
-              </button>
-              {status !== "draft" && <p className="a-sub">검토 대기 상태에서만 다시 만들 수 있어요.</p>}
-            </>
-          ) : (
+          <h2>{empty ? "AI로 초안 만들기" : "AI로 다시 만들기"}</h2>
+          {!ai ? (
             <p className="a-sub">클로드 API 키(ANTHROPIC_API_KEY)를 버셀 환경 변수에 넣으면 쓸 수 있어요.</p>
+          ) : status !== "draft" ? (
+            <p className="a-sub">검토 대기 상태에서만 쓸 수 있어요. 위 ‘검토 대기로 되돌리기’를 먼저 눌러 주세요.</p>
+          ) : busy === "all" ? (
+            <p className="tm-running" role="status" aria-live="polite">
+              <span className="tm-spin" aria-hidden="true" /> AI가 초안을 만드는 중이에요. 1분 안팎 걸려요. 이 화면을 닫지 마세요.
+            </p>
+          ) : (
+            <>
+              <label className="a-sub" htmlFor="m-ins">원하는 방향 (선택)</label>
+              <textarea id="m-ins" className="a-textarea tm-short" value={instruction} maxLength={500} placeholder="예: 설 연휴 귀성길 위주로, 주방용품은 빼고" onChange={(e) => setInstruction(e.target.value)} />
+              {!askRegen ? (
+                <button type="button" className={`a-btn ${empty ? "" : "is-ghost"}`} onClick={() => (empty ? regenerate() : setAskRegen(true))} disabled={locked} style={{ justifyContent: "center" }}>
+                  {empty ? "AI로 초안 만들기" : "AI로 다시 만들기"}
+                </button>
+              ) : (
+                <div className="tm-confirm" role="group" aria-label="AI로 다시 만들기 확인">
+                  <p>
+                    <b>AI로 다시 만들까요?</b> 지금 초안의 제목·제품·문구가 모두 새 초안으로 바뀌고, 되돌릴 수 없어요.
+                    {dirty ? " 저장하지 않은 수정 내용도 사라져요." : ""}
+                  </p>
+                  <div className="a-row">
+                    <button type="button" className="a-btn" onClick={regenerate}>다시 만들기</button>
+                    <button type="button" className="a-btn is-ghost" onClick={() => setAskRegen(false)}>지금 초안 유지</button>
+                  </div>
+                </div>
+              )}
+            </>
           )}
         </section>
 
         <section className="a-card a-sec">
           <h2>삭제</h2>
           {!asking ? (
-            <button type="button" className="a-btn is-danger-ghost" onClick={() => setAsking(true)}>이 회차 삭제</button>
+            <button type="button" className="a-btn is-danger-ghost" onClick={() => setAsking(true)}>회차 삭제</button>
           ) : (
             <>
-              <p className="a-error">이 회차를 지우면 되돌릴 수 없어요. 삭제할까요?</p>
+              <p className="a-error"><b>이 회차를 삭제할까요?</b> 삭제하면 되돌릴 수 없어요.</p>
               <div className="a-row">
-                <button type="button" className="a-btn is-danger" onClick={() => start(async () => { const r = await deleteMailAction(mail.id); if (r && !r.ok) setMsg(r); })}>삭제</button>
-                <button type="button" className="a-btn is-ghost" onClick={() => setAsking(false)}>취소</button>
+                <button type="button" className="a-btn is-danger" onClick={() => start(async () => { const r = await safe(deleteMailAction(mail.id)); if (r && !r.ok) setMsg(r); })}>회차 삭제</button>
+                <button type="button" className="a-btn is-ghost" onClick={() => setAsking(false)}>그대로 두기</button>
               </div>
             </>
           )}
