@@ -14,7 +14,8 @@ export async function draftFor(sendDate: string, opts: { instruction?: string; o
   const label = defaultLabel(sendDate);
   let mail = await getMailByDate(sendDate);
   if (mail && mail.status !== "draft") return { mail, ai: false, skipped: "이미 검토가 끝났거나 발송한 회차라 그대로 두었어요." };
-  if (mail && !opts.overwrite) return { mail, ai: false, skipped: "이미 초안이 있어요." };
+  const isEmpty = (m: ToMail) => !m.subject && !(m.doc?.sections ?? []).some((s) => (s.items ?? []).length > 0);
+  if (mail && !opts.overwrite && !isEmpty(mail)) return { mail, ai: false, skipped: "이미 초안이 있어요." };
   if (!mail) mail = await createMail({ send_date: sendDate, doc: emptyDoc(label), subject: "" });
   if (!aiConfigured()) return { mail, ai: false };
 

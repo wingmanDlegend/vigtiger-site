@@ -46,7 +46,7 @@ const STYLE = `
 `;
 
 const OUTPUT = `
-[출력 형식] 아래 JSON 하나만 출력합니다. 설명 문장, 코드 블록 표시 없이.
+[제출] 완성한 초안은 submit 도구로 제출합니다. 각 항목의 뜻은 아래와 같습니다.
 {
   "label": "머리말 오른쪽 문구 (기본은 주어진 회차 이름, 특집이면 '12월 연말 특집'처럼)",
   "subject": "메일 제목",
@@ -84,13 +84,60 @@ function candidateLines(cands: Candidate[]) {
   });
 }
 
-async function callClaude(system: string, user: string, maxTokens = 8000): Promise<{ text: string; usage: unknown }> {
+// AI는 정해진 도구(submit) 하나로만 답하게 합니다 → 응답이 항상 올바른 JSON 객체로 옴 (따옴표 등으로 형식이 깨지지 않음)
+const ITEM_SCHEMA = {
+  type: "object",
+  properties: {
+    ref: { type: "string", description: "제품 번호 (예: P12)" },
+    tag: { type: "string", description: "그 제품을 쓰는 장면 한 줄, 25자 이내" },
+    desc: { type: "string", description: "두 문장 소개, 90~150자" },
+    why: { type: "string", description: "고른 이유 한 문장 (관리자만 봄)" },
+  },
+  required: ["ref", "tag", "desc", "why"],
+};
+const DRAFT_SCHEMA = {
+  type: "object",
+  properties: {
+    label: { type: "string" },
+    subject: { type: "string" },
+    preheader: { type: "string" },
+    heroTitle: { type: "string", description: "두 줄, 줄바꿈은 \\n" },
+    heroSub: { type: "string" },
+    intro: { type: "array", items: { type: "string" } },
+    sections: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: { title: { type: "string" }, desc: { type: "string" }, items: { type: "array", items: ITEM_SCHEMA } },
+        required: ["title", "desc", "items"],
+      },
+    },
+    closingTitle: { type: "string" },
+    closingBody: { type: "string" },
+    note: { type: "string" },
+  },
+  required: ["subject", "preheader", "heroTitle", "heroSub", "intro", "sections", "closingTitle", "closingBody", "note"],
+};
+
+async function callClaude(
+  system: string,
+  user: string,
+  schema: Record<string, unknown>,
+  maxTokens = 8000,
+): Promise<{ data: Record<string, unknown>; usage: unknown }> {
   const key = process.env.ANTHROPIC_API_KEY;
   if (!key) throw new Error("클로드 API 키(ANTHROPIC_API_KEY)가 아직 버셀 환경 변수에 없습니다.");
   const res = await fetch(`${process.env.ANTHROPIC_BASE_URL || "https://api.anthropic.com"}/v1/messages`, {
     method: "POST",
     headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-    body: JSON.stringify({ model: MODEL, max_tokens: maxTokens, system, messages: [{ role: "user", content: user }] }),
+    body: JSON.stringify({
+      model: MODEL,
+      max_tokens: maxTokens,
+      system,
+      messages: [{ role: "user", content: user }],
+      tools: [{ name: "submit", description: "완성한 결과를 제출합니다.", input_schema: schema }],
+      tool_choice: { type: "tool", name: "submit" },
+    }),
     cache: "no-store",
     signal: AbortSignal.timeout(240_000),
   }).catch((e: unknown) => {
@@ -106,15 +153,23 @@ async function callClaude(system: string, user: string, maxTokens = 8000): Promi
       : "";
     throw new Error(`클로드 API 호출 실패 (${res.status})${hint} ${t}`);
   }
-  const j = (await res.json()) as { content?: { type: string; text?: string }[]; usage?: unknown };
+  const j = (await res.json()) as {
+    content?: { type: string; text?: string; name?: string; input?: Record<string, unknown> }[];
+    usage?: unknown;
+    stop_reason?: string;
+  };
+  if (j.stop_reason === "max_tokens") throw new Error("AI 답이 너무 길어 중간에 끊겼어요. 다시 만들어 주세요.");
+  const tool = (j.content ?? []).find((b) => b.type === "tool_use" && b.input);
+  if (tool?.input) return { data: tool.input, usage: j.usage };
+  // 혹시 도구 없이 글로 답하면 글 속 JSON을 읽어 봄
   const text = (j.content ?? []).filter((b) => b.type === "text").map((b) => b.text ?? "").join("");
-  return { text, usage: j.usage };
+  return { data: parseJson(text), usage: j.usage };
 }
 
 function parseJson(text: string): Record<string, unknown> {
   const a = text.indexOf("{");
   const b = text.lastIndexOf("}");
-  if (a < 0 || b <= a) throw new Error("AI 응답에서 JSON을 찾지 못했습니다.");
+  if (a < 0 || b <= a) throw new Error("AI 응답에서 내용을 찾지 못했습니다. 다시 만들어 주세요.");
   try {
     return JSON.parse(text.slice(a, b + 1));
   } catch {
@@ -187,8 +242,7 @@ ${candidateLines(pool).join("\n")}
   const system = `당신은 (주)대범한사람들 티오팀의 뉴스레터 편집자입니다. 매월 둘째·넷째 화요일에 크리에이터에게 보내는 "티오픽" 제품 제안 메일의 초안을 씁니다.\n${STYLE}\n${OUTPUT}`;
 
   const started = Date.now();
-  const { text, usage } = await callClaude(system, user);
-  const j = parseJson(text);
+  const { data: j, usage } = await callClaude(system, user, DRAFT_SCHEMA);
   const used = new Set<string>();
   const brandCount = new Map<string, number>();
   const sections = (Array.isArray(j.sections) ? j.sections : []).slice(0, 3).map((s) => {
@@ -241,7 +295,7 @@ export async function replaceItem(args: {
   const inMail = new Set(args.doc.sections.flatMap((s) => s.items.map((i) => i.productId)));
   const pool = args.candidates.filter((c) => !c.recentlyMailed && !inMail.has(c.id));
   const byRef = new Map(pool.map((c, i) => [`P${i + 1}`, c]));
-  const system = `당신은 (주)대범한사람들 티오팀의 뉴스레터 편집자입니다.\n${STYLE}\n[출력 형식] JSON 하나만: {"ref":"P번호","tag":"장면 한 줄","desc":"두 문장 소개","why":"고른 이유 한 문장"}`;
+  const system = `당신은 (주)대범한사람들 티오팀의 뉴스레터 편집자입니다.\n${STYLE}\n[제출] 고른 제품을 submit 도구로 제출합니다: ref(P번호), tag(장면 한 줄), desc(두 문장 소개), why(고른 이유 한 문장)`;
   const user = `발송일: ${koDate(args.sendDate)}
 메일 주제: ${args.doc.heroTitle.replace(/\n/g, " ")}
 바꿀 섹션: "${sec.title}" (${sec.desc})
@@ -250,8 +304,8 @@ export async function replaceItem(args: {
 
 이 섹션 주제에 어울리는 다른 제품 하나를 아래 목록에서 골라 주세요. 이미 메일에 있는 브랜드는 되도록 피합니다.
 ${candidateLines(pool).join("\n")}`;
-  const { text } = await callClaude(system, user, 1200);
-  const item = toItem(parseJson(text), byRef, new Set());
+  const { data } = await callClaude(system, user, ITEM_SCHEMA, 1500);
+  const item = toItem(data, byRef, new Set());
   if (!item) throw new Error("AI가 고른 제품을 찾지 못했습니다. 다시 시도해 주세요.");
   return item;
 }
