@@ -1,5 +1,6 @@
 import "server-only";
 import { cfg } from "./db";
+import { systemIssues } from "./health";
 
 // 관리자 메뉴 정보구조(IA)와 처리할 일 배지
 export type NavKey =
@@ -77,7 +78,8 @@ export async function navBadges(): Promise<Partial<Record<NavKey, number>>> {
       count("to_promo_requests?select=id&status=eq.pending"),
       count("to_mails?select=id&status=eq.draft"),
     ]);
-    return { applications, groupbuys, trends, hot, "to-review": toProducts + toBrands + toVis, "to-promo": toPromo, tomail };
+    const system = (await systemIssues().catch(() => [])).length;
+    return { applications, groupbuys, trends, hot, "to-review": toProducts + toBrands + toVis, "to-promo": toPromo, tomail, system };
   } catch {
     return {};
   }

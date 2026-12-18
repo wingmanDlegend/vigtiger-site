@@ -287,6 +287,8 @@ a.db-kpi:hover { border-color: #b9b4ac; }
 .db-group-links a:hover { border-color: var(--ink); }
 .db-kpis.is-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .db-kpis.is-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; }
+.db-kpis.is-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 720px) { .db-kpis.is-3 { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 1000px) { .db-kpis.is-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 340px) { .db-kpis.is-2, .db-kpis.is-4 { grid-template-columns: 1fr; } }
 
@@ -419,3 +421,9 @@ a.db-kpi:hover { border-color: #b9b4ac; }
 .nl-closed { padding: 28px 16px !important; text-align: center; }
 .nl-listbar { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--line, #e2ddd5); }
 .nl-missing { margin: 10px 0 0; }
+.sys-issues.is-warn { border-color: #f2b8a5; background: #fffaf6; }
+.sys-count { display: inline-flex; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: #d92d20; color: #fff; font-size: 12px; align-items: center; justify-content: center; vertical-align: middle; margin-left: 6px; }
+.sys-issue-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 12px; }
+.sys-issue-list > li { padding: 12px 14px; border: 1px solid #f2d3c4; border-radius: 10px; background: #fff; display: grid; gap: 4px; }
+.sys-issue-list .a-sub { margin: 0; }
+.sys-items { margin: 4px 0; padding-left: 18px; font-size: 13px; color: #3a3a3a; display: grid; gap: 2px; word-break: break-all; }

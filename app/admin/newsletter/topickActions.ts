@@ -37,8 +37,8 @@ function addMessage(r: AddResult, invalidLines: string[] = [], unsubFound = 0): 
   if (unsubFound) parts.push(`스티비에서 이미 수신거부한 ${unsubFound}명은 수신거부로 표시했어요 (메일이 가지 않아요).`);
   if (r.duplicated) parts.push(`목록 안에서 겹친 ${r.duplicated}줄은 한 번만 넣었어요.`);
   if (invalid.length) parts.push(`이메일 주소를 찾지 못한 ${invalid.length}줄은 건너뛰었어요 (${invalid.slice(0, 2).join(" / ")}${invalid.length > 2 ? " 외" : ""}).`);
-  if (r.pushFailed) parts.push(`${r.pushFailed}명은 스티비에 반영하지 못했어요. '스티비와 지금 맞추기'로 다시 시도해 주세요.`);
-  if (r.left) parts.push(`스티비 반영이 ${r.left}명 남았어요. 다음 맞추기 때 이어서 반영돼요.`);
+  if (r.pushFailed) parts.push(`${r.pushFailed}명은 스티비에 반영하지 못했어요. 시스템 설정에서 확인할 수 있어요.`);
+  if (r.left) parts.push(`스티비 반영이 ${r.left}명 남았어요. 새벽 자동 맞추기 때 이어서 반영돼요.`);
   if (!parts.length) parts.push("추가할 주소가 없어요.");
   return { ok: r.added + r.updated > 0 && !r.pushFailed, message: parts.join(" ") };
 }

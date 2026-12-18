@@ -3,6 +3,7 @@ import { requireAdmin } from "@/lib/partners/auth";
 import { kst } from "@/lib/admin/format";
 import { mailConfigured } from "@/lib/mail";
 import { recentSyncLogs, type SyncLog } from "@/lib/topick/db";
+import { systemIssues, type Issue } from "@/lib/admin/health";
 import { stibeeConfigured, stibeeEnvState } from "@/lib/topick/stibee";
 import AdminTop from "@/app/admin/AdminTop";
 import { PageHead } from "@/app/admin/SubNav";
@@ -30,12 +31,14 @@ export default async function SystemSettings() {
   const webhook = (process.env.STIBEE_WEBHOOK_SECRET ?? "").length >= 16;
   const logs = await recentSyncLogs(10).catch(() => [] as SyncLog[]);
   const lastSync = logs.find((l) => l.kind === "sync");
+  const lastSum = (lastSync?.summary ?? {}) as Record<string, number>;
+  const issues: Issue[] = await systemIssues({ detail: true }).catch((e): Issue[] => [{ key: "err", title: "점검하지 못했어요", detail: e instanceof Error ? e.message : String(e) }]);
 
   const rows: { name: string; use: string; state: State; how: React.ReactNode }[] = [
     { name: "데이터베이스", use: "모든 신청·제품·글·수신자 저장", state: has("SUPABASE_URL", "SUPABASE_SECRET_KEY") ? "ok" : "need", how: <><code>SUPABASE_URL</code> <code>SUPABASE_SECRET_KEY</code> <code>SUPABASE_PUBLISHABLE_KEY</code></> },
     { name: "메일 발송 (구글 계정)", use: "신청 접수 확인 메일, 인사이트 메일", state: mailConfigured() ? "ok" : "need", how: <><code>GMAIL_USER</code> <code>GMAIL_APP_PASSWORD</code> (구글 계정의 앱 비밀번호). 하루 약 2,000통까지</> },
-    { name: "스티비 주소록", use: "티오픽 수신자 추가·수신거부 반영", state: stibee ? "ok" : "need", how: <>{stibeeWhy ? <b className="a-error">{stibeeWhy}</b> : null}{stibeeWhy ? " · " : ""}아래 ‘스티비 연결 방법’ 참고</> },
-    { name: "스티비 웹훅", use: "스티비에서 생긴 수신거부를 바로 가져오기", state: webhook ? "ok" : stibee ? "need" : "optional", how: <>아래 ‘스티비 연결 방법’ 3번</> },
+    { name: "스티비 주소록", use: "티오픽 수신자 추가·수신거부 반영", state: stibee ? "ok" : "need", how: <>{stibeeWhy ? <b className="a-error">{stibeeWhy}</b> : null}{stibeeWhy ? " · " : ""}아래 ‘스티비 연결’ 참고</> },
+    { name: "스티비 웹훅", use: "스티비에서 생긴 수신거부를 바로 가져오기", state: webhook ? "ok" : stibee ? "need" : "optional", how: <>아래 ‘스티비 연결’ 3번</> },
     { name: "클로드 API", use: "티오픽 메일 AI 초안", state: has("ANTHROPIC_API_KEY") ? "ok" : "need", how: <><code>ANTHROPIC_API_KEY</code></> },
     { name: "슬랙 알림", use: "새 신청·티오픽 초안 알림", state: has("SLACK_WEBHOOK_URL") ? "ok" : "optional", how: <><code>SLACK_WEBHOOK_URL</code></> },
     { name: "자동 실행 보호", use: "자동 실행 주소를 외부에서 부르지 못하게", state: has("CRON_SECRET") ? "ok" : "optional", how: <><code>CRON_SECRET</code> (없으면 버셀 예약 실행인지 확인하는 방식으로 막음)</> },
@@ -46,6 +49,30 @@ export default async function SystemSettings() {
       <AdminTop current="system" />
       <main className="a-wrap">
         <PageHead crumb="설정" title="시스템 설정" desc="외부 서비스 연결 상태와 연결 방법, 자동으로 돌아가는 일정을 모아 둔 곳이에요. 키·비밀번호 값은 보여 주지 않고 들어 있는지만 확인해요." />
+
+        <section className={`a-card a-sec sys-issues ${issues.length ? "is-warn" : ""}`} aria-label="확인이 필요한 것">
+          <h2>확인이 필요한 것 {issues.length ? <b className="sys-count">{issues.length}</b> : null}</h2>
+          {issues.length === 0 ? (
+            <p className="a-sub">지금은 확인할 것이 없어요.</p>
+          ) : (
+            <ul className="sys-issue-list">
+              {issues.map((i) => (
+                <li key={i.key}>
+                  <b>{i.title}</b>
+                  {i.detail && <p className="a-sub">{i.detail}</p>}
+                  {i.items && i.items.length > 0 && (
+                    <ul className="sys-items">
+                      {i.items.map((t) => (
+                        <li key={t}>{t}</li>
+                      ))}
+                    </ul>
+                  )}
+                  {i.fix && <p className="a-sub">→ {i.fix}</p>}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
 
         <section className="a-card a-sec" aria-label="연결 상태">
           <h2>연결 상태</h2>
@@ -76,14 +103,14 @@ export default async function SystemSettings() {
           </p>
         </section>
 
-        <section className="a-card a-sec" aria-label="스티비 연결 방법">
+        <section className="a-card a-sec" aria-label="스티비 연결">
           <div className="sys-head">
             <div>
-              <h2>스티비 연결 방법</h2>
+              <h2>스티비 연결</h2>
               <p className="a-sub">
                 {stibee
                   ? lastSync
-                    ? `마지막으로 맞춘 때 ${kst(lastSync.created_at)} · ${lastSync.ok ? "성공" : `실패: ${lastSync.error ?? ""}`}`
+                    ? `마지막으로 맞춘 때 ${kst(lastSync.created_at)} · ${lastSync.ok ? `성공 · 스티비 주소록 ${(lastSum.stibee ?? 0).toLocaleString("ko-KR")}명${lastSum.stibeeSubscribed !== undefined ? `(구독 중 ${lastSum.stibeeSubscribed.toLocaleString("ko-KR")}명)` : ""}` : `실패: ${lastSync.error ?? ""}`}`
                     : "아직 맞춘 적이 없어요. 오른쪽 버튼을 누르면 기존 스티비 주소록을 가져와요."
                   : "아직 연결되지 않았어요. 연결 전에도 업무 시스템에 수신자를 넣어 둘 수 있고, 연결하면 한 번에 반영돼요."}
               </p>

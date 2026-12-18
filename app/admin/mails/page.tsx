@@ -53,11 +53,6 @@ export default async function AdminMails({ searchParams }: { searchParams: Promi
           }
         />
         {sp.deleted === "1" && <p className="a-saved" role="status">회차 1건을 삭제했습니다.</p>}
-        {!ai && (
-          <p className="a-note" role="status">
-            AI 초안 기능이 아직 연결되지 않았어요(<a href="/settings/system">시스템 설정</a>). 그동안은 빈 초안을 만들어 직접 채울 수 있습니다.
-          </p>
-        )}
         {drafts + blanks > 0 && (
           <p className="a-note" role="status">
             확인이 필요한 회차가 {drafts + blanks}건 있어요.

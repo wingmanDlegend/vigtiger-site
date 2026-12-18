@@ -9,6 +9,8 @@ import { stibeeConfigured, stibeeListId, stibeeDelete, stibeeListAll, stibeeSubs
 // 스티비에서 생긴 수신거부는 웹훅(바로)과 매일 새벽 맞추기(놓친 것)로 가져와요.
 
 const now = () => new Date().toISOString();
+/** 스티비가 이미 받아 준 주소용 느슨한 검사 (직접 입력은 isEmail로 엄격하게) */
+const looseEmail = (e: string) => e.length <= 254 && /^[^\s@]+@[^\s@]+$/.test(e);
 const clip = (v: unknown, n: number) => (typeof v === "string" ? v.trim().slice(0, n) : "") || null;
 const cleanUrl = (v: unknown) => {
   const u = clip(v, 300);
@@ -196,7 +198,7 @@ export async function syncWithStibee(opts: { budgetMs?: number } = {}) {
   const started = Date.now();
   const budget = opts.budgetMs ?? 200_000;
   if (!stibeeConfigured()) return { ok: false as const, error: "스티비 연결 설정(STIBEE_API_KEY, STIBEE_LIST_ID)이 없어요." };
-  const summary = { stibee: 0, stibeeSubscribed: 0, imported: 0, importedUnsub: 0, toLocalActive: 0, toLocalUnsub: 0, pushed: 0, pushFailed: 0, left: 0 };
+  const summary = { stibee: 0, stibeeSubscribed: 0, imported: 0, importedUnsub: 0, toLocalActive: 0, toLocalUnsub: 0, pushed: 0, pushFailed: 0, left: 0, skipped: [] as string[], skippedCount: 0 };
   try {
     const [remote, local] = await Promise.all([stibeeListAll(), listTopickAll()]);
     summary.stibee = remote.length;
@@ -209,7 +211,13 @@ export async function syncWithStibee(opts: { budgetMs?: number } = {}) {
 
     for (const r of remote as StibeeSubscriber[]) {
       const email = normalizeEmail(r.email);
-      if (!isEmail(email) || seen.has(email)) continue;
+      // 스티비가 받아 준 주소는 형식 검사를 느슨하게 (스티비 명단과 숫자가 어긋나지 않게)
+      if (!looseEmail(email) || seen.has(email)) {
+        // 형식이 맞지 않거나(대소문자만 다른 같은 주소 포함) 겹쳐서 가져오지 못한 주소 → 시스템 설정에서 확인
+        summary.skippedCount++;
+        if (summary.skipped.length < 20) summary.skipped.push(`${String(r.email).slice(0, 80)} (${seen.has(email) ? "대소문자만 다른 같은 주소가 이미 있음" : "주소 형식 확인 필요"}, 스티비: ${r.status})`);
+        continue;
+      }
       seen.add(email);
       const want = mapStatus(r.status);
       const s = byEmail.get(email);
@@ -291,7 +299,7 @@ export async function applyStibeeWebhook(body: WebhookBody) {
   let changed = 0;
   for (const row of subs) {
     const email = normalizeEmail(row.email);
-    if (!isEmail(email)) continue;
+    if (!looseEmail(email)) continue;
     const s = await getTopickByEmail(email);
     if (action === "SUBSCRIBED" || action === "RESUBSCRIBED") {
       const name = clip(row.name, 100);
@@ -316,7 +324,7 @@ export async function applyStibeeWebhook(body: WebhookBody) {
       }
     } else if (action === "UPDATED") {
       const old = normalizeEmail(row.old_email);
-      if (old && old !== email && isEmail(old)) {
+      if (old && old !== email && looseEmail(old)) {
         const prev = await getTopickByEmail(old);
         if (prev && !s) {
           await patchTopick(prev.id, { email });

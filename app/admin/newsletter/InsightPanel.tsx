@@ -60,10 +60,6 @@ export default async function InsightPanel({ sp }: { sp: { s?: string; q?: strin
 
   return (
     <>
-        <p className="a-sub nl-desc">
-          vigtiger.com 인사이트 페이지에서 “매일 아침 메일로 받기”를 신청한 사람들이에요. 신청하면 바로 <b>구독 중</b>이 되고 가장 최근 메일을 그 자리에서 한 통 받아요. 이후 평일 오전마다 그날의 업계 동향·Hot Contents를 한 통으로 보내요.
-        </p>
-        {!mailConfigured() && <p className="a-error" role="alert">메일 발송이 연결되지 않아 구독 신청과 발송이 멈춰 있어요. <a href="/settings/system">시스템 설정</a>에서 연결 상태를 확인해 주세요.</p>}
         {error && <p className="a-error" role="alert">{error}</p>}
 
         <div className="db-kpis is-4">

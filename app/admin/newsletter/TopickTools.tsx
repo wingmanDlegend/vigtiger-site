@@ -80,9 +80,7 @@ export function TopickAdd({ fromOptions }: { fromOptions: readonly string[] }) {
         </div>
       ) : (
         <label className="nl-bulk">
-          <span>
-            한 줄에 한 명씩 붙여 넣으세요. <b>이메일, 채널명, 채널 주소</b> 순서이고 이메일만 있어도 돼요. 스프레드시트에서 세 칸을 복사해 붙여 넣어도 돼요.
-          </span>
+          <span>한 줄에 한 명 · 이메일, 채널명, 채널 주소</span>
           <textarea className="a-input" rows={7} value={text} onChange={(e) => setText(e.target.value)} placeholder={"contact@channel.com, 채널 이름, https://www.youtube.com/@channel\nbiz@other.com"} />
           <small className="a-sub">{lines ? `${lines}줄` : ""}</small>
         </label>
@@ -101,7 +99,6 @@ export function TopickAdd({ fromOptions }: { fromOptions: readonly string[] }) {
         <button type="button" className="a-btn" disabled={pending || (mode === "one" ? !one.email.trim() : !lines)} onClick={submit}>
           {pending ? "추가하는 중…" : mode === "one" ? "추가하기" : `${lines || ""}줄 추가하기`}
         </button>
-        <span className="a-sub">추가하면 스티비 주소록에도 바로 들어가요. 수신거부한 주소는 다시 넣지 않아요.</span>
       </div>
       {msg && <p className={msg.ok ? "a-saved" : "a-error"} role={msg.ok ? "status" : "alert"}>{msg.message}</p>}
     </div>
