@@ -51,19 +51,30 @@ async function call(method: string, path: string, body?: unknown): Promise<strin
   }
 }
 
-/** 구독 중으로 추가(이미 있으면 구독 중으로 바꿈). 이름 칸이 주소록에 없으면 이름 없이 다시 보냄 */
-export async function stibeeSubscribe(email: string, name?: string | null) {
+/**
+ * 주소록에 '구독 중'으로 추가. 이미 주소록에 있으면 건드리지 않음 (스티비에서 수신거부한 사람을 다시 구독 중으로 바꾸지 않기 위해)
+ * → "exists"를 돌려주면 다음 맞추기 때 스티비 상태를 가져와 반영. 이름 칸이 주소록에 없으면 이름 없이 다시 보냄
+ */
+export async function stibeeSubscribe(email: string, name?: string | null): Promise<"added" | "exists"> {
   const send = (withName: boolean) =>
     call("POST", "/subscribers", {
-      subscriber: { email, status: "subscribed", marketingAllowed: true, ...(withName && name ? { fields: { name } } : {}) },
-      updateEnabled: true,
+      subscriber: { email, status: "subscribed", ...(withName && name ? { fields: { name } } : {}) },
+      updateEnabled: false,
     });
   try {
     await send(true);
   } catch (e) {
-    if (e instanceof StibeeError && e.code === "Errors.List.InvalidSubscriberVar" && name) await send(false);
-    else throw e;
+    if (e instanceof StibeeError && e.code === "Errors.List.AlreadyExistEmail") return "exists";
+    if (e instanceof StibeeError && e.code === "Errors.List.InvalidSubscriberVar" && name) {
+      try {
+        await send(false);
+      } catch (e2) {
+        if (e2 instanceof StibeeError && e2.code === "Errors.List.AlreadyExistEmail") return "exists";
+        throw e2;
+      }
+    } else throw e;
   }
+  return "added";
 }
 
 /** 수신거부 (지우지 않고 상태만 바꿈). 주소록에 없으면 할 일이 없으므로 성공으로 봄 */

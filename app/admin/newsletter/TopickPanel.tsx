@@ -1,26 +1,26 @@
 import { kst } from "@/lib/admin/format";
 import { Kpi } from "@/components/admin/Charts";
-import { listTopick, recentSyncLogs, TOPICK_SOURCE_LABEL, TOPICK_STATUS_LABEL, type SyncLog, type TopickSource, type TopickStatus, type TopickSub } from "@/lib/topick/db";
+import { COLLECTED_FROM, listTopick, recentSyncLogs, TOPICK_SOURCE_LABEL, TOPICK_STATUS_LABEL, type SyncLog, type TopickSource, type TopickStatus, type TopickSub } from "@/lib/topick/db";
 import { stibeeConfigured } from "@/lib/topick/stibee";
-import { TopickRowActions, TopickSync } from "./TopickTools";
+import { TopickAdd, TopickRowActions, TopickSync } from "./TopickTools";
 
 const BASE = "/newsletter?list=topick";
 const FILTERS: { key: "all" | TopickStatus | "unsynced"; label: string }[] = [
   { key: "all", label: "전체" },
   { key: "active", label: "받는 중" },
-  { key: "pending", label: "확인 대기" },
   { key: "unsubscribed", label: "수신거부" },
   { key: "unsynced", label: "스티비 반영 안 됨" },
 ];
-const SOURCES = Object.keys(TOPICK_SOURCE_LABEL) as TopickSource[];
+const SOURCES: TopickSource[] = ["admin", "bulk", "stibee"];
 
 /** 스티비 주소록과 어긋난 줄: 반영 실패, 또는 받는 중인데 스티비 상태가 구독 중이 아님 */
 const unsynced = (x: TopickSub) => !!x.stibee_error || (x.status === "active" && x.stibee_status !== "subscribed") || (x.status === "unsubscribed" && x.stibee_status === "subscribed");
+const channelHref = (u: string | null) => (u && /^https?:\/\//i.test(u) ? u : null);
 
 function stibeeCell(x: TopickSub, connected: boolean) {
-  if (x.status === "pending") return <span className="a-sub">확인 뒤 반영</span>;
   if (!connected) return <span className="a-sub">연결 전</span>;
   if (x.stibee_error) return <span className="a-error nl-err" title={x.stibee_error}>반영 실패</span>;
+  if (x.stibee_status === "exists") return <span className="a-sub" title="스티비 주소록에 이미 있던 주소예요. 다음 맞추기 때 스티비 상태를 가져와요.">주소록에 있음 · 확인 대기</span>;
   if (unsynced(x)) return <span className="a-sub">반영 대기</span>;
   const st = x.stibee_status === "subscribed" ? "구독 중" : x.stibee_status === "unsubscribed" ? "수신거부" : x.stibee_status === "archived" ? "자동 삭제" : "없음";
   return (
@@ -46,7 +46,6 @@ export default async function TopickPanel({ sp }: { sp: { s?: string; src?: stri
   const src = SOURCES.includes(sp.src as TopickSource) ? (sp.src as TopickSource) : null;
   const q = (sp.q ?? "").trim().toLowerCase().slice(0, 80);
   const connected = stibeeConfigured();
-  const webhookReady = (process.env.STIBEE_WEBHOOK_SECRET ?? "").length >= 16;
 
   let subs: TopickSub[] = [];
   let error = "";
@@ -57,12 +56,12 @@ export default async function TopickPanel({ sp }: { sp: { s?: string; src?: stri
   }
   const logs = await recentSyncLogs().catch(() => [] as SyncLog[]);
   const count = (st: TopickStatus) => subs.filter((x) => x.status === st).length;
-  const unsyncedCount = subs.filter((x) => x.status !== "pending" && unsynced(x)).length;
+  const unsyncedCount = subs.filter((x) => unsynced(x)).length;
   const rows = subs.filter(
     (x) =>
-      (filter === "all" || (filter === "unsynced" ? x.status !== "pending" && unsynced(x) : x.status === filter)) &&
+      (filter === "all" || (filter === "unsynced" ? unsynced(x) : x.status === filter)) &&
       (!src || x.source === src) &&
-      (!q || x.email.includes(q) || (x.name ?? "").toLowerCase().includes(q) || (x.channel ?? "").toLowerCase().includes(q)),
+      (!q || [x.email, x.name, x.channel, x.channel_url, x.memo].some((v) => (v ?? "").toLowerCase().includes(q))),
   );
   const href = (o: { s?: string; src?: string | null }) => {
     const s = o.s ?? (filter === "all" ? "" : filter);
@@ -73,42 +72,34 @@ export default async function TopickPanel({ sp }: { sp: { s?: string; src?: stri
   return (
     <>
       <p className="a-sub nl-desc">
-        티오픽(TO 제안 메일)을 받겠다고 신청한 크리에이터예요. <b>TO 상담 신청서</b>에서 “티오픽 메일 받기”에 체크하거나 <b>티오 사이트 아래 칸</b>에서 신청하면 바로 <b>받는 중</b>이 되고, 스티비 주소록에 추가되며, 가장 최근 티오픽을 그 자리에서 한 통 받아요. 스티비에서 수신거부하면 여기에도 반영돼요.
+        채널이 <b>협업 제안 수신용으로 공개한 이메일</b>을 우리가 직접 모아 넣는 목록이에요. 여기서 추가하면 스티비 주소록에 바로 들어가고, 티오픽은 스티비에서 매월
+        2주차·4주차 화요일에 보내요. 메일 아래 수신거부를 누른 주소는 자동으로 <b>수신거부</b>가 되고, 나중에 다시 모아도 넣지 않아요.
       </p>
       {error && <p className="a-error" role="alert">{error}</p>}
 
+      <section className="a-card a-sec" aria-label="수신자 추가">
+        <h2>수신자 추가</h2>
+        <TopickAdd fromOptions={COLLECTED_FROM} />
+      </section>
+
       {!connected ? (
-        <section className="a-card a-sec nl-setup" aria-label="스티비 연결하기">
-          <h2>스티비 연결하기</h2>
-          <p className="a-sub">연결 전에도 신청은 여기에 모여요. 연결하면 받는 중인 사람이 스티비 주소록에 한 번에 들어가요.</p>
-          <ol>
-            <li>스티비 <b>워크스페이스 설정 › API 키</b>에서 키를 새로 만들어요. (스탠다드 요금제부터, 2025년 1월 21일 이후 만든 키만 돼요)</li>
-            <li>
-              버셀 프로젝트 환경변수에 <code>STIBEE_API_KEY</code>(민감 정보로 저장)와 <code>STIBEE_LIST_ID</code>(티오픽 주소록 화면 주소에서 <code>lists/</code> 뒤 숫자)를 넣어요.
-            </li>
-            <li>
-              <code>STIBEE_WEBHOOK_SECRET</code>에 아무도 모르는 긴 문자열(16자 이상)을 넣고, 스티비 <b>주소록 › 웹훅 › 새로 만들기</b>에서 주소를{" "}
-              <code>https://www.vigtiger.com/api/stibee/webhook?key=그 문자열</code>로, 이벤트는 모두 골라 등록해요.
-            </li>
-            <li>다시 배포한 뒤 이 화면에서 <b>스티비와 지금 맞추기</b>를 누르면 기존 주소록 명단도 가져와요.</li>
-          </ol>
-        </section>
+        <p className="a-note" role="status">
+          스티비가 아직 연결되지 않아 추가한 주소가 스티비 주소록에 반영되지 않아요. 연결 방법은 <a href="/settings/system">시스템 설정</a>에 있어요.
+        </p>
       ) : (
-        <section className="a-card a-sec nl-status" aria-label="스티비 연결 상태">
+        <section className="a-card a-sec nl-status" aria-label="스티비 주소록">
           <div>
-            <h2>스티비 주소록 연결됨</h2>
-            <p className="a-sub">
-              {syncLine(logs)}. 매일 새벽 4시 23분에 자동으로 맞추고, 웹훅은 {webhookReady ? "켜져 있어요" : <b>아직 설정 전이에요 (STIBEE_WEBHOOK_SECRET)</b>}.
-            </p>
+            <h2>스티비 주소록</h2>
+            <p className="a-sub">{syncLine(logs)}. 추가·수신거부·삭제는 바로 반영되고, 스티비에서 생긴 수신거부는 자동으로 가져와요.</p>
           </div>
-          <TopickSync disabled={false} />
+          <TopickSync />
         </section>
       )}
 
       <div className="db-kpis is-4">
         <Kpi label="받는 중" value={`${count("active")}명`} href={href({ s: "active" })} />
-        <Kpi label="확인 대기" value={`${count("pending")}명`} sub="7일 안에 확인하지 않으면 지워져요" href={href({ s: "pending" })} />
-        <Kpi label="수신거부" value={`${count("unsubscribed")}명`} sub="30일 뒤 스티비에서도 지워져요" href={href({ s: "unsubscribed" })} />
+        <Kpi label="최근 30일 추가" value={`${subs.filter((x) => Date.now() - Date.parse(x.created_at) < 30 * 86400_000 && x.source !== "stibee").length}명`} sub="직접 입력·붙여넣기" />
+        <Kpi label="수신거부" value={`${count("unsubscribed")}명`} sub="다시 모아도 넣지 않아요" href={href({ s: "unsubscribed" })} />
         <Kpi
           label="스티비 반영 안 됨"
           value={`${connected ? unsyncedCount : "-"}${connected ? "명" : ""}`}
@@ -130,15 +121,15 @@ export default async function TopickPanel({ sp }: { sp: { s?: string; src?: stri
           <form className="tm-inline" role="search" action="/newsletter">
             <input type="hidden" name="list" value="topick" />
             {filter !== "all" && <input type="hidden" name="s" value={filter} />}
-            <select className="a-input nl-src" name="src" defaultValue={src ?? ""} aria-label="신청한 곳">
-              <option value="">신청한 곳 전체</option>
+            <select className="a-input nl-src" name="src" defaultValue={src ?? ""} aria-label="넣은 방법">
+              <option value="">넣은 방법 전체</option>
               {SOURCES.map((k) => (
                 <option key={k} value={k}>
                   {TOPICK_SOURCE_LABEL[k]}
                 </option>
               ))}
             </select>
-            <input className="a-input" name="q" defaultValue={q} placeholder="이메일·이름·채널 검색" aria-label="이메일·이름·채널 검색" />
+            <input className="a-input" name="q" defaultValue={q} placeholder="이메일·채널·메모 검색" aria-label="이메일·채널·메모 검색" />
             <button className="a-btn is-ghost tm-act" type="submit">검색</button>
           </form>
         </div>
@@ -146,9 +137,9 @@ export default async function TopickPanel({ sp }: { sp: { s?: string; src?: stri
           <table className="a-table tm-table">
             <thead>
               <tr>
-                <th scope="col">이메일 · 이름</th>
+                <th scope="col">이메일 · 채널</th>
                 <th scope="col">상태</th>
-                <th scope="col">신청한 곳 · 날짜</th>
+                <th scope="col">수집 · 날짜</th>
                 <th scope="col">스티비</th>
                 <th scope="col">관리</th>
               </tr>
@@ -160,7 +151,16 @@ export default async function TopickPanel({ sp }: { sp: { s?: string; src?: stri
                   <tr key={x.id}>
                     <td className="tm-td-mail">
                       <b className="isa-email">{x.email}</b>
-                      {(x.name || x.channel) && <p className="a-sub">{[x.name, x.channel].filter(Boolean).join(" · ")}</p>}
+                      {(x.channel || x.name || x.channel_url) && (
+                        <p className="a-sub">
+                          {channelHref(x.channel_url) ? (
+                            <a href={channelHref(x.channel_url)!} target="_blank" rel="noopener noreferrer">{x.channel || x.name || "채널 보기"}</a>
+                          ) : (
+                            x.channel || x.name
+                          )}
+                        </p>
+                      )}
+                      {x.memo && <p className="a-sub nl-memo">{x.memo}</p>}
                     </td>
                     <td className="tm-td-state">
                       <span className="a-badge" style={{ background: b.bg, color: b.fg }}>{b.label}</span>
@@ -168,21 +168,22 @@ export default async function TopickPanel({ sp }: { sp: { s?: string; src?: stri
                     <td className="tm-td-date">
                       <span className="a-sub">
                         {TOPICK_SOURCE_LABEL[x.source]}
-                        {x.application_id && (
-                          <>
-                            {" · "}
-                            <a href={`/applications/${x.application_id}`}>신청서 보기</a>
-                          </>
-                        )}
+                        {x.collected_from ? ` · ${x.collected_from}` : ""}
                       </span>
                       <p className="a-sub">
-                        {x.consent_at ? `동의 ${kst(x.consent_at)}` : `등록 ${kst(x.created_at)}`}
-                        {x.unsubscribed_at ? ` · 수신거부 ${kst(x.unsubscribed_at)}${x.unsub_by === "admin" ? "(관리자)" : x.unsub_by === "stibee" || x.unsub_by === "subscriber" ? "(스티비)" : ""}` : ""}
+                        추가 {kst(x.created_at)}
+                        {x.added_by ? ` · ${x.added_by.replace(/ \(.*\)$/, "")}` : ""}
+                        {x.unsubscribed_at ? ` · 수신거부 ${kst(x.unsubscribed_at)}${x.unsub_by === "admin" ? "(관리자)" : x.unsub_by ? "(스티비)" : ""}` : ""}
                       </p>
                     </td>
                     <td className="tm-td-date nl-td-stibee">{stibeeCell(x, connected)}</td>
                     <td className="tm-act-cell">
-                      <TopickRowActions id={x.id} email={x.email} status={x.status} stibeeError={!!x.stibee_error || unsynced(x)} canPush={connected} />
+                      <TopickRowActions
+                        row={{ id: x.id, email: x.email, status: x.status, channel: x.channel ?? "", channelUrl: x.channel_url ?? "", collectedFrom: x.collected_from ?? "", memo: x.memo ?? "" }}
+                        needsPush={!!x.stibee_error || (unsynced(x) && x.stibee_status !== "exists")}
+                        canPush={connected}
+                        fromOptions={COLLECTED_FROM}
+                      />
                     </td>
                   </tr>
                 );
@@ -191,7 +192,7 @@ export default async function TopickPanel({ sp }: { sp: { s?: string; src?: stri
                 <tr>
                   <td colSpan={5} className="a-empty">
                     {subs.length === 0
-                      ? "아직 수신자가 없어요. TO 상담 신청서의 “티오픽 메일 받기”와 티오 사이트 아래 신청 칸에서 신청을 받아요."
+                      ? "아직 수신자가 없어요. 위 ‘수신자 추가’에서 모은 주소를 넣거나, 스티비를 연결해 기존 주소록을 가져오세요."
                       : "조건에 맞는 수신자가 없어요."}
                   </td>
                 </tr>

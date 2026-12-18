@@ -447,7 +447,7 @@ export default function MailEditor({ mail, candidates, ai, pickCount }: { mail: 
         <section className="a-card a-sec">
           <h2>{empty ? "AI로 초안 만들기" : "AI로 다시 만들기"}</h2>
           {!ai ? (
-            <p className="a-sub">클로드 API 키(ANTHROPIC_API_KEY)를 버셀 환경 변수에 넣으면 쓸 수 있어요.</p>
+            <p className="a-sub">AI 기능이 아직 연결되지 않았어요. <a href="/settings/system">시스템 설정</a>에서 연결 상태를 확인해 주세요.</p>
           ) : status !== "draft" ? (
             <p className="a-sub">검토 대기 상태에서만 쓸 수 있어요. 위 ‘검토 대기로 되돌리기’를 먼저 눌러 주세요.</p>
           ) : busy === "all" ? (

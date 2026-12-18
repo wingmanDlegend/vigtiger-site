@@ -6,7 +6,6 @@ import { FORMS, LIMITS } from "@/lib/forms";
 import { notifySlack } from "@/lib/notify";
 import { sendConfirmation } from "@/lib/confirmMail";
 import { getToCatalog } from "@/lib/tosite/data";
-import { optInFromApplication } from "@/lib/topick/service";
 
 // to.vigtiger.com 상담 신청 — 홈페이지 신청서와 같은 applications 테이블(type='to')에 저장해
 // admin.vigtiger.com '제휴 신청'에서 함께 관리합니다.
@@ -18,8 +17,6 @@ export type ToApplyInput = {
   phone: string;
   message?: string;
   privacyAgreed: boolean;
-  /** [선택] 티오픽 메일 받기 */
-  topickOptIn?: boolean;
   website?: string;
   details: Record<string, string | string[]>;
 };
@@ -142,13 +139,6 @@ export async function submitToApply(input: ToApplyInput): Promise<ToApplyResult>
   }
 
   // 담당자 슬랙 알림 + 신청자에게 접수 확인 메일 (응답을 기다리게 하지 않음)
-  // [선택] 티오픽 메일 받기에 체크했으면 수신자로 등록하고 스티비 주소록에 반영 (실패해도 신청은 그대로)
-  const optIn =
-    input.topickOptIn === true
-      ? optInFromApplication({ email, name, channel: (details.channelName as string) || undefined, applicationId: record.id }).catch((e) =>
-          console.error("[topick] opt-in failed", e instanceof Error ? e.message : e),
-        )
-      : null;
-  after(() => Promise.all([notifySlack(record), sendConfirmation(record), optIn]));
+  after(() => Promise.all([notifySlack(record), sendConfirmation(record)]));
   return { ok: true };
 }

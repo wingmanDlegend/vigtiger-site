@@ -5,7 +5,7 @@ import { cfg } from "./db";
 export type NavKey =
   | "home" | "applications" | "groupbuys" | "trends" | "hot" | "tomail" | "newsletter"
   | "to-home" | "to-review" | "to-products" | "to-brands" | "to-catalog" | "to-promo"
-  | "accounts" | "log" | "password";
+  | "accounts" | "log" | "system" | "password";
 
 // 메뉴는 '무슨 일을 하러 들어오나' 기준으로 묶음. 같은 것은 어디서나 같은 이름 (사이트·메일에 보이는 이름과 맞춤)
 export const ADMIN_NAV: { group?: string; items: { key: NavKey; label: string; href: string; hint?: string }[] }[] = [
@@ -47,6 +47,7 @@ export const ADMIN_NAV: { group?: string; items: { key: NavKey; label: string; h
     items: [
       { key: "accounts", label: "직원 계정", href: "/settings/accounts", hint: "업무 시스템을 쓰는 직원 계정" },
       { key: "log", label: "작업 기록", href: "/settings/log", hint: "누가 언제 무엇을 했는지" },
+      { key: "system", label: "시스템 설정", href: "/settings/system", hint: "외부 서비스 연결 상태·연결 방법·자동 실행 일정" },
     ],
   },
 ];

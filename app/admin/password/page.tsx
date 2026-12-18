@@ -32,7 +32,7 @@ export default async function AdminPassword() {
         <PageHead crumb="계정" title="비밀번호 변경" desc="바꾸면 다른 기기에서 로그인된 상태도 모두 풀려요." />
         <section className="a-card a-sec p-narrow">
           {s.kind === "master" ? (
-            <p className="a-sub">대표 관리자 비밀번호는 Vercel 환경변수 ADMIN_PASSWORD에서 바꿀 수 있어요.</p>
+            <p className="a-sub">대표 관리자 비밀번호를 바꾸는 방법은 <a href="/settings/system">시스템 설정</a>에 있어요.</p>
           ) : (
             <PasswordForm site="admin" />
           )}

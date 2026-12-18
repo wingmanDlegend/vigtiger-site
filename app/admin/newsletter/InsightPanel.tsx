@@ -13,7 +13,6 @@ const BASE = "/newsletter?list=insight";
 const FILTERS: { key: "all" | SubStatus; label: string }[] = [
   { key: "all", label: "전체" },
   { key: "active", label: "구독 중" },
-  { key: "pending", label: "확인 대기" },
   { key: "unsubscribed", label: "해지" },
 ];
 
@@ -62,14 +61,14 @@ export default async function InsightPanel({ sp }: { sp: { s?: string; q?: strin
   return (
     <>
         <p className="a-sub nl-desc">
-          vigtiger.com 인사이트 페이지에서 “매일 아침 메일로 받기”를 신청한 사람들이에요. 신청하면 바로 <b>구독 중</b>이 되고 가장 최근 메일을 그 자리에서 한 통 받아요. 이후 평일 09:47(남은 사람은 10:17)에 그날의 업계 동향·Hot Contents를 한 통으로 보내요. 메일은 회사 구글 계정으로 직접 보내요.
+          vigtiger.com 인사이트 페이지에서 “매일 아침 메일로 받기”를 신청한 사람들이에요. 신청하면 바로 <b>구독 중</b>이 되고 가장 최근 메일을 그 자리에서 한 통 받아요. 이후 평일 오전마다 그날의 업계 동향·Hot Contents를 한 통으로 보내요.
         </p>
-        {!mailConfigured() && <p className="a-error" role="alert">메일 발송 설정(GMAIL_USER, GMAIL_APP_PASSWORD)이 없어 구독 신청과 발송이 멈춰 있어요.</p>}
+        {!mailConfigured() && <p className="a-error" role="alert">메일 발송이 연결되지 않아 구독 신청과 발송이 멈춰 있어요. <a href="/settings/system">시스템 설정</a>에서 연결 상태를 확인해 주세요.</p>}
         {error && <p className="a-error" role="alert">{error}</p>}
 
         <div className="db-kpis is-4">
           <Kpi label="구독 중" value={`${count("active")}명`} href={`${BASE}&s=active`} />
-          <Kpi label="확인 대기" value={`${count("pending")}명`} sub="7일 안에 확인하지 않으면 지워져요" href={`${BASE}&s=pending`} />
+          <Kpi label="최근 7일 새 구독" value={`${subs.filter((x) => x.status === "active" && Date.now() - Date.parse(x.confirmed_at ?? x.created_at) < 7 * 86400_000).length}명`} sub="신청하면 바로 구독 중" href={`${BASE}&s=active`} />
           <Kpi label="해지" value={`${count("unsubscribed")}명`} sub="수신거부 30일 뒤 지워져요" href={`${BASE}&s=unsubscribed`} />
           <Kpi
             label="오늘 보낸 메일"

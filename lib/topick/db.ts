@@ -2,11 +2,12 @@ import "server-only";
 import { cfg, isUuid } from "@/lib/admin/db";
 import { newToken } from "@/lib/insightmail/db";
 
-// 티오픽(TO PICK) 뉴스레터 수신자 (topick_subscribers) — 비밀 키, 서버 전용
-// 메일은 스티비로 보내고, 이 표는 신청·동의 기록과 스티비 주소록 동기화 상태를 담아요.
+// 티오픽(TO PICK) 수신자 (topick_subscribers) — 비밀 키, 서버 전용
+// 채널이 협업 제안용으로 공개한 이메일 주소를 대범한사람들이 직접 모아 입력한 목록.
+// 메일은 스티비로 보내고, 이 표는 수집 기록(어디서·언제·누가)과 스티비 주소록 동기화 상태를 담아요.
 
 export type TopickStatus = "pending" | "active" | "unsubscribed";
-export type TopickSource = "to_apply" | "to_site" | "stibee";
+export type TopickSource = "admin" | "bulk" | "stibee" | "to_apply" | "to_site";
 export type TopickSub = {
   id: string;
   email: string;
@@ -21,6 +22,10 @@ export type TopickSub = {
   unsubscribed_at: string | null;
   unsub_by: "subscriber" | "admin" | "stibee" | null;
   application_id: string | null;
+  channel_url: string | null;
+  collected_from: string | null;
+  memo: string | null;
+  added_by: string | null;
   stibee_status: string | null;
   stibee_synced_at: string | null;
   stibee_error: string | null;
@@ -29,15 +34,19 @@ export type TopickSub = {
 };
 
 export const TOPICK_STATUS_LABEL: Record<TopickStatus, { label: string; bg: string; fg: string }> = {
-  pending: { label: "확인 대기", bg: "#fff1e6", fg: "#a12a00" },
+  pending: { label: "보류", bg: "#fff1e6", fg: "#a12a00" },
   active: { label: "받는 중", bg: "#e9f7ee", fg: "#11552a" },
   unsubscribed: { label: "수신거부", bg: "#f1efeb", fg: "#555" },
 };
 export const TOPICK_SOURCE_LABEL: Record<TopickSource, string> = {
+  admin: "직접 입력",
+  bulk: "여러 명 붙여넣기",
+  stibee: "스티비 주소록에서 가져옴",
   to_apply: "TO 상담 신청서",
-  to_site: "티오 사이트 구독 칸",
-  stibee: "스티비 주소록",
+  to_site: "티오 사이트",
 };
+/** 주소를 찾은 곳 (협업 제안 수신용으로 공개된 곳) */
+export const COLLECTED_FROM = ["유튜브 채널 정보", "인스타그램 프로필", "틱톡 프로필", "블로그·웹사이트", "기타"] as const;
 
 async function rest<T>(path: string, init?: RequestInit): Promise<T> {
   const { url, headers } = cfg();
@@ -83,6 +92,27 @@ export async function patchTopick(id: string, row: Partial<TopickSub>): Promise<
 export async function deleteTopick(id: string) {
   if (!isUuid(id)) throw new Error("잘못된 ID");
   await rest(`topick_subscribers?id=eq.${id}`, { method: "DELETE" });
+}
+export async function getTopickByEmails(emails: string[]): Promise<TopickSub[]> {
+  const out: TopickSub[] = [];
+  for (let i = 0; i < emails.length; i += 100) {
+    const list = emails.slice(i, i + 100).map((e) => `"${e.replace(/"/g, "")}"`).join(",");
+    out.push(...(await rest<TopickSub[]>(`topick_subscribers?email=in.(${encodeURIComponent(list)})&select=*`)));
+  }
+  return out;
+}
+export async function insertTopickMany(rows: (Partial<TopickSub> & { email: string })[]): Promise<TopickSub[]> {
+  const out: TopickSub[] = [];
+  for (let i = 0; i < rows.length; i += 500) {
+    out.push(
+      ...(await rest<TopickSub[]>("topick_subscribers", {
+        method: "POST",
+        headers: { Prefer: "return=representation" },
+        body: JSON.stringify(rows.slice(i, i + 500).map((r) => ({ token: newToken(), ...r }))),
+      })),
+    );
+  }
+  return out;
 }
 export const listTopick = (limit = 5000) => rest<TopickSub[]>(`topick_subscribers?select=*&order=created_at.desc&limit=${limit}`);
 

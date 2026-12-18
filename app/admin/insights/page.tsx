@@ -38,9 +38,7 @@ export default async function AdminInsights({ searchParams }: { searchParams: Pr
           title={ADMIN_KIND_LABEL[kind]}
           desc={
             <>
-              {kind === "trends"
-                ? "평일 07:47에 국내외 인플루언서 마케팅 기사 정리 초안이 만들어집니다."
-                : "평일 08:13에 어제 화제가 된 소셜 콘텐츠 추천 초안이 만들어집니다."}{" "}
+              {kind === "trends" ? "평일 아침마다 국내외 인플루언서 마케팅 기사 정리 초안이 만들어집니다." : "평일 아침마다 어제 화제가 된 소셜 콘텐츠 추천 초안이 만들어집니다."}{" "}
               확인·수정 후 <b>게시</b>하면 홈페이지{" "}
               <a href={kind === "trends" ? "/insights/trends" : "/insights/hot"} target="_blank" rel="noopener noreferrer">
                 인사이트

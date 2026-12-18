@@ -228,9 +228,11 @@ Vercel 프로젝트 → Settings → Domains 에서 `vigtiger.com`, `www.vigtige
 
 ## 뉴스레터 수신자 · 티오픽 스티비 연동 (2026-12)
 
-- 관리자 **콘텐츠 › 뉴스레터 수신자** (`/newsletter`): 탭 두 개 — 티오픽(월 2회, 스티비로 발송) · 인사이트(평일 아침, 구글 계정으로 발송). 예전 `/insights/subscribers`는 인사이트 탭으로 넘어감.
-- 티오픽 수신자는 **신청한 사람만**: TO 상담 신청서의 `[선택] 티오픽 메일 받기` 체크(바로 받는 중), to.vigtiger.com 홈·제품 리스트 아래 신청 칸(확인 메일 → `/topick?t=` 화면에서 버튼을 눌러야 받는 중).
-- 받는 중이 되면 스티비 주소록에 바로 추가, 관리자 수신거부·삭제도 스티비에 반영 (`lib/topick/stibee.ts`, 스티비 API v2).
-- 스티비 쪽 변경은 웹훅 `POST /api/stibee/webhook?key=<STIBEE_WEBHOOK_SECRET>`(바로)과 매일 04:23 `topick-sync` 예약 실행(놓친 것 맞추기 + 스티비에만 있는 구독자 가져오기 + 수신거부 30일·미확인 7일 지난 정보 정리, 스티비에서도 삭제)으로 가져옴.
-- 환경변수: `STIBEE_API_KEY`(민감), `STIBEE_LIST_ID`(주소록 주소 `lists/` 뒤 숫자), `STIBEE_WEBHOOK_SECRET`(16자 이상). 없으면 신청은 모이고 스티비 반영만 멈춤.
+- 관리자 **뉴스레터 › 수신자 관리** (`/newsletter`): 탭 두 개.
+  - **티오픽**: 채널이 협업 제안 수신용으로 공개한 이메일을 우리가 직접 모아 넣는 목록. 한 명 추가 / 여러 명 붙여넣기(이메일, 채널명, 채널 주소), 정보 수정, 수신거부 처리, 삭제(잘못 넣은 주소만, 스티비에서도 지움). 추가하면 스티비 주소록에 바로 들어감(`lib/topick/`, 스티비 API v2). 공개 사이트에는 신청 칸 없음.
+  - **인사이트**: vigtiger.com에서 직접 구독 신청. 확인 메일 없이 바로 구독 + 가장 최근 발행본을 첫 메일로 보냄.
+- 수신거부가 항상 우선: 스티비에서 수신거부 → 웹훅 `POST /api/stibee/webhook?key=<STIBEE_WEBHOOK_SECRET>`(바로)과 매일 04:23 `topick-sync`(놓친 것)으로 가져옴. 수신거부한 주소는 다시 넣어도 받는 중이 되지 않음. 스티비에 이미 있던 주소는 덮어쓰지 않고 맞추기로 상태 확인.
+- 수신거부 30일이 지나면 채널 정보는 지우고 이메일만 수신거부 기록으로 남김.
+- 연결 상태·연결 방법·자동 실행 일정은 관리자 **설정 › 시스템 설정** (`/settings/system`).
+- 환경변수: `STIBEE_API_KEY`(민감), `STIBEE_LIST_ID`, `STIBEE_WEBHOOK_SECRET`(16자 이상).
 - 표: `topick_subscribers`, `newsletter_sync_log` (RLS 켜고 정책 없음 → 비밀 키로만 접근).

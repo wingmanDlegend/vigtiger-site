@@ -43,7 +43,7 @@ export function SubTools({ latestDate, todayHasPosts, defaultEmail }: { latestDa
       </div>
       <div className="isa-tool">
         <h3>오늘 메일 지금 보내기</h3>
-        <p className="a-sub">평일 09:47·10:17에 자동으로 보내요. 자동 발송이 안 됐을 때만 쓰세요. 이미 받은 사람에게는 다시 보내지 않아요.</p>
+        <p className="a-sub">평일 오전에 자동으로 보내요. 자동 발송이 안 됐을 때만 쓰세요. 이미 받은 사람에게는 다시 보내지 않아요.</p>
         {!ask ? (
           <button type="button" className="a-btn is-ghost" disabled={pending || !todayHasPosts} onClick={() => setAsk(true)}>
             {busy === "now" ? "보내는 중… (몇 분 걸릴 수 있어요)" : todayHasPosts ? "지금 보내기" : "오늘 게시된 글이 없어요"}

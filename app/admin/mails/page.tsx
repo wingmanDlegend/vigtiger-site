@@ -55,7 +55,7 @@ export default async function AdminMails({ searchParams }: { searchParams: Promi
         {sp.deleted === "1" && <p className="a-saved" role="status">회차 1건을 삭제했습니다.</p>}
         {!ai && (
           <p className="a-note" role="status">
-            클로드 API 키(ANTHROPIC_API_KEY)가 아직 없어 AI 초안을 만들 수 없어요. 키를 넣기 전에는 빈 초안을 만들어 직접 채울 수 있습니다.
+            AI 초안 기능이 아직 연결되지 않았어요(<a href="/settings/system">시스템 설정</a>). 그동안은 빈 초안을 만들어 직접 채울 수 있습니다.
           </p>
         )}
         {drafts + blanks > 0 && (

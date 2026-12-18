@@ -1,24 +1,34 @@
 import "server-only";
 import { cfg } from "@/lib/admin/db";
 import { isEmail, newToken, normalizeEmail } from "@/lib/insightmail/db";
-import { mailConfigured, sendMail } from "@/lib/mail";
-import { createTopick, deleteTopick, getTopick, getTopickByEmail, getTopickByToken, listTopick, logSync, patchTopick, type TopickSub } from "./db";
-import { topickOneClickUrl, topickWelcomeMail } from "./welcome";
+import { COLLECTED_FROM, createTopick, deleteTopick, getTopick, getTopickByEmail, getTopickByEmails, insertTopickMany, listTopick, logSync, patchTopick, type TopickSub } from "./db";
 import { stibeeConfigured, stibeeDelete, stibeeListAll, stibeeSubscribe, stibeeTime, stibeeUnsubscribe, StibeeError, type StibeeSubscriber } from "./stibee";
 
-// 티오픽 수신자: 신청(티오 사이트 신청 칸 · TO 상담 신청서) → 바로 받는 중 + 첫 메일 → 스티비 주소록에 반영
+// 티오픽 수신자 = 채널이 협업 제안 수신용으로 공개한 이메일을 대범한사람들이 직접 모아 입력한 목록.
+// 업무 시스템에서 입력 → 스티비 주소록에 추가. 수신거부는 어느 쪽에서 생기든 항상 우선(다시 받는 중으로 되돌리지 않음).
 // 스티비에서 생긴 수신거부는 웹훅(바로)과 매일 새벽 맞추기(놓친 것)로 가져와요.
 
 const now = () => new Date().toISOString();
 const clip = (v: unknown, n: number) => (typeof v === "string" ? v.trim().slice(0, n) : "") || null;
+const cleanUrl = (v: unknown) => {
+  const u = clip(v, 300);
+  if (!u) return null;
+  const withScheme = /^https?:\/\//i.test(u) ? u : /^[\w.-]+\.[a-z]{2,}\//i.test(u) || /^(www\.|youtube\.com|instagram\.com|tiktok\.com)/i.test(u) ? `https://${u}` : null;
+  return withScheme && /^https?:\/\/[^\s]+$/i.test(withScheme) ? withScheme : null;
+};
+const fromOk = (v: unknown) => (typeof v === "string" && (COLLECTED_FROM as readonly string[]).includes(v) ? v : null);
 
 /** 스티비에 지금 상태를 반영하고 결과를 기록. 실패해도 예외를 던지지 않음 (다음 맞추기 때 다시 시도) */
 export async function pushToStibee(sub: TopickSub): Promise<TopickSub> {
   if (!stibeeConfigured() || sub.status === "pending") return sub;
   try {
-    if (sub.status === "active") await stibeeSubscribe(sub.email, sub.name);
-    else await stibeeUnsubscribe(sub.email);
-    return await patchTopick(sub.id, { stibee_status: sub.status === "active" ? "subscribed" : "unsubscribed", stibee_synced_at: now(), stibee_error: null });
+    if (sub.status === "active") {
+      const r = await stibeeSubscribe(sub.email, sub.channel || sub.name);
+      // 이미 주소록에 있던 주소: 수신거부 상태일 수 있어 건드리지 않고, 맞추기 때 스티비 상태를 가져옴
+      return await patchTopick(sub.id, { stibee_status: r === "added" ? "subscribed" : "exists", stibee_synced_at: now(), stibee_error: null });
+    }
+    await stibeeUnsubscribe(sub.email);
+    return await patchTopick(sub.id, { stibee_status: "unsubscribed", stibee_synced_at: now(), stibee_error: null });
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
     console.error("[topick] stibee push", sub.email, msg);
@@ -26,86 +36,119 @@ export async function pushToStibee(sub: TopickSub): Promise<TopickSub> {
   }
 }
 
-export type TopickSubscribeResult = { ok: true; state: "subscribed"; mailed: boolean } | { ok: true; state: "already" } | { ok: false; error: string };
+export type RecipientInput = { email: string; channel?: string; channelUrl?: string };
+export type AddResult = {
+  added: number;
+  updated: number;
+  skippedUnsub: string[];
+  invalid: string[];
+  duplicated: number;
+  pushed: number;
+  pushFailed: number;
+  /** 스티비 주소록에 이미 있던 주소 (수신거부 상태일 수 있어 맞추기로 확인) */
+  existed: number;
+  left: number;
+};
 
-/** 첫 메일(가장 최근 티오픽 + 인사) 보내기 */
-async function sendWelcome(sub: TopickSub) {
-  if (!mailConfigured()) return false;
-  try {
-    const m = await topickWelcomeMail(sub.token);
-    const r = await sendMail({
-      to: sub.email,
-      ...m,
-      headers: { "List-Unsubscribe": `<${topickOneClickUrl(sub.token)}>, <mailto:cs@vigtiger.com?subject=unsubscribe>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
-    });
-    return r.sent;
-  } catch (e) {
-    console.error("[topick] welcome", e instanceof Error ? e.message : e);
-    return false;
+/** 한 줄씩 붙여 넣은 목록 → 수신자. 쉼표·탭으로 이메일, 채널명, 채널 주소 (순서 상관없이 이메일·주소는 알아봄) */
+export function parseRecipientLines(text: string): { rows: RecipientInput[]; invalid: string[] } {
+  const rows: RecipientInput[] = [];
+  const invalid: string[] = [];
+  for (const raw of text.split(/\r?\n/).slice(0, 5000)) {
+    const line = raw.trim();
+    if (!line || /^(이메일|email)\b/i.test(line)) continue;
+    const parts = line.split(/\t|,|;/).map((x) => x.trim().replace(/^"|"$/g, "")).filter(Boolean);
+    const email = parts.find((x) => isEmail(normalizeEmail(x.replace(/^mailto:/i, ""))));
+    if (!email) {
+      invalid.push(line.slice(0, 80));
+      continue;
+    }
+    const rest = parts.filter((x) => x !== email);
+    const url = rest.find((x) => cleanUrl(x));
+    const channel = rest.find((x) => x !== url);
+    rows.push({ email: email.replace(/^mailto:/i, ""), channel, channelUrl: url });
   }
+  return { rows, invalid };
 }
 
-/** 받는 중으로 (새로 받기 시작했으면 true) */
-async function activate(email: string, extra: Partial<TopickSub>, source: TopickSub["source"]): Promise<{ sub: TopickSub; started: boolean }> {
-  const existing = await getTopickByEmail(email);
-  if (existing?.status === "active") {
+/**
+ * 관리자가 모은 주소 추가.
+ * - 새 주소: 받는 중으로 넣고 스티비 주소록에 추가
+ * - 이미 받는 중: 비어 있던 채널명·주소만 채움
+ * - 수신거부한 주소: 다시 넣지 않음 (본인 뜻이 우선)
+ */
+export async function addRecipients(
+  input: RecipientInput[],
+  meta: { collectedFrom?: string; memo?: string; actor: string; source: "admin" | "bulk"; budgetMs?: number },
+): Promise<AddResult> {
+  const started = Date.now();
+  const res: AddResult = { added: 0, updated: 0, skippedUnsub: [], invalid: [], duplicated: 0, pushed: 0, pushFailed: 0, existed: 0, left: 0 };
+  const seen = new Map<string, RecipientInput>();
+  for (const r of input) {
+    const email = normalizeEmail(r.email);
+    if (!isEmail(email)) {
+      res.invalid.push(String(r.email).slice(0, 80));
+      continue;
+    }
+    if (seen.has(email)) res.duplicated++;
+    else seen.set(email, r);
+  }
+  const emails = [...seen.keys()];
+  if (!emails.length) return res;
+  const existing = new Map((await getTopickByEmails(emails)).map((x) => [x.email, x]));
+  const collected_from = fromOk(meta.collectedFrom);
+  const memo = clip(meta.memo, 300);
+  const toInsert: (Partial<TopickSub> & { email: string })[] = [];
+  for (const [email, r] of seen) {
+    const ex = existing.get(email);
+    const channel = clip(r.channel, 120);
+    const channel_url = cleanUrl(r.channelUrl);
+    if (!ex) {
+      toInsert.push({ email, channel, channel_url, collected_from, memo, status: "active", source: meta.source, consent_at: null, confirmed_at: now(), added_by: clip(meta.actor, 80) });
+      continue;
+    }
+    if (ex.status === "unsubscribed") {
+      res.skippedUnsub.push(email);
+      continue;
+    }
     const fill: Partial<TopickSub> = {};
-    if (!existing.name && extra.name) fill.name = extra.name;
-    if (!existing.channel && extra.channel) fill.channel = extra.channel;
-    if (!existing.application_id && extra.application_id) fill.application_id = extra.application_id;
-    return { sub: Object.keys(fill).length ? await patchTopick(existing.id, fill) : existing, started: false };
+    if (!ex.channel && channel) fill.channel = channel;
+    if (!ex.channel_url && channel_url) fill.channel_url = channel_url;
+    if (!ex.collected_from && collected_from) fill.collected_from = collected_from;
+    if (!ex.memo && memo) fill.memo = memo;
+    if (ex.status === "pending") fill.status = "active";
+    if (Object.keys(fill).length) {
+      await patchTopick(ex.id, fill);
+      res.updated++;
+    }
   }
-  const base = { status: "active" as const, consent_at: now(), confirmed_at: now(), unsubscribed_at: null, unsub_by: null };
-  if (!existing) return { sub: await createTopick({ email, source, ...extra, ...base }), started: true };
-  return {
-    sub: await patchTopick(existing.id, {
-      ...base,
-      name: existing.name || extra.name || null,
-      channel: existing.channel || extra.channel || null,
-      application_id: existing.application_id || extra.application_id || null,
-      ...(existing.status === "unsubscribed" ? { token: newToken() } : {}),
-    }),
-    started: true,
-  };
+  const inserted = toInsert.length ? await insertTopickMany(toInsert) : [];
+  res.added = inserted.length;
+  // 스티비 주소록에 추가 (분당 1,000회 제한 안에서 5개씩). 시간이 모자라면 남은 것은 다음 맞추기 때 반영
+  if (stibeeConfigured()) {
+    const budget = meta.budgetMs ?? 150_000;
+    for (let i = 0; i < inserted.length; i += 5) {
+      if (Date.now() - started > budget || i >= 800) {
+        res.left = inserted.length - i;
+        break;
+      }
+      const done = await Promise.all(inserted.slice(i, i + 5).map(pushToStibee));
+      for (const d of done) {
+        if (d.stibee_error) res.pushFailed++;
+        else if (d.stibee_status === "exists") res.existed++;
+        else res.pushed++;
+      }
+    }
+  }
+  return res;
 }
 
-/** 티오 사이트 신청 칸 → 바로 받는 중 + 스티비 반영 + 가장 최근 티오픽을 지금 보냄 (본인이 직접 적고 동의한 신청) */
-export async function subscribeFromSite(rawEmail: unknown): Promise<TopickSubscribeResult> {
-  const email = normalizeEmail(rawEmail);
-  if (!isEmail(email)) return { ok: false, error: "이메일 주소를 다시 확인해 주세요." };
-  const { sub, started } = await activate(email, {}, "to_site");
-  if (!started) return { ok: true, state: "already" };
-  const pushed = await pushToStibee(sub);
-  return { ok: true, state: "subscribed", mailed: await sendWelcome(pushed) };
-}
-
-/** 예전 확인 메일 링크(확인 단계를 없애기 전에 보낸 것) → 받는 중 */
-export async function confirmTopickToken(token: string): Promise<TopickSub | null> {
-  const s = await getTopickByToken(token);
-  if (!s) return null;
-  if (s.status === "active") return s;
-  const next = await patchTopick(s.id, { status: "active", confirmed_at: now(), unsubscribed_at: null, unsub_by: null });
-  const pushed = await pushToStibee(next);
-  await sendWelcome(pushed);
-  return pushed;
-}
-
-/** TO 상담 신청서에서 "티오픽 메일 받기"에 체크 → 바로 받는 중 + 첫 메일 */
-export async function optInFromApplication(a: { email: string; name?: string; channel?: string; applicationId?: string }) {
-  const email = normalizeEmail(a.email);
-  if (!isEmail(email)) return null;
-  const { sub, started } = await activate(email, { name: clip(a.name, 100), channel: clip(a.channel, 120), application_id: a.applicationId ?? null }, "to_apply");
-  const pushed = await pushToStibee(sub);
-  if (started) await sendWelcome(pushed);
-  return pushed;
-}
-
-/** 메일 속 수신거부 링크 */
-export async function unsubscribeTopickToken(token: string): Promise<TopickSub | null> {
-  const s = await getTopickByToken(token);
-  if (!s) return null;
-  if (s.status === "unsubscribed") return s;
-  return pushToStibee(await patchTopick(s.id, { status: "unsubscribed", unsubscribed_at: now(), unsub_by: "subscriber" }));
+/** 관리자: 채널 정보·메모 고치기 */
+export async function updateRecipient(id: string, f: { channel?: string; channelUrl?: string; collectedFrom?: string; memo?: string }) {
+  const s = await getTopick(id);
+  if (!s) throw new Error("수신자를 찾을 수 없어요.");
+  if (f.channelUrl && !cleanUrl(f.channelUrl)) throw new Error("채널 주소를 확인해 주세요. (https://로 시작하는 주소)");
+  return patchTopick(id, { channel: clip(f.channel, 120), channel_url: cleanUrl(f.channelUrl), collected_from: fromOk(f.collectedFrom), memo: clip(f.memo, 300) });
 }
 
 /** 관리자: 수신거부로 바꾸기 */
@@ -124,18 +167,18 @@ export async function adminRepush(id: string) {
   return pushToStibee(s);
 }
 
-/** 관리자: 완전히 지우기 (스티비 주소록에서도) */
+/** 관리자: 잘못 넣은 주소 지우기 (스티비 주소록에서도). 수신거부 기록은 지우지 않음 — 다시 모아도 보내지 않기 위해 */
 export async function adminDelete(id: string) {
   const s = await getTopick(id);
   if (!s) return;
-  if (stibeeConfigured() && s.stibee_status) await stibeeDelete([s.email]);
+  if (s.status === "unsubscribed") throw new Error("수신거부한 주소는 다시 보내지 않도록 기록을 남겨 둬요. 지울 수 없어요.");
+  if (stibeeConfigured() && s.stibee_status && s.stibee_status !== "exists") await stibeeDelete([s.email]);
   await deleteTopick(id);
 }
 
 // ── 스티비와 맞추기 ──
 
 const mapStatus = (st: string): "active" | "unsubscribed" | null => (st === "subscribed" ? "active" : st === "unsubscribed" || st === "archived" ? "unsubscribed" : null);
-const localChangedAt = (s: TopickSub) => Date.parse((s.status === "unsubscribed" ? s.unsubscribed_at : s.confirmed_at) ?? s.updated_at) || 0;
 
 async function bulk(path: string, init: RequestInit) {
   const { url, headers } = cfg();
@@ -146,7 +189,7 @@ async function bulk(path: string, init: RequestInit) {
 /**
  * 스티비 주소록 ↔ 업무 시스템.
  * - 스티비에만 있는 '구독 중' 주소: 가져옴 (출처: 스티비 주소록)
- * - 상태가 다르면 더 나중에 바뀐 쪽을 따름 (스티비에서 수신거부 → 여기도 수신거부)
+ * - 상태가 다르면 수신거부가 우선 (스티비에서 수신거부 → 여기도 수신거부, 여기서 수신거부 → 스티비도 수신거부)
  * - 여기서 받는 중인데 스티비에 없거나 반영에 실패한 주소: 스티비에 다시 보냄
  */
 export async function syncWithStibee(opts: { budgetMs?: number } = {}) {
@@ -172,23 +215,23 @@ export async function syncWithStibee(opts: { budgetMs?: number } = {}) {
       if (!s) {
         if (want === "active") {
           const nm = typeof r.fields?.name === "string" ? (r.fields.name as string) : null;
-          imports.push({ email, name: clip(nm, 100), status: "active", source: "stibee", token: newToken(), stibee_status: "subscribed", stibee_synced_at: now(), confirmed_at: r.createdTime ? new Date(stibeeTime(r.createdTime) || Date.now()).toISOString() : now() });
+          imports.push({ email, name: clip(nm, 100), channel: clip(nm, 120), status: "active", source: "stibee", token: newToken(), stibee_status: "subscribed", stibee_synced_at: now(), confirmed_at: r.createdTime ? new Date(stibeeTime(r.createdTime) || Date.now()).toISOString() : now() });
         }
         continue;
       }
-      if (!want || s.status === want || (s.status === "pending" && want === "unsubscribed")) {
+      if (!want || s.status === want) {
         if (s.stibee_status !== r.status || s.stibee_error) (sync[r.status] ??= []).push(email);
         continue;
       }
-      // 상태가 다름: 더 나중에 바뀐 쪽을 따름 (확인 대기인데 스티비에서 구독 중이면 받는 중으로)
-      if (s.status !== "pending" && localChangedAt(s) > stibeeTime(r.modifiedTime)) {
-        pushes.push(s);
-      } else if (want === "active") {
-        await patchTopick(s.id, { status: "active", confirmed_at: s.confirmed_at ?? now(), unsubscribed_at: null, unsub_by: null, stibee_status: r.status, stibee_synced_at: now(), stibee_error: null });
-        summary.toLocalActive++;
-      } else {
+      // 상태가 다름: 수신거부가 항상 우선
+      if (want === "unsubscribed") {
         await patchTopick(s.id, { status: "unsubscribed", unsubscribed_at: now(), unsub_by: "stibee", stibee_status: r.status, stibee_synced_at: now(), stibee_error: null });
         summary.toLocalUnsub++;
+      } else if (s.status === "unsubscribed") {
+        pushes.push(s); // 스티비에 수신거부로 반영
+      } else {
+        await patchTopick(s.id, { status: "active", stibee_status: r.status, stibee_synced_at: now(), stibee_error: null });
+        summary.toLocalActive++;
       }
     }
     // 여기서는 받는 중인데 스티비 주소록에 없는 주소
@@ -244,7 +287,7 @@ export async function applyStibeeWebhook(body: WebhookBody) {
     if (action === "SUBSCRIBED" || action === "RESUBSCRIBED") {
       const name = clip(row.name, 100);
       if (!s) {
-        await createTopick({ email, name, status: "active", source: "stibee", confirmed_at: now(), stibee_status: "subscribed", stibee_synced_at: now() });
+        await createTopick({ email, name, channel: name, status: "active", source: "stibee", confirmed_at: now(), stibee_status: "subscribed", stibee_synced_at: now() });
         changed++;
       } else if (s.status !== "active") {
         await patchTopick(s.id, { status: "active", confirmed_at: now(), unsubscribed_at: null, unsub_by: null, stibee_status: "subscribed", stibee_synced_at: now(), stibee_error: null });
@@ -280,31 +323,17 @@ export async function applyStibeeWebhook(body: WebhookBody) {
   return { action, count: subs.length, changed };
 }
 
-// ── 개인정보 정리 (개인정보처리방침과 같은 기준) ──
-
+// ── 개인정보 정리 ──
+// 수신거부 30일이 지나면 채널명·주소·메모를 지우고 이메일 주소만 '수신거부 기록'으로 남김
+// (다시 모으더라도 보내지 않기 위해. 스티비 주소록의 수신거부 상태도 그대로 둠)
 export async function cleanupTopick() {
   const { url, headers } = cfg();
   const d30 = new Date(Date.now() - 30 * 86400_000).toISOString();
-  const d7 = new Date(Date.now() - 7 * 86400_000).toISOString();
-  const get = async (q: string) => {
-    const r = await fetch(`${url}/rest/v1/topick_subscribers?${q}&select=id,email,stibee_status&limit=1000`, { headers, cache: "no-store" });
-    return r.ok ? ((await r.json()) as { id: string; email: string; stibee_status: string | null }[]) : [];
-  };
-  const old = await get(`status=eq.unsubscribed&unsubscribed_at=lt.${encodeURIComponent(d30)}`);
-  const inStibee = old.filter((x) => x.stibee_status).map((x) => x.email);
-  if (inStibee.length && stibeeConfigured()) {
-    try {
-      await stibeeDelete(inStibee);
-    } catch (e) {
-      console.error("[topick] stibee cleanup", e);
-      return { unsub: 0, pending: 0, error: e instanceof Error ? e.message : "스티비 삭제 실패" }; // 다음 날 다시 시도
-    }
-  }
-  const del = async (q: string) => {
-    const r = await fetch(`${url}/rest/v1/topick_subscribers?${q}`, { method: "DELETE", headers: { ...headers, Prefer: "return=representation" }, cache: "no-store" });
-    return r.ok ? ((await r.json()) as unknown[]).length : 0;
-  };
-  const unsub = old.length ? await del(`id=in.(${old.map((x) => x.id).join(",")})`) : 0;
-  const pending = await del(`status=eq.pending&created_at=lt.${encodeURIComponent(d7)}&confirmed_at=is.null`);
-  return { unsub, pending };
+  const r = await fetch(`${url}/rest/v1/topick_subscribers?status=eq.unsubscribed&unsubscribed_at=lt.${encodeURIComponent(d30)}&or=(name.not.is.null,channel.not.is.null,channel_url.not.is.null,memo.not.is.null)`, {
+    method: "PATCH",
+    headers: { ...headers, Prefer: "return=representation" },
+    body: JSON.stringify({ name: null, channel: null, channel_url: null, memo: null, updated_at: now() }),
+    cache: "no-store",
+  });
+  return { minimized: r.ok ? ((await r.json()) as unknown[]).length : 0 };
 }

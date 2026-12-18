@@ -359,7 +359,8 @@ a.db-kpi:hover { border-color: #b9b4ac; }
 .tm-picked { font-size: 12px; color: #11552a; font-weight: 700; margin-top: 4px; }
 .tm-picks-state { display: flex; flex-direction: column; gap: 6px; }
 /* ---------- 인사이트 구독자 ---------- */
-.isa-tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+.isa-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } /* 고정 2열: 결과 문구(전체 폭)가 생겨도 칸 너비가 바뀌지 않게 */
+@media (max-width: 720px) { .isa-tools { grid-template-columns: minmax(0, 1fr); } }
 .isa-tool { border: 1.5px solid var(--line, #e2ddd5); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
 .isa-tool h3 { margin: 0; font-size: 15px; font-weight: 800; }
 .isa-tools > .a-saved, .isa-tools > .a-error { grid-column: 1 / -1; }
@@ -384,3 +385,30 @@ a.db-kpi:hover { border-color: #b9b4ac; }
   .nl-sync { align-items: stretch; max-width: none; width: 100%; }
   .nl-sync .a-saved, .nl-sync .a-error { text-align: left; }
 }
+.nl-add { display: flex; flex-direction: column; gap: 14px; }
+.nl-seg { display: inline-flex; align-self: flex-start; border: 1.5px solid var(--line, #e2ddd5); border-radius: 10px; padding: 3px; gap: 2px; background: #faf8f5; }
+.nl-seg button { border: 0; background: transparent; padding: 8px 14px; border-radius: 7px; font-size: 14px; font-weight: 700; color: #555; cursor: pointer; min-height: 36px; }
+.nl-seg button.is-on { background: var(--ink); color: #fff; }
+.nl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; max-width: 760px; }
+.nl-grid label, .nl-bulk, .nl-edit label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 700; color: #3a3a3a; }
+.nl-grid .nl-wide { grid-column: 1 / -1; }
+.nl-bulk span { font-weight: 500; line-height: 1.6; color: var(--muted); }
+.nl-bulk textarea { font-family: inherit; font-size: 14px; line-height: 1.6; resize: vertical; min-height: 140px; }
+.nl-req { font-size: 11px; color: #a12a00; font-weight: 800; margin-left: 4px; }
+.nl-edit { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.nl-edit .a-row { grid-column: 1 / -1; }
+.nl-memo { color: var(--muted); font-size: 12px; }
+@media (max-width: 720px) {
+  .nl-grid, .nl-edit { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* 시스템 설정 */
+.sys-table { min-width: 0 !important; }
+.sys-table td { vertical-align: top; }
+.sys-how code, .sys-steps code, .sys-note code { font-size: 12.5px; background: #f1efeb; padding: 1px 5px; border-radius: 4px; word-break: break-all; }
+.sys-note { margin: 10px 0 0; line-height: 1.7; }
+.sys-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 16px; align-items: start; }
+.sys-head h2 { margin: 0 0 4px; }
+.sys-steps { margin: 12px 0 0; padding-left: 20px; display: grid; gap: 8px; line-height: 1.7; }
+@media (max-width: 720px) { .sys-head { grid-template-columns: minmax(0, 1fr); } }
+.nl-add .a-input, .nl-edit .a-input { width: 100%; max-width: none; box-sizing: border-box; }
