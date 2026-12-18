@@ -56,7 +56,7 @@ export default async function ReviewPage({ searchParams }: { searchParams: Promi
       <AdminTop current="to-review" />
       <main className="a-wrap">
         <PHead
-          crumb="티오 파트너스"
+          crumb="티오(TO)"
           title="승인 대기"
           desc="오래된 요청부터 보여요. 승인하면 바로 제품 리스트에 반영되고, 반려하면 사유가 브랜드 담당자 화면에 보여요."
         />

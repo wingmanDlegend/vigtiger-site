@@ -28,7 +28,7 @@ async function latestPostDate(): Promise<string | null> {
   }
 }
 
-// 콘텐츠 › 뉴스레터 수신자 › 인사이트 매일 메일
+// 뉴스레터 › 수신자 관리 › 인사이트 매일 메일
 export default async function InsightPanel({ sp }: { sp: { s?: string; q?: string } }) {
   const filter = (FILTERS.find((f) => f.key === sp.s)?.key ?? "all") as (typeof FILTERS)[number]["key"];
   const q = (sp.q ?? "").trim().toLowerCase().slice(0, 80);

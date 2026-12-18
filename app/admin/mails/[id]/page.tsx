@@ -37,7 +37,7 @@ export default async function AdminMailEdit({ params }: { params: Promise<{ id: 
     <>
       <AdminTop current="tomail" />
       <main className="a-wrap">
-        <a className="a-back" href="/mails">← TO 제안 메일 목록</a>
+        <a className="a-back" href="/mails">← 티오픽 메일 목록</a>
         <h1 className="a-h1">{koDate(m.send_date)} 발송</h1>
         <p className="a-sub">
           만든 시각 {kst(m.created_at)} · 마지막 수정 {kst(m.updated_at)}

@@ -7,7 +7,7 @@ import { PageHead as PHead } from "@/app/admin/SubNav";
 import { RequestTags, StatusBadge, Thumb } from "@/components/partners/ui";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "전체 제품" };
+export const metadata: Metadata = { title: "제품 관리" };
 
 type SP = Promise<{ category?: string; brand?: string; status?: string; q?: string; avail?: string; deleted?: string }>;
 
@@ -49,8 +49,8 @@ export default async function AdminProducts({ searchParams }: { searchParams: SP
       <AdminTop current="to-products" />
       <main className="a-wrap">
         <PHead
-          crumb="티오 파트너스"
-          title="전체 제품"
+          crumb="티오(TO)"
+          title="제품 관리"
           desc="관리자가 여기서 고치면 승인 없이 바로 반영돼요."
           actions={<a className="a-btn" href={`/to/products/new${brand ? `?brand=${brand.id}` : ""}`}>+ 제품 추가</a>}
         />

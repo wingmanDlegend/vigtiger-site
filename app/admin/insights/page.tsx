@@ -34,7 +34,7 @@ export default async function AdminInsights({ searchParams }: { searchParams: Pr
       <AdminTop current={kind} />
       <main className="a-wrap">
         <PageHead
-          crumb="콘텐츠"
+          crumb="인사이트"
           title={ADMIN_KIND_LABEL[kind]}
           desc={
             <>

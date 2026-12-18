@@ -31,7 +31,7 @@ export default async function AdminAccounts() {
         <AccountsPanel role="admin" users={admins} canManage={s.kind === "master"} meId={s.userId} />
         <section className="a-card a-sec">
           <h2>브랜드 담당자 계정 전체 ({brandUsers.length})</h2>
-          <p className="a-sub">partners.vigtiger.com 에 로그인하는 브랜드 담당자 계정이에요. 발급·비밀번호 재발급·중지는 [티오 파트너스 › 브랜드·계정]의 각 브랜드 화면에서 해요.</p>
+          <p className="a-sub">partners.vigtiger.com 에 로그인하는 브랜드 담당자 계정이에요. 발급·비밀번호 재발급·중지는 [티오(TO) › 브랜드·담당자]의 각 브랜드 화면에서 해요.</p>
           <div className="a-table-box">
             <table className="a-table">
               <thead>

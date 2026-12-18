@@ -25,7 +25,7 @@ export default async function AdminBrand({ params, searchParams }: { params: Pro
       <AdminTop current="to-brands" />
       <main className="a-wrap">
         <PHead
-          crumb="티오 파트너스 · 브랜드·계정"
+          crumb="티오(TO) · 브랜드·담당자"
           title={b.name_ko}
           desc={`제품 ${products.length}개 · 게시 중 ${products.filter((p) => p.status === "approved").length}개`}
           actions={

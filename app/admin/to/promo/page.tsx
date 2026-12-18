@@ -48,7 +48,7 @@ export default async function PromoPage({ searchParams }: { searchParams: SP }) 
       <AdminTop current="to-promo" />
       <main className="a-wrap">
         <PHead
-          crumb="티오 파트너스"
+          crumb="티오(TO)"
           title="추천·핫딜"
           desc={
             <>

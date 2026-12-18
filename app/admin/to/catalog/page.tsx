@@ -8,7 +8,7 @@ import AdminTop from "@/app/admin/AdminTop";
 import { PageHead } from "@/app/admin/SubNav";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "제품 리스트" };
+export const metadata: Metadata = { title: "게시 리스트·PDF" };
 
 type SP = Promise<Record<string, string | undefined>>;
 
@@ -27,8 +27,8 @@ export default async function AdminCatalog({ searchParams }: { searchParams: SP 
       <AdminTop current="to-catalog" />
       <main className="a-wrap">
         <PageHead
-          crumb="티오 파트너스"
-          title="제품 리스트"
+          crumb="티오(TO)"
+          title="게시 리스트·PDF"
           desc="지금 게시 중인 티오 대여·협찬 제품이에요. 크리에이터에게 보낼 리스트는 '인쇄/PDF로 보기'에서 만들어요."
           actions={<a className="a-btn" href={`/to/catalog/print${filterQuery(f)}`}>인쇄/PDF로 보기</a>}
         />

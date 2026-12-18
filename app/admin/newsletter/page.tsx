@@ -13,7 +13,7 @@ const LISTS = [
   { key: "insight", label: "인사이트 (평일 아침)" },
 ] as const;
 
-// 콘텐츠 › 뉴스레터 수신자 — 티오픽·인사이트 두 뉴스레터의 받는 사람을 한 화면에서
+// 뉴스레터 › 수신자 관리 — 티오픽·인사이트 두 뉴스레터의 받는 사람을 한 화면에서
 export default async function Newsletter({ searchParams }: { searchParams: Promise<{ list?: string; s?: string; src?: string; q?: string }> }) {
   if (!(await isAuthed())) redirect("/login");
   const sp = await searchParams;
@@ -23,8 +23,8 @@ export default async function Newsletter({ searchParams }: { searchParams: Promi
       <AdminTop current="newsletter" />
       <main className="a-wrap">
         <PageHead
-          crumb="콘텐츠"
-          title="뉴스레터 수신자"
+          crumb="뉴스레터"
+          title="수신자 관리"
           tabs={
             <nav className="db-subnav" aria-label="뉴스레터">
               {LISTS.map((l) => (

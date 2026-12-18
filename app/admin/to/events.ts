@@ -51,7 +51,7 @@ const LABEL: Record<string, string> = {
   promo_hot_off: "핫딜에서 내림",
   promo_hot_edited: "핫딜 문구·기간 수정",
   promo_cleared: "추천·핫딜 한꺼번에 비움",
-  promo_pick_from_mail: "TO 제안 메일 제품으로 이번 주 추천 교체",
+  promo_pick_from_mail: "티오픽 메일 제품으로 이번 주 추천 교체",
 };
 
 export const eventLabel = (a: string) => LABEL[a] ?? a;

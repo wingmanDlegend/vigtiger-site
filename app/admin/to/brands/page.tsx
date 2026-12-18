@@ -6,7 +6,7 @@ import AdminTop from "@/app/admin/AdminTop";
 import { PageHead as PHead } from "@/app/admin/SubNav";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "브랜드·계정" };
+export const metadata: Metadata = { title: "브랜드·담당자" };
 
 type SP = Promise<{ category?: string; account?: string; q?: string; deleted?: string }>;
 
@@ -44,8 +44,8 @@ export default async function AdminBrands({ searchParams }: { searchParams: SP }
       <AdminTop current="to-brands" />
       <main className="a-wrap">
         <PHead
-          crumb="설정"
-          title="브랜드·계정"
+          crumb="티오(TO)"
+          title="브랜드·담당자"
           desc="브랜드를 열어 담당자 계정을 발급하면, 담당자가 직접 제품을 등록·수정할 수 있어요."
           actions={<a className="a-btn" href="/to/brands/new">+ 브랜드 추가</a>}
         />

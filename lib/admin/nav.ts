@@ -7,45 +7,51 @@ export type NavKey =
   | "to-home" | "to-review" | "to-products" | "to-brands" | "to-catalog" | "to-promo"
   | "accounts" | "log" | "password";
 
-export const ADMIN_NAV: { group?: string; items: { key: NavKey; label: string; href: string }[] }[] = [
+// 메뉴는 '무슨 일을 하러 들어오나' 기준으로 묶음. 같은 것은 어디서나 같은 이름 (사이트·메일에 보이는 이름과 맞춤)
+export const ADMIN_NAV: { group?: string; items: { key: NavKey; label: string; href: string; hint?: string }[] }[] = [
   { items: [{ key: "home", label: "홈", href: "/" }] },
   {
     group: "비즈니스",
     items: [
-      { key: "applications", label: "제휴 신청", href: "/dashboard/applications" },
-      { key: "groupbuys", label: "공동구매", href: "/dashboard/groupbuys" },
+      { key: "applications", label: "제휴 신청", href: "/dashboard/applications", hint: "홈페이지·티오 신청서로 들어온 상담 신청" },
+      { key: "groupbuys", label: "공동구매", href: "/dashboard/groupbuys", hint: "공동구매 진행·정산" },
     ],
   },
   {
-    group: "티오 파트너스",
+    group: "티오(TO)",
     items: [
-      { key: "to-home", label: "현황", href: "/to" },
-      { key: "to-review", label: "승인 대기", href: "/to/review" },
-      { key: "to-products", label: "제품", href: "/to/products" },
-      { key: "to-brands", label: "브랜드·계정", href: "/to/brands" },
-      { key: "to-catalog", label: "제품 리스트", href: "/to/catalog" },
-      { key: "to-promo", label: "추천·핫딜", href: "/to/promo" },
+      { key: "to-home", label: "현황", href: "/to", hint: "티오 제품·브랜드 숫자와 최근 요청" },
+      { key: "to-review", label: "승인 대기", href: "/to/review", hint: "브랜드가 올린 제품 등록·수정·삭제 요청 승인" },
+      { key: "to-products", label: "제품 관리", href: "/to/products", hint: "모든 제품 보기, 관리자가 바로 고치기" },
+      { key: "to-brands", label: "브랜드·담당자", href: "/to/brands", hint: "브랜드 정보와 파트너스 담당자 계정" },
+      { key: "to-promo", label: "추천·핫딜", href: "/to/promo", hint: "to.vigtiger.com 맨 위 이번 주 추천·핫딜" },
+      { key: "to-catalog", label: "게시 리스트·PDF", href: "/to/catalog", hint: "크리에이터에게 보이는 리스트, 인쇄·PDF 만들기" },
     ],
   },
   {
-    group: "콘텐츠",
+    group: "인사이트",
     items: [
-      { key: "trends", label: "업계 동향", href: "/insights?kind=trends" },
-      { key: "hot", label: "핫 콘텐츠", href: "/insights?kind=hot" },
-      { key: "tomail", label: "TO 제안 메일", href: "/mails" },
-      { key: "newsletter", label: "뉴스레터 수신자", href: "/newsletter" },
+      { key: "trends", label: "업계 동향", href: "/insights?kind=trends", hint: "홈페이지 업계 동향 글 검토·게시" },
+      { key: "hot", label: "Hot Contents", href: "/insights?kind=hot", hint: "홈페이지 Hot Contents 글 검토·게시" },
+    ],
+  },
+  {
+    group: "뉴스레터",
+    items: [
+      { key: "tomail", label: "티오픽 메일", href: "/mails", hint: "월 2회 크리에이터에게 보내는 메일 초안·발송 처리" },
+      { key: "newsletter", label: "수신자 관리", href: "/newsletter", hint: "티오픽·인사이트 메일 받는 사람, 스티비 연동" },
     ],
   },
   {
     group: "설정",
     items: [
-      { key: "accounts", label: "직원 계정", href: "/settings/accounts" },
-      { key: "log", label: "작업 기록", href: "/settings/log" },
+      { key: "accounts", label: "직원 계정", href: "/settings/accounts", hint: "업무 시스템을 쓰는 직원 계정" },
+      { key: "log", label: "작업 기록", href: "/settings/log", hint: "누가 언제 무엇을 했는지" },
     ],
   },
 ];
 
-export const ADMIN_KIND_LABEL = { trends: "업계 동향", hot: "핫 콘텐츠" } as const;
+export const ADMIN_KIND_LABEL = { trends: "업계 동향", hot: "Hot Contents" } as const;
 
 /** 메뉴 옆 숫자 배지 — 신규 신청 · 정산 대기 · 검토 대기 초안. 실패해도 메뉴는 그대로 보임 */
 export async function navBadges(): Promise<Partial<Record<NavKey, number>>> {

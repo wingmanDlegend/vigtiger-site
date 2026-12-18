@@ -43,8 +43,8 @@ export default async function AdminMails({ searchParams }: { searchParams: Promi
       <AdminTop current="tomail" />
       <main className="a-wrap">
         <PageHead
-          crumb="콘텐츠"
-          title="TO 제안 메일"
+          crumb="뉴스레터"
+          title="티오픽 메일"
           desc={
             <>
               크리에이터에게 매월 <b>둘째·넷째 화요일</b>에 보내는 티오픽 메일입니다. 발송 5일 전 목요일 오전에 AI가 티오 제품 중에서

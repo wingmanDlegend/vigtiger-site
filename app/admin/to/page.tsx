@@ -42,7 +42,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
     <>
       <AdminTop current="to-home" />
       <main className="a-wrap">
-        <PHead crumb="티오 파트너스" title="티오 제품 관리 현황" desc="브랜드 담당자가 올린 등록·수정·삭제 요청을 승인하면 제품 리스트에 반영돼요." />
+        <PHead crumb="티오(TO)" title="티오 현황" desc="브랜드 담당자가 올린 등록·수정·삭제 요청을 승인하면 제품 리스트에 반영돼요." />
         {seeded && <p className="a-saved" role="status">티오 제품 리스트(PDF)에 있던 브랜드 {brands.length}곳, 제품 {products.length}개를 초기 데이터로 넣었어요.</p>}
         {sp.pw && <p className="a-saved" role="status">비밀번호를 바꿨어요.</p>}
         {error && <p className="a-error" role="alert">{error}</p>}

@@ -40,7 +40,7 @@ function syncLine(logs: SyncLog[]) {
     : `마지막 맞추기 실패 ${kst(last.created_at)} · ${last.error ?? "이유를 알 수 없어요"}`;
 }
 
-// 콘텐츠 › 뉴스레터 수신자 › 티오픽
+// 뉴스레터 › 수신자 관리 › 티오픽
 export default async function TopickPanel({ sp }: { sp: { s?: string; src?: string; q?: string } }) {
   const filter = (FILTERS.find((f) => f.key === sp.s)?.key ?? "all") as (typeof FILTERS)[number]["key"];
   const src = SOURCES.includes(sp.src as TopickSource) ? (sp.src as TopickSource) : null;

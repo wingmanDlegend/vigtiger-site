@@ -154,9 +154,9 @@ export default async function Dashboard() {
         on: m?.status === "draft",
         warn: true,
         href: m ? `/mails/${m.id}` : "/mails",
-        title: `TO 제안 메일 검토 · ${koDate(next)} 발송`,
+        title: `티오픽 메일 검토 · ${koDate(next)} 발송`,
         sub: m?.subject ?? "",
-        done: `다음 TO 제안 메일 (${koDate(next)})${m ? (m.status === "draft" ? "" : " 검토 끝") : " 초안 전"}`,
+        done: `다음 티오픽 메일 (${koDate(next)})${m ? (m.status === "draft" ? "" : " 검토 끝") : " 초안 전"}`,
       };
     })(),
     ...todayPosts.map(({ k, p }) => ({
@@ -182,7 +182,7 @@ export default async function Dashboard() {
     <>
       <AdminTop current="home" />
       <main className="a-wrap">
-        <PageHead title="전체 업무 현황" desc="오늘 처리할 일과 비즈니스, 티오 파트너스, 콘텐츠 숫자를 모아 봐요." />
+        <PageHead title="전체 업무 현황" desc="오늘 처리할 일과 비즈니스, 티오(TO), 인사이트·뉴스레터 숫자를 모아 봐요." />
         {errors.map((e) => (
           <p key={e} className="a-error" role="alert">{e}</p>
         ))}
@@ -282,15 +282,15 @@ export default async function Dashboard() {
           </div>
         </section>
 
-        {/* ---------- 티오 파트너스 ---------- */}
-        <section className="db-group" aria-label="티오 파트너스">
+        {/* ---------- 티오(TO) ---------- */}
+        <section className="db-group" aria-label="티오(TO)">
           <GroupHead
-            title="티오 파트너스"
+            title="티오(TO)"
             desc="브랜드가 올린 대여·협찬 제품과 승인 처리"
             links={[
               { href: "/to", label: "티오 현황" },
               { href: "/to/review", label: "승인 대기" },
-              { href: "/to/catalog", label: "제품 리스트" },
+              { href: "/to/catalog", label: "게시 리스트·PDF" },
               { href: "/to/promo", label: "추천·핫딜" },
             ]}
           />
@@ -342,14 +342,14 @@ export default async function Dashboard() {
           </div>
         </section>
 
-        {/* ---------- 콘텐츠 ---------- */}
-        <section className="db-group" aria-label="콘텐츠">
+        {/* ---------- 인사이트 ---------- */}
+        <section className="db-group" aria-label="인사이트">
           <GroupHead
-            title="콘텐츠"
-            desc="인사이트(업계 동향 · 핫 콘텐츠) 게시 현황"
+            title="인사이트"
+            desc="홈페이지 업계 동향 · Hot Contents 게시 현황"
             links={[
               { href: "/insights?kind=trends", label: "업계 동향" },
-              { href: "/insights?kind=hot", label: "핫 콘텐츠" },
+              { href: "/insights?kind=hot", label: "Hot Contents" },
             ]}
           />
           <div className="db-grid">
