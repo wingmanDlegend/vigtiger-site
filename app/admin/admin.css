@@ -435,3 +435,7 @@ a.db-kpi:hover { border-color: #b9b4ac; }
 .sys-issue-list .a-sub { margin: 0; }
 .sys-items { margin: 4px 0; padding-left: 18px; font-size: 13px; color: #3a3a3a; display: grid; gap: 2px; word-break: break-all; }
 .nl-url a { word-break: break-all; }
+.nl-td-channel { min-width: 180px; }
+.nl-ch-name { font-size: 14px; word-break: break-all; }
+.nl-td-channel .a-sub { margin: 2px 0 0; }
+@media (max-width: 720px) { .tm-table .nl-td-channel { grid-column: 1 / -1; } }

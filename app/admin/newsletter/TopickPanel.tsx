@@ -2,7 +2,10 @@ import { kst } from "@/lib/admin/format";
 import { Kpi } from "@/components/admin/Charts";
 import { COLLECTED_FROM, countTopick, pageTopick, UNSYNCED_FILTER, TOPICK_SOURCE_LABEL, TOPICK_STATUS_LABEL, type TopickSource, type TopickStatus, type TopickSub } from "@/lib/topick/db";
 import { TopickAdd, TopickRowActions, TopickSync } from "./TopickTools";
+import { after } from "next/server";
 import { stibeeConfigured } from "@/lib/topick/stibee";
+import { recentSyncLogs } from "@/lib/topick/db";
+import { syncWithStibee } from "@/lib/topick/service";
 
 const BASE = "/newsletter?list=topick";
 const FILTERS: { key: "all" | TopickStatus | "unsynced"; label: string }[] = [
@@ -53,6 +56,13 @@ export default async function TopickPanel({ sp }: { sp: { s?: string; src?: stri
     error = e instanceof Error ? e.message : "불러오지 못했어요.";
   }
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+
+  // 채널 정보 가져오기가 생긴 뒤 아직 한 번도 맞추지 않았으면, 화면을 연 김에 뒤에서 한 번 맞춤 (화면은 기다리지 않음)
+  if (stibeeConfigured() && !error) {
+    const last = (await recentSyncLogs(5).catch(() => [])).find((l) => l.kind === "sync" && l.ok);
+    const fresh = last && Date.now() - Date.parse(last.created_at) < 3 * 60_000;
+    if (!fresh && !(last?.summary && "filled" in last.summary)) after(() => syncWithStibee({ budgetMs: 240_000 }).catch(() => undefined));
+  }
   const href = (o: { s?: string; src?: string | null; p?: number }) => {
     const s = o.s ?? (open ? filter : "");
     const so = o.src === undefined ? src : o.src;
@@ -117,7 +127,8 @@ export default async function TopickPanel({ sp }: { sp: { s?: string; src?: stri
           <table className="a-table tm-table">
             <thead>
               <tr>
-                <th scope="col">이메일 · 채널</th>
+                <th scope="col">이메일</th>
+                <th scope="col">채널</th>
                 <th scope="col">상태</th>
                 <th scope="col">수집 · 날짜</th>
                 <th scope="col">관리</th>
@@ -130,22 +141,16 @@ export default async function TopickPanel({ sp }: { sp: { s?: string; src?: stri
                   <tr key={x.id}>
                     <td className="tm-td-mail">
                       <b className="isa-email">{x.email}</b>
-                      {(x.channel || x.name || x.channel_url) && (
-                        <p className="a-sub">
-                          {channelHref(x.channel_url) ? (
-                            <a href={channelHref(x.channel_url)!} target="_blank" rel="noopener noreferrer">{x.channel || x.name || "채널 보기"}</a>
-                          ) : (
-                            x.channel || x.name
-                          )}
-                        </p>
-                      )}
-                      {x.channel_url && x.channel && (
+                    </td>
+                    <td className="nl-td-channel">
+                      {x.channel || x.name ? <b className="nl-ch-name">{x.channel || x.name}</b> : <span className="a-sub">채널 정보 없음</span>}
+                      {channelHref(x.channel_url) && (
                         <p className="a-sub nl-url">
-                          <a href={channelHref(x.channel_url) ?? undefined} target="_blank" rel="noopener noreferrer">{x.channel_url.replace(/^https?:\/\/(www\.)?/, "")}</a>
+                          <a href={channelHref(x.channel_url)!} target="_blank" rel="noopener noreferrer">{x.channel_url!.replace(/^https?:\/\/(www\.)?/, "")}</a>
                         </p>
                       )}
                       {extraFields(x) && <p className="a-sub nl-memo">{extraFields(x)}</p>}
-                      {x.memo && <p className="a-sub nl-memo">{x.memo}</p>}
+                      {x.memo && <p className="a-sub nl-memo">메모: {x.memo}</p>}
                     </td>
                     <td className="tm-td-state">
                       <span className="a-badge" style={{ background: b.bg, color: b.fg }}>{b.label}</span>
@@ -174,7 +179,7 @@ export default async function TopickPanel({ sp }: { sp: { s?: string; src?: stri
               })}
               {rows.length === 0 && !error && (
                 <tr>
-                  <td colSpan={4} className="a-empty">
+                  <td colSpan={5} className="a-empty">
                     {total === 0 && filter === "all" && !q && !src
                       ? "아직 수신자가 없어요."
                         : "조건에 맞는 수신자가 없어요."}
