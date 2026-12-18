@@ -7,13 +7,13 @@ import { TopickAdd, TopickRowActions, TopickSync } from "./TopickTools";
 const BASE = "/newsletter?list=topick";
 const FILTERS: { key: "all" | TopickStatus | "unsynced"; label: string }[] = [
   { key: "all", label: "전체" },
-  { key: "active", label: "받는 중" },
+  { key: "active", label: "발송 대상" },
   { key: "unsubscribed", label: "수신거부" },
   { key: "unsynced", label: "스티비 반영 안 됨" },
 ];
 const SOURCES: TopickSource[] = ["admin", "bulk", "stibee"];
 
-/** 스티비 주소록과 어긋난 줄: 반영 실패, 또는 받는 중인데 스티비 상태가 구독 중이 아님 */
+/** 스티비 주소록과 어긋난 줄: 반영 실패, 또는 발송 대상인데 스티비 상태가 구독 중이 아님 */
 const unsynced = (x: TopickSub) => !!x.stibee_error || (x.status === "active" && x.stibee_status !== "subscribed") || (x.status === "unsubscribed" && x.stibee_status === "subscribed");
 const channelHref = (u: string | null) => (u && /^https?:\/\//i.test(u) ? u : null);
 
@@ -116,7 +116,7 @@ export default async function TopickPanel({ sp }: { sp: { s?: string; src?: stri
       )}
 
       <div className="db-kpis is-4">
-        <Kpi label="받는 중" value={`${fmt(counts.active)}명`} href={href({ s: "active" })} />
+        <Kpi label="발송 대상" value={`${fmt(counts.active)}명`} sub="다음 티오픽이 가는 주소" href={href({ s: "active" })} />
         <Kpi label="최근 30일 추가" value={`${fmt(counts.recent)}명`} sub="직접 입력·붙여넣기" />
         <Kpi label="수신거부" value={`${fmt(counts.unsubscribed)}명`} sub="다시 모아도 넣지 않아요" href={href({ s: "unsubscribed" })} />
         <Kpi

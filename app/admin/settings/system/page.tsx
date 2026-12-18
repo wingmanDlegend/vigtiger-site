@@ -105,7 +105,7 @@ export default async function SystemSettings() {
             <li>버셀에서 변수를 넣을 때 <b>Production</b> 환경에 체크돼 있어야 해요. 넣은 뒤에는 <b>다시 배포</b>해야 반영돼요.</li>
             <li>다시 배포한 뒤 <b>연결 확인</b>을 눌러 ‘연결됐어요’가 나오면 끝이에요. 이후 업무 시스템에서 추가·수신거부·삭제하면 스티비 주소록에 바로 반영돼요.</li>
           </ol>
-          <p className="a-sub sys-note">스티비와 업무 시스템의 상태가 다르면 <b>수신거부가 항상 우선</b>이에요. 수신거부한 주소는 다시 넣어도 받는 중으로 바뀌지 않아요.</p>
+          <p className="a-sub sys-note">스티비와 업무 시스템의 상태가 다르면 <b>수신거부가 항상 우선</b>이에요. 수신거부한 주소는 다시 넣어도 발송 대상이 되지 않아요.</p>
         </section>
 
         <section className="a-card a-sec" aria-label="자동 실행 일정">

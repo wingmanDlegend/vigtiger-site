@@ -119,7 +119,7 @@ export async function topickSyncAction(): Promise<Result> {
     if (r.imported) parts.push(`스티비에만 있던 ${r.imported.toLocaleString("ko-KR")}명을 가져왔어요.`);
     if (r.importedUnsub) parts.push(`스티비에서 이미 수신거부한 ${r.importedUnsub.toLocaleString("ko-KR")}명은 수신거부 기록으로 가져왔어요.`);
     if (r.toLocalUnsub) parts.push(`스티비에서 수신거부한 ${r.toLocalUnsub}명을 수신거부로 바꿨어요.`);
-    if (r.toLocalActive) parts.push(`스티비 상태에 맞춰 ${r.toLocalActive}명을 받는 중으로 바꿨어요.`);
+    if (r.toLocalActive) parts.push(`스티비 상태에 맞춰 ${r.toLocalActive}명을 발송 대상으로 바꿨어요.`);
     if (r.pushed) parts.push(`${r.pushed}명을 스티비에 반영했어요.`);
     if (r.pushFailed) parts.push(`${r.pushFailed}명은 스티비에 반영하지 못했어요.`);
     if (r.left) parts.push(`시간이 모자라 ${r.left}명이 남았어요. 한 번 더 눌러 주세요.`);

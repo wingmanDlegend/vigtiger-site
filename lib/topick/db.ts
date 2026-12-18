@@ -35,7 +35,7 @@ export type TopickSub = {
 
 export const TOPICK_STATUS_LABEL: Record<TopickStatus, { label: string; bg: string; fg: string }> = {
   pending: { label: "보류", bg: "#fff1e6", fg: "#a12a00" },
-  active: { label: "받는 중", bg: "#e9f7ee", fg: "#11552a" },
+  active: { label: "발송 대상", bg: "#e9f7ee", fg: "#11552a" },
   unsubscribed: { label: "수신거부", bg: "#f1efeb", fg: "#555" },
 };
 export const TOPICK_SOURCE_LABEL: Record<TopickSource, string> = {
@@ -137,7 +137,7 @@ export async function countTopick(filter: string): Promise<number> {
   return Number(res.headers.get("content-range")?.split("/")[1] ?? 0) || 0;
 }
 
-/** 스티비 주소록과 어긋난 줄: 반영 실패, 받는 중인데 스티비가 구독 중이 아님, 수신거부인데 스티비는 구독 중 */
+/** 스티비 주소록과 어긋난 줄: 반영 실패, 발송 대상인데 스티비가 구독 중이 아님, 수신거부인데 스티비는 구독 중 */
 export const UNSYNCED_FILTER =
   "or=(stibee_error.not.is.null,and(status.eq.active,stibee_status.is.null),and(status.eq.active,stibee_status.neq.subscribed),and(status.eq.unsubscribed,stibee_status.eq.subscribed))";
 

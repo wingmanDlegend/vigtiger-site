@@ -5,7 +5,7 @@ import { COLLECTED_FROM, createTopick, deleteTopick, getTopick, getTopickByEmail
 import { stibeeConfigured, stibeeListId, stibeeDelete, stibeeListAll, stibeeSubscribe, stibeeTime, stibeeUnsubscribe, StibeeError, type StibeeSubscriber } from "./stibee";
 
 // 티오픽 수신자 = 채널이 협업 제안 수신용으로 공개한 이메일을 대범한사람들이 직접 모아 입력한 목록.
-// 업무 시스템에서 입력 → 스티비 주소록에 추가. 수신거부는 어느 쪽에서 생기든 항상 우선(다시 받는 중으로 되돌리지 않음).
+// 업무 시스템에서 입력 → 스티비 주소록에 추가. 수신거부는 어느 쪽에서 생기든 항상 우선(다시 발송 대상으로 되돌리지 않음).
 // 스티비에서 생긴 수신거부는 웹훅(바로)과 매일 새벽 맞추기(놓친 것)로 가져와요.
 
 const now = () => new Date().toISOString();
@@ -73,8 +73,8 @@ export function parseRecipientLines(text: string): { rows: RecipientInput[]; inv
 
 /**
  * 관리자가 모은 주소 추가.
- * - 새 주소: 받는 중으로 넣고 스티비 주소록에 추가
- * - 이미 받는 중: 비어 있던 채널명·주소만 채움
+ * - 새 주소: 발송 대상으로 넣고 스티비 주소록에 추가
+ * - 이미 발송 대상: 비어 있던 채널명·주소만 채움
  * - 수신거부한 주소: 다시 넣지 않음 (본인 뜻이 우선)
  */
 export async function addRecipients(
@@ -190,7 +190,7 @@ async function bulk(path: string, init: RequestInit) {
  * 스티비 주소록 ↔ 업무 시스템.
  * - 스티비에만 있는 '구독 중' 주소: 가져옴 (출처: 스티비 주소록)
  * - 상태가 다르면 수신거부가 우선 (스티비에서 수신거부 → 여기도 수신거부, 여기서 수신거부 → 스티비도 수신거부)
- * - 여기서 받는 중인데 스티비에 없거나 반영에 실패한 주소: 스티비에 다시 보냄
+ * - 여기서 발송 대상인데 스티비에 없거나 반영에 실패한 주소: 스티비에 다시 보냄
  */
 export async function syncWithStibee(opts: { budgetMs?: number } = {}) {
   const started = Date.now();
@@ -239,10 +239,10 @@ export async function syncWithStibee(opts: { budgetMs?: number } = {}) {
         summary.toLocalActive++;
       }
     }
-    // 여기서는 받는 중인데 스티비 주소록에 없는 주소
+    // 여기서는 발송 대상인데 스티비 주소록에 없는 주소
     for (const s of local) if (s.status === "active" && !seen.has(s.email)) pushes.push(s);
 
-    // 한 번에 넣는 줄은 칸 구성이 같아야 해서 받는 중·수신거부를 나눠 넣음
+    // 한 번에 넣는 줄은 칸 구성이 같아야 해서 발송 대상·수신거부를 나눠 넣음
     for (const group of [imports.filter((x) => x.status === "active"), imports.filter((x) => x.status !== "active")]) {
       for (let i = 0; i < group.length; i += 500) {
         await bulk("topick_subscribers", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify(group.slice(i, i + 500)) });
