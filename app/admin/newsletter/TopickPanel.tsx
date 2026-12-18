@@ -1,16 +1,25 @@
 import { kst } from "@/lib/admin/format";
 import { Kpi } from "@/components/admin/Charts";
-import { COLLECTED_FROM, countTopick, pageTopick, TOPICK_SOURCE_LABEL, TOPICK_STATUS_LABEL, type TopickSource, type TopickStatus, type TopickSub } from "@/lib/topick/db";
-import { TopickAdd, TopickRowActions } from "./TopickTools";
+import { COLLECTED_FROM, countTopick, pageTopick, UNSYNCED_FILTER, TOPICK_SOURCE_LABEL, TOPICK_STATUS_LABEL, type TopickSource, type TopickStatus, type TopickSub } from "@/lib/topick/db";
+import { TopickAdd, TopickRowActions, TopickSync } from "./TopickTools";
+import { stibeeConfigured } from "@/lib/topick/stibee";
 
 const BASE = "/newsletter?list=topick";
-const FILTERS: { key: "all" | TopickStatus; label: string }[] = [
+const FILTERS: { key: "all" | TopickStatus | "unsynced"; label: string }[] = [
   { key: "all", label: "전체" },
   { key: "active", label: "발송 대상" },
   { key: "unsubscribed", label: "수신거부" },
+  { key: "unsynced", label: "스티비 반영 전" },
 ];
 const SOURCES: TopickSource[] = ["admin", "bulk", "stibee"];
 
+/** 스티비 주소록에서 가져온 칸 중 채널명·주소 말고 나머지 (최대 4개) */
+const extraFields = (x: TopickSub) =>
+  Object.entries(x.stibee_fields ?? {})
+    .filter(([, v]) => v !== x.channel && v !== x.channel_url && !/^(https?:|www\.)/i.test(v))
+    .slice(0, 4)
+    .map(([k, v]) => `${k}: ${v}`)
+    .join(" · ");
 const channelHref = (u: string | null) => (u && /^https?:\/\//i.test(u) ? u : null);
 
 // 뉴스레터 › 수신자 관리 › 티오픽
@@ -26,19 +35,20 @@ export default async function TopickPanel({ sp }: { sp: { s?: string; src?: stri
   const page = Math.max(1, Math.min(10_000, Number(sp.p) || 1));
   let rows: TopickSub[] = [];
   let total = 0;
-  let counts = { active: 0, unsubscribed: 0, recent: 0 };
+  let counts = { active: 0, unsubscribed: 0, recent: 0, unsynced: 0 };
   let error = "";
   try {
     const d30 = encodeURIComponent(new Date(Date.now() - 30 * 86400_000).toISOString());
-    const [list, active, unsubscribed, recent] = await Promise.all([
+    const [list, active, unsubscribed, recent, unsynced] = await Promise.all([
       open ? pageTopick({ status: filter === "all" ? undefined : filter, source: src, q, page, size: PAGE_SIZE }) : Promise.resolve({ rows: [] as TopickSub[], total: 0 }),
       countTopick("status=eq.active"),
       countTopick("status=eq.unsubscribed"),
       countTopick(`created_at=gte.${d30}&source=neq.stibee`),
+      countTopick(UNSYNCED_FILTER),
     ]);
     rows = list.rows;
     total = list.total;
-    counts = { active, unsubscribed, recent };
+    counts = { active, unsubscribed, recent, unsynced };
   } catch (e) {
     error = e instanceof Error ? e.message : "불러오지 못했어요.";
   }
@@ -54,10 +64,11 @@ export default async function TopickPanel({ sp }: { sp: { s?: string; src?: stri
     <>
       {error && <p className="a-error" role="alert">{error}</p>}
 
-      <div className="db-kpis is-3">
+      <div className="db-kpis is-4">
+        <Kpi label="전체" value={`${fmt(counts.active + counts.unsubscribed)}명`} href={href({ s: "all" })} />
         <Kpi label="발송 대상" value={`${fmt(counts.active)}명`} href={href({ s: "active" })} />
         <Kpi label="수신거부" value={`${fmt(counts.unsubscribed)}명`} href={href({ s: "unsubscribed" })} />
-        <Kpi label="최근 30일 추가" value={`${fmt(counts.recent)}명`} />
+        <Kpi label="스티비 반영 전" value={`${fmt(counts.unsynced)}명`} tone={counts.unsynced ? "warn" : undefined} href={href({ s: "unsynced" })} />
       </div>
 
       <section className="a-card a-sec" aria-label="수신자 추가">
@@ -97,7 +108,10 @@ export default async function TopickPanel({ sp }: { sp: { s?: string; src?: stri
         <>
         <div className="nl-listbar">
           <span className="a-sub">{q ? `‘${q}’ 검색 결과 ` : ""}{fmt(total)}명</span>
-          <a className="a-sub" href={BASE}>목록 닫기</a>
+          <div className="a-row">
+            {filter === "unsynced" && stibeeConfigured() && <TopickSync label="지금 스티비에 반영" />}
+            <a className="a-sub" href={BASE}>목록 닫기</a>
+          </div>
         </div>
         <div className="a-table-box">
           <table className="a-table tm-table">
@@ -125,6 +139,12 @@ export default async function TopickPanel({ sp }: { sp: { s?: string; src?: stri
                           )}
                         </p>
                       )}
+                      {x.channel_url && x.channel && (
+                        <p className="a-sub nl-url">
+                          <a href={channelHref(x.channel_url) ?? undefined} target="_blank" rel="noopener noreferrer">{x.channel_url.replace(/^https?:\/\/(www\.)?/, "")}</a>
+                        </p>
+                      )}
+                      {extraFields(x) && <p className="a-sub nl-memo">{extraFields(x)}</p>}
                       {x.memo && <p className="a-sub nl-memo">{x.memo}</p>}
                     </td>
                     <td className="tm-td-state">

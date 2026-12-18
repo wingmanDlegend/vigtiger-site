@@ -26,6 +26,8 @@ export type TopickSub = {
   collected_from: string | null;
   memo: string | null;
   added_by: string | null;
+  /** 스티비 주소록의 사용자 정의 칸 값 (가져온 그대로) */
+  stibee_fields: Record<string, string> | null;
   stibee_status: string | null;
   stibee_synced_at: string | null;
   stibee_error: string | null;

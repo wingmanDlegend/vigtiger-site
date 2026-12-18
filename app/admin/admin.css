@@ -434,3 +434,4 @@ a.db-kpi:hover { border-color: #b9b4ac; }
 .sys-issue-list > li { padding: 12px 14px; border: 1px solid #f2d3c4; border-radius: 10px; background: #fff; display: grid; gap: 4px; }
 .sys-issue-list .a-sub { margin: 0; }
 .sys-items { margin: 4px 0; padding-left: 18px; font-size: 13px; color: #3a3a3a; display: grid; gap: 2px; word-break: break-all; }
+.nl-url a { word-break: break-all; }

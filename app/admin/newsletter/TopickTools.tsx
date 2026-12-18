@@ -106,7 +106,7 @@ export function TopickAdd({ fromOptions }: { fromOptions: readonly string[] }) {
 }
 
 /** 스티비와 지금 맞추기 */
-export function TopickSync() {
+export function TopickSync({ label = "스티비와 지금 맞추기" }: { label?: string }) {
   const [msg, setMsg] = useState<Msg>(null);
   const [pending, start] = useTransition();
   const router = useRouter();
@@ -128,7 +128,7 @@ export function TopickSync() {
           })
         }
       >
-        {pending ? "스티비와 맞추는 중…" : "스티비와 지금 맞추기"}
+        {pending ? "스티비와 맞추는 중…" : label}
       </button>
       {msg && <p className={msg.ok ? "a-saved" : "a-error"} role={msg.ok ? "status" : "alert"}>{msg.message}</p>}
     </div>

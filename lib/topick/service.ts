@@ -180,6 +180,22 @@ export async function adminDelete(id: string) {
 
 // ── 스티비와 맞추기 ──
 
+/** 스티비 주소록의 사용자 정의 칸에서 채널명·채널 주소를 찾음 ($로 시작하는 스티비 내부 칸은 뺌) */
+function fieldsOf(r: StibeeSubscriber) {
+  const raw = (r.fields ?? {}) as Record<string, unknown>;
+  const fields: Record<string, string> = {};
+  for (const [k, v] of Object.entries(raw)) {
+    if (k.startsWith("$") || v === null || v === undefined || v === "") continue;
+    fields[k.slice(0, 40)] = String(v).slice(0, 300);
+  }
+  const pick = (...keys: string[]) => keys.map((k) => fields[k]).find((v) => v && v.trim());
+  const channel = clip(pick("name", "채널명", "채널", "channel", "channel_name", "이름") ?? null, 120);
+  const urlVal = Object.values(fields).find((v) => /^(https?:\/\/|www\.|youtube\.com|instagram\.com|tiktok\.com)/i.test(v.trim()));
+  const channel_url = urlVal ? cleanUrl(urlVal) : null;
+  return { fields: Object.keys(fields).length ? fields : null, channel, channel_url };
+}
+const recentEnough = (iso: string | null | undefined) => !!iso && Date.now() - Date.parse(iso) < 30 * 86400_000;
+
 const mapStatus = (st: string): "active" | "unsubscribed" | null => (st === "subscribed" ? "active" : st === "unsubscribed" || st === "archived" ? "unsubscribed" : null);
 
 async function bulk(path: string, init: RequestInit) {
@@ -198,7 +214,7 @@ export async function syncWithStibee(opts: { budgetMs?: number } = {}) {
   const started = Date.now();
   const budget = opts.budgetMs ?? 200_000;
   if (!stibeeConfigured()) return { ok: false as const, error: "스티비 연결 설정(STIBEE_API_KEY, STIBEE_LIST_ID)이 없어요." };
-  const summary = { stibee: 0, stibeeSubscribed: 0, imported: 0, importedUnsub: 0, toLocalActive: 0, toLocalUnsub: 0, pushed: 0, pushFailed: 0, left: 0, skipped: [] as string[], skippedCount: 0 };
+  const summary = { stibee: 0, stibeeSubscribed: 0, imported: 0, importedUnsub: 0, toLocalActive: 0, toLocalUnsub: 0, pushed: 0, pushFailed: 0, left: 0, skipped: [] as string[], skippedCount: 0, filled: 0 };
   try {
     const [remote, local] = await Promise.all([stibeeListAll(), listTopickAll()]);
     summary.stibee = remote.length;
@@ -208,6 +224,7 @@ export async function syncWithStibee(opts: { budgetMs?: number } = {}) {
     const sync: Record<string, string[]> = {};
     const imports: Partial<TopickSub>[] = [];
     const pushes: TopickSub[] = [];
+    const fills: Pick<TopickSub, "id" | "email" | "token" | "channel" | "name" | "channel_url" | "stibee_fields">[] = [];
 
     for (const r of remote as StibeeSubscriber[]) {
       const email = normalizeEmail(r.email);
@@ -222,15 +239,27 @@ export async function syncWithStibee(opts: { budgetMs?: number } = {}) {
       const want = mapStatus(r.status);
       const s = byEmail.get(email);
       if (!s) {
+        const f = fieldsOf(r);
         if (want === "active") {
-          const nm = typeof r.fields?.name === "string" ? (r.fields.name as string) : null;
-          imports.push({ email, name: clip(nm, 100), channel: clip(nm, 120), status: "active", source: "stibee", token: newToken(), stibee_status: "subscribed", stibee_synced_at: now(), confirmed_at: r.createdTime ? new Date(stibeeTime(r.createdTime) || Date.now()).toISOString() : now() });
+          imports.push({ email, name: f.channel, channel: f.channel, channel_url: f.channel_url, stibee_fields: f.fields, status: "active", source: "stibee", token: newToken(), stibee_status: "subscribed", stibee_synced_at: now(), unsubscribed_at: null, unsub_by: null, confirmed_at: r.createdTime ? new Date(stibeeTime(r.createdTime) || Date.now()).toISOString() : now() });
         } else if (want === "unsubscribed") {
-          // 스티비에서 이미 수신거부한 주소도 기록으로 가져옴 → 나중에 같은 주소를 넣어도 바로 걸러짐 (채널 정보는 가져오지 않음)
+          // 스티비에서 이미 수신거부한 주소도 기록으로 가져옴 → 나중에 같은 주소를 넣어도 바로 걸러짐
+          // 채널 정보는 수신거부 30일 안일 때만 (개인정보 정리 기준과 같게)
           const at = stibeeTime(r.modifiedTime);
-          imports.push({ email, status: "unsubscribed", source: "stibee", token: newToken(), unsub_by: "stibee", unsubscribed_at: at ? new Date(at).toISOString() : now(), stibee_status: r.status, stibee_synced_at: now() });
+          const atIso = at ? new Date(at).toISOString() : now();
+          const keep = recentEnough(atIso);
+          imports.push({ email, name: keep ? f.channel : null, channel: keep ? f.channel : null, channel_url: keep ? f.channel_url : null, stibee_fields: keep ? f.fields : null, status: "unsubscribed", source: "stibee", token: newToken(), stibee_status: r.status, stibee_synced_at: now(), unsubscribed_at: atIso, unsub_by: "stibee", confirmed_at: null });
         }
         continue;
+      }
+      // 비어 있는 채널 정보는 스티비 주소록 값으로 채움 (직접 넣은 값은 덮어쓰지 않음, 오래된 수신거부는 채우지 않음)
+      if (!s.stibee_fields || !s.channel || (!s.channel_url && s.channel)) {
+        const f = fieldsOf(r);
+        const allowed = s.status !== "unsubscribed" || recentEnough(s.unsubscribed_at);
+        if (allowed && (f.fields || f.channel || f.channel_url)) {
+          const next = { id: s.id, email: s.email, token: s.token, channel: s.channel || f.channel, name: s.name || f.channel, channel_url: s.channel_url || f.channel_url, stibee_fields: f.fields ?? s.stibee_fields };
+          if (next.channel !== s.channel || next.channel_url !== s.channel_url || JSON.stringify(next.stibee_fields) !== JSON.stringify(s.stibee_fields)) fills.push(next);
+        }
       }
       if (!want || s.status === want) {
         if (s.stibee_status !== r.status || s.stibee_error) (sync[r.status] ??= []).push(email);
@@ -256,6 +285,11 @@ export async function syncWithStibee(opts: { budgetMs?: number } = {}) {
         await bulk("topick_subscribers", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify(group.slice(i, i + 500)) });
       }
     }
+    // 채널 정보 채우기: 이미 있는 줄을 id로 덮어쓰기(같은 칸 구성으로 500줄씩)
+    for (let i = 0; i < fills.length; i += 500) {
+      await bulk("topick_subscribers?on_conflict=id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify(fills.slice(i, i + 500)) });
+    }
+    summary.filled = fills.length;
     summary.imported = imports.filter((x) => x.status === "active").length;
     summary.importedUnsub = imports.length - summary.imported;
     for (const [st, emails] of Object.entries(sync)) {
