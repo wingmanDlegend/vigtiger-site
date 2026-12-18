@@ -14,17 +14,17 @@ export default function InsightTokenAction({ kind, token, email }: { kind: "conf
   if (done === true)
     return isConfirm ? (
       <div className="isub-result" role="status">
-        <h1>구독이 시작됐어요</h1>
+        <h1>구독이 시작되었습니다</h1>
         <p>
-          <b>{email}</b>로 평일 아침마다 업계 동향과 Hot Contents를 보내 드릴게요. 첫 메일은 다음 평일 아침에 도착해요.
+          <b>{email}</b>로 평일 오전마다 업계 동향과 Hot Contents를 보내 드립니다.
         </p>
         <Link className="btn btn-accent" href="/insights">오늘의 인사이트 보기</Link>
       </div>
     ) : (
       <div className="isub-result" role="status">
-        <h1>수신거부했어요</h1>
+        <h1>수신거부가 완료되었습니다</h1>
         <p>
-          <b>{email}</b>로는 더 이상 인사이트 메일을 보내지 않아요. 다시 받고 싶으면 인사이트 페이지에서 언제든 구독할 수 있어요.
+          <b>{email}</b>로는 더 이상 인사이트 메일이 발송되지 않습니다. 인사이트 페이지에서 언제든 다시 구독하실 수 있습니다.
         </p>
         <Link className="btn btn-outline" href="/insights">인사이트 페이지로</Link>
       </div>
@@ -32,10 +32,10 @@ export default function InsightTokenAction({ kind, token, email }: { kind: "conf
 
   return (
     <div className="isub-result">
-      <h1>{isConfirm ? "구독을 시작할까요?" : "인사이트 메일을 그만 받을까요?"}</h1>
+      <h1>{isConfirm ? "구독을 시작하시겠습니까?" : "인사이트 메일 수신을 중단하시겠습니까?"}</h1>
       <p>
         <b>{email}</b>
-        {isConfirm ? "로 평일 아침마다 업계 동향과 Hot Contents를 보내 드려요." : "로 보내는 인사이트 메일을 멈춰요. 언제든 다시 구독할 수 있어요."}
+        {isConfirm ? "로 평일 오전마다 업계 동향과 Hot Contents를 보내 드립니다." : "로 발송되는 인사이트 메일을 중단합니다. 언제든 다시 구독하실 수 있습니다."}
       </p>
       <button
         type="button"
@@ -48,11 +48,11 @@ export default function InsightTokenAction({ kind, token, email }: { kind: "conf
           })
         }
       >
-        {pending ? "처리하는 중…" : isConfirm ? "구독 시작하기" : "수신거부"}
+        {pending ? "처리 중…" : isConfirm ? "구독 시작하기" : "수신거부"}
       </button>
       {done === false && (
         <p className="isub-error" role="alert">
-          처리하지 못했어요. 잠시 뒤 다시 시도하거나 cs@vigtiger.com으로 알려 주세요.
+          처리하지 못했습니다. 잠시 후 다시 시도하시거나 cs@vigtiger.com으로 알려 주십시오.
         </p>
       )}
     </div>

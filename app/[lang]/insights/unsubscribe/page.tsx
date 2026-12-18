@@ -26,8 +26,8 @@ export default async function Page({ params, searchParams }: Props) {
             <InsightTokenAction kind="unsubscribe" token={t} email={sub.email} />
           ) : (
             <div className="isub-result">
-              <h1>링크를 확인할 수 없어요</h1>
-              <p>링크가 잘렸거나 오래된 것 같아요. 메일의 링크를 다시 눌러 보거나, 인사이트 페이지에서 다시 신청해 주세요. 도움이 필요하면 cs@vigtiger.com으로 알려 주세요.</p>
+              <h1>링크를 확인할 수 없습니다</h1>
+              <p>링크가 잘렸거나 만료되었을 수 있습니다. 메일의 링크를 다시 눌러 보시거나 인사이트 페이지에서 다시 신청해 주십시오. 도움이 필요하시면 cs@vigtiger.com으로 문의해 주십시오.</p>
               <Link className="btn btn-outline" href="/insights">인사이트 페이지로</Link>
             </div>
           )}

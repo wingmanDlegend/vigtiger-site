@@ -74,7 +74,7 @@ export function dailyMail(date: string, posts: InsightPost[], unsubscribeUrl: st
     <h2 style="margin:0 0 10px;font-family:${FONT};font-size:21px;line-height:1.45;font-weight:800;color:${C.ink};word-break:keep-all;"><a href="${esc(url)}" target="_blank" style="color:${C.ink};text-decoration:none;">${esc(post.title)}</a></h2>
     ${post.intro ? p(esc(post.intro), "margin:0 0 14px;") : ""}
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${rows}</table>
-    ${more > 0 ? p(`외 ${more}건은 전체 글에서 볼 수 있어요.`, `margin:8px 0 0;font-size:14px;color:${C.muted};`) : ""}
+    ${more > 0 ? p(`외 ${more}건은 전체 글에서 확인하실 수 있습니다.`, `margin:8px 0 0;font-size:14px;color:${C.muted};`) : ""}
     <div style="height:16px;line-height:16px;">&nbsp;</div>
     ${button(url, `${m.label} 전체 읽기`)}
   </td></tr>`;
@@ -85,7 +85,7 @@ export function dailyMail(date: string, posts: InsightPost[], unsubscribeUrl: st
     ? `
   <tr><td style="padding:20px 20px 0;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;background:${C.accentBg};border-radius:12px;"><tr><td style="padding:16px 18px;">
-      ${p("<b>구독해 주셔서 고마워요.</b> 가장 최근 메일을 먼저 보내 드려요. 앞으로 평일 아침마다 이 주소로 받아 보실 수 있어요.", "font-size:15px;")}
+      ${p("<b>대범한사람들 인사이트 구독이 시작되었습니다.</b> 가장 최근 발행본을 먼저 보내 드리며, 앞으로 평일 오전마다 이 주소로 발송됩니다.", "font-size:15px;")}
     </td></tr></table>
   </td></tr>`
     : "";
@@ -97,15 +97,15 @@ export function dailyMail(date: string, posts: InsightPost[], unsubscribeUrl: st
   ${ordered.map(section).join("")}
   <tr><td style="padding:36px 20px 24px;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;background:${C.card};border:1px solid ${C.line};border-radius:12px;"><tr><td style="padding:18px;">
-      ${p("크리에이터 광고·공동구매·제품 체험을 고민하고 계신가요? 대범한사람들과 이야기해 보세요.", "margin:0 0 12px;font-size:15px;")}
+      ${p("크리에이터 광고·공동구매·제품 체험을 검토 중이시라면 대범한사람들과 상담해 보십시오.", "margin:0 0 12px;font-size:15px;")}
       <a href="${esc(track(`${SITE}/#contact`, campaign, "contact"))}" target="_blank" style="font-family:${FONT};font-size:15px;font-weight:700;color:${C.accent};text-decoration:underline;">협업 상담 신청하기</a>
     </td></tr></table>
   </td></tr>`;
 
-  const footer = `대범한사람들 인사이트 메일을 구독하신 분께 보내 드려요.<br><a href="${esc(unsubscribeUrl)}" target="_blank" style="color:${C.muted};text-decoration:underline;">수신거부</a> · <a href="${esc(track(`${SITE}/insights`, campaign, "footer"))}" target="_blank" style="color:${C.muted};text-decoration:underline;">인사이트 전체 보기</a>`;
+  const footer = `대범한사람들 인사이트 메일을 구독하신 분께 발송되는 메일입니다.<br><a href="${esc(unsubscribeUrl)}" target="_blank" style="color:${C.muted};text-decoration:underline;">수신거부</a> · <a href="${esc(track(`${SITE}/insights`, campaign, "footer"))}" target="_blank" style="color:${C.muted};text-decoration:underline;">인사이트 전체 보기</a>`;
 
   const text = [
-    ...(opts.welcome ? ["구독해 주셔서 고마워요. 가장 최근 메일을 먼저 보내 드려요. 앞으로 평일 아침마다 이 주소로 받아 보실 수 있어요.", ""] : []),
+    ...(opts.welcome ? ["대범한사람들 인사이트 구독이 시작되었습니다. 가장 최근 발행본을 먼저 보내 드리며, 앞으로 평일 오전마다 이 주소로 발송됩니다.", ""] : []),
     `대범한사람들 인사이트 · ${formatKoDate(date)}`,
     "",
     ...ordered.flatMap((x) => [

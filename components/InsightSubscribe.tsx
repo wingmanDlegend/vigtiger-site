@@ -6,8 +6,8 @@ type SubmitResult = { ok: boolean; message: string };
 type Copy = { title: string; body: string; consent: string; privacyHref: string };
 const INSIGHT_COPY: Copy = {
   title: "매일 아침 메일로 받아 보기",
-  body: "평일 아침, 그날의 업계 동향과 Hot Contents를 한 통으로 보내 드려요. 언제든 메일 아래 링크로 수신거부할 수 있어요.",
-  consent: "[필수] 이메일 주소를 인사이트 메일 발송에만 쓰는 데 동의해요. 수신거부하면 30일 안에 지워요.",
+  body: "평일 오전, 그날의 업계 동향과 Hot Contents를 한 통으로 정리해 보내 드립니다. 메일 하단 링크로 언제든 수신거부할 수 있습니다.",
+  consent: "[필수] 이메일 주소를 인사이트 메일 발송 목적으로만 이용하는 데 동의합니다. 수신거부 시 30일 이내에 파기합니다.",
   privacyHref: "/privacy",
 };
 
@@ -35,7 +35,7 @@ export default function InsightSubscribe({
     e.preventDefault();
     if (!consent) {
       setState("error");
-      setMessage("개인정보 수집·이용에 동의해 주세요.");
+      setMessage(copy === INSIGHT_COPY ? "개인정보 수집·이용에 동의해 주십시오." : "개인정보 수집·이용에 동의해 주세요.");
       return;
     }
     setState("sending");
@@ -49,10 +49,10 @@ export default function InsightSubscribe({
             body: JSON.stringify({ email, consent, source, website }),
           }).then((res) => res.json().catch(() => ({})));
       setState(j.ok ? "done" : "error");
-      setMessage(j.message ?? (j.ok ? "구독했어요." : "구독 신청을 처리하지 못했어요. 잠시 뒤 다시 시도해 주세요."));
+      setMessage(j.message ?? (j.ok ? "신청이 완료되었습니다." : "신청을 처리하지 못했습니다. 잠시 후 다시 시도해 주십시오."));
     } catch {
       setState("error");
-      setMessage("연결이 끊겼어요. 잠시 뒤 다시 시도해 주세요.");
+      setMessage("연결이 끊겼습니다. 잠시 후 다시 시도해 주십시오.");
     }
   }
 

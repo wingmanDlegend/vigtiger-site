@@ -40,8 +40,8 @@ export async function latestPostDate(): Promise<string | null> {
  */
 export async function subscribe(rawEmail: unknown, source: string): Promise<SubscribeResult> {
   const email = normalizeEmail(rawEmail);
-  if (!isEmail(email)) return { ok: false, error: "이메일 주소를 다시 확인해 주세요." };
-  if (!mailConfigured()) return { ok: false, error: "지금은 구독 신청을 받을 수 없어요. 잠시 뒤 다시 시도해 주세요." };
+  if (!isEmail(email)) return { ok: false, error: "이메일 주소를 다시 확인해 주십시오." };
+  if (!mailConfigured()) return { ok: false, error: "현재 구독 신청을 받을 수 없습니다. 잠시 후 다시 시도해 주십시오." };
 
   let sub = await getSubscriberByEmail(email);
   if (sub?.status === "active") return { ok: true, state: "already" };
