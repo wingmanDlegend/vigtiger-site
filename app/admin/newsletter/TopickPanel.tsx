@@ -44,6 +44,8 @@ function syncLine(logs: SyncLog[]) {
 const PAGE_SIZE = 50;
 
 export default async function TopickPanel({ sp }: { sp: { s?: string; src?: string; q?: string; p?: string } }) {
+  // 목록은 찾거나 고를 때만 엶 (1만 명 넘는 목록을 매번 그리지 않음)
+  const open = !!(sp.s || sp.src || (sp.q ?? "").trim() || sp.p);
   const filter = (FILTERS.find((f) => f.key === sp.s)?.key ?? "all") as (typeof FILTERS)[number]["key"];
   const src = SOURCES.includes(sp.src as TopickSource) ? (sp.src as TopickSource) : null;
   const q = (sp.q ?? "").trim().toLowerCase().slice(0, 80);
@@ -57,7 +59,7 @@ export default async function TopickPanel({ sp }: { sp: { s?: string; src?: stri
   try {
     const d30 = encodeURIComponent(new Date(Date.now() - 30 * 86400_000).toISOString());
     const [list, active, unsubscribed, unsyncedN, recent] = await Promise.all([
-      pageTopick({ status: filter === "all" ? undefined : filter, source: src, q, page, size: PAGE_SIZE }),
+      open ? pageTopick({ status: filter === "all" ? undefined : filter, source: src, q, page, size: PAGE_SIZE }) : Promise.resolve({ rows: [] as TopickSub[], total: 0 }),
       countTopick("status=eq.active"),
       countTopick("status=eq.unsubscribed"),
       countTopick(UNSYNCED_FILTER),
@@ -72,9 +74,9 @@ export default async function TopickPanel({ sp }: { sp: { s?: string; src?: stri
   const logs = await recentSyncLogs().catch(() => [] as SyncLog[]);
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const href = (o: { s?: string; src?: string | null; p?: number }) => {
-    const s = o.s ?? (filter === "all" ? "" : filter);
+    const s = o.s ?? (open ? filter : "");
     const so = o.src === undefined ? src : o.src;
-    return `${BASE}${s && s !== "all" ? `&s=${s}` : ""}${so ? `&src=${so}` : ""}${q ? `&q=${encodeURIComponent(q)}` : ""}${o.p && o.p > 1 ? `&p=${o.p}` : ""}`;
+    return `${BASE}${s ? `&s=${s}` : ""}${so ? `&src=${so}` : ""}${q ? `&q=${encodeURIComponent(q)}` : ""}${o.p && o.p > 1 ? `&p=${o.p}` : ""}`;
   };
   const fmt = (n: number) => n.toLocaleString("ko-KR");
 
@@ -120,16 +122,16 @@ export default async function TopickPanel({ sp }: { sp: { s?: string; src?: stri
 
       <section className="a-card" aria-label="티오픽 수신자 목록">
         <div className="isa-filter">
-          <nav className="a-row" aria-label="상태">
+          <nav className="a-row" aria-label="목록 열기">
             {FILTERS.map((f) => (
-              <a key={f.key} className={`a-btn ${filter === f.key ? "" : "is-ghost"} tm-act`} href={href({ s: f.key })} aria-current={filter === f.key ? "page" : undefined}>
+              <a key={f.key} className={`a-btn ${open && filter === f.key ? "" : "is-ghost"} tm-act`} href={href({ s: f.key, p: 1 })} aria-current={open && filter === f.key ? "page" : undefined}>
                 {f.label}
               </a>
             ))}
           </nav>
           <form className="tm-inline" role="search" action="/newsletter">
             <input type="hidden" name="list" value="topick" />
-            {filter !== "all" && <input type="hidden" name="s" value={filter} />}
+            {open && <input type="hidden" name="s" value={filter} />}
             <select className="a-input nl-src" name="src" defaultValue={src ?? ""} aria-label="넣은 방법">
               <option value="">넣은 방법 전체</option>
               {SOURCES.map((k) => (
@@ -141,6 +143,16 @@ export default async function TopickPanel({ sp }: { sp: { s?: string; src?: stri
             <input className="a-input" name="q" defaultValue={q} placeholder="이메일·채널·메모 검색" aria-label="이메일·채널·메모 검색" />
             <button className="a-btn is-ghost tm-act" type="submit">검색</button>
           </form>
+        </div>
+        {!open ? (
+          <p className="a-empty nl-closed">
+            이메일·채널·메모로 찾거나, 위에서 보고 싶은 목록을 고르면 열려요. 전체 {fmt(counts.active + counts.unsubscribed)}명
+          </p>
+        ) : (
+        <>
+        <div className="nl-listbar">
+          <span className="a-sub">{q ? `‘${q}’ 검색 결과 ` : ""}{fmt(total)}명</span>
+          <a className="a-sub" href={BASE}>목록 닫기</a>
         </div>
         <div className="a-table-box">
           <table className="a-table tm-table">
@@ -220,6 +232,8 @@ export default async function TopickPanel({ sp }: { sp: { s?: string; src?: stri
               {page < pages ? <a className="a-btn is-ghost tm-act" href={href({ p: page + 1 })}>다음</a> : <span className="a-btn is-ghost tm-act" aria-disabled="true">다음</span>}
             </div>
           </nav>
+        )}
+        </>
         )}
       </section>
     </>
