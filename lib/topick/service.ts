@@ -2,7 +2,7 @@ import "server-only";
 import { cfg } from "@/lib/admin/db";
 import { isEmail, newToken, normalizeEmail } from "@/lib/insightmail/db";
 import { COLLECTED_FROM, createTopick, deleteTopick, getTopick, getTopickByEmail, getTopickByEmails, insertTopickMany, listTopick, logSync, patchTopick, type TopickSub } from "./db";
-import { stibeeConfigured, stibeeDelete, stibeeListAll, stibeeSubscribe, stibeeTime, stibeeUnsubscribe, StibeeError, type StibeeSubscriber } from "./stibee";
+import { stibeeConfigured, stibeeListId, stibeeDelete, stibeeListAll, stibeeSubscribe, stibeeTime, stibeeUnsubscribe, StibeeError, type StibeeSubscriber } from "./stibee";
 
 // 티오픽 수신자 = 채널이 협업 제안 수신용으로 공개한 이메일을 대범한사람들이 직접 모아 입력한 목록.
 // 업무 시스템에서 입력 → 스티비 주소록에 추가. 수신거부는 어느 쪽에서 생기든 항상 우선(다시 받는 중으로 되돌리지 않음).
@@ -274,7 +274,7 @@ export async function syncWithStibee(opts: { budgetMs?: number } = {}) {
 type WebhookBody = { id?: number | string; action?: string; eventOccurredBy?: string; subscribers?: Record<string, unknown>[] };
 
 export async function applyStibeeWebhook(body: WebhookBody) {
-  const listId = process.env.STIBEE_LIST_ID;
+  const listId = stibeeListId();
   if (listId && body.id !== undefined && String(body.id) !== listId) return { ignored: "다른 주소록" };
   const action = String(body.action ?? "").toUpperCase();
   const subs = Array.isArray(body.subscribers) ? body.subscribers.slice(0, 1000) : [];

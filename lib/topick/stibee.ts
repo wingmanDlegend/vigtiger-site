@@ -5,8 +5,26 @@ import "server-only";
 
 const BASE = () => (process.env.STIBEE_API_BASE || "https://api.stibee.com/v2").replace(/\/$/, "");
 
+// 붙여 넣을 때 섞이기 쉬운 공백·따옴표를 걷어 냄. 주소록 번호는 화면 주소 전체(…/lists/123…)를 넣어도 숫자만 씀
+const apiKey = () => (process.env.STIBEE_API_KEY ?? "").trim().replace(/^["']|["']$/g, "");
+export function stibeeListId(): string | null {
+  const raw = (process.env.STIBEE_LIST_ID ?? "").trim().replace(/^["']|["']$/g, "");
+  if (/^\d+$/.test(raw)) return raw;
+  const m = raw.match(/lists\/(\d+)/);
+  return m ? m[1] : null;
+}
+
 export function stibeeConfigured() {
-  return !!process.env.STIBEE_API_KEY && /^\d+$/.test(process.env.STIBEE_LIST_ID ?? "");
+  return !!apiKey() && !!stibeeListId();
+}
+
+/** 시스템 설정 화면용: 값은 보여 주지 않고 무엇이 빠졌는지만 */
+export function stibeeEnvState() {
+  const rawList = (process.env.STIBEE_LIST_ID ?? "").trim();
+  return {
+    key: apiKey() ? "ok" : "missing",
+    list: !rawList ? "missing" : stibeeListId() ? "ok" : "invalid",
+  } as const;
 }
 
 export class StibeeError extends Error {
@@ -24,9 +42,9 @@ async function call(method: string, path: string, body?: unknown): Promise<strin
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 20_000);
   try {
-    const res = await fetch(`${BASE()}/lists/${process.env.STIBEE_LIST_ID}${path}`, {
+    const res = await fetch(`${BASE()}/lists/${stibeeListId()}${path}`, {
       method,
-      headers: { AccessToken: process.env.STIBEE_API_KEY!, ...(body !== undefined ? { "Content-Type": "application/json" } : {}) },
+      headers: { AccessToken: apiKey(), ...(body !== undefined ? { "Content-Type": "application/json" } : {}) },
       body: body !== undefined ? JSON.stringify(body) : undefined,
       cache: "no-store",
       signal: ctrl.signal,
@@ -113,4 +131,15 @@ export function stibeeTime(v?: string): number {
   const m = v.match(/^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2}) ([+-]\d{2})(\d{2})/);
   const t = m ? Date.parse(`${m[1]}T${m[2]}${m[3]}:${m[4]}`) : Date.parse(v);
   return Number.isFinite(t) ? t : 0;
+}
+
+/** 연결 확인: 주소록을 한 명만 읽어 봄 */
+export async function stibeePing(): Promise<{ ok: true } | { ok: false; code: string; message: string }> {
+  try {
+    await call("GET", "/subscribers?offset=0&limit=1");
+    return { ok: true };
+  } catch (e) {
+    if (e instanceof StibeeError) return { ok: false, code: e.code, message: e.message };
+    return { ok: false, code: "Unknown", message: String(e) };
+  }
 }

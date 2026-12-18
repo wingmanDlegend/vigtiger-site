@@ -412,3 +412,5 @@ a.db-kpi:hover { border-color: #b9b4ac; }
 .sys-steps { margin: 12px 0 0; padding-left: 20px; display: grid; gap: 8px; line-height: 1.7; }
 @media (max-width: 720px) { .sys-head { grid-template-columns: minmax(0, 1fr); } }
 .nl-add .a-input, .nl-edit .a-input { width: 100%; max-width: none; box-sizing: border-box; }
+.sys-acts { display: flex; flex-direction: column; gap: 8px; align-items: flex-end; }
+@media (max-width: 720px) { .sys-acts { align-items: stretch; } }

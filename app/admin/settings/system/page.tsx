@@ -3,10 +3,11 @@ import { requireAdmin } from "@/lib/partners/auth";
 import { kst } from "@/lib/admin/format";
 import { mailConfigured } from "@/lib/mail";
 import { recentSyncLogs, type SyncLog } from "@/lib/topick/db";
-import { stibeeConfigured } from "@/lib/topick/stibee";
+import { stibeeConfigured, stibeeEnvState } from "@/lib/topick/stibee";
 import AdminTop from "@/app/admin/AdminTop";
 import { PageHead } from "@/app/admin/SubNav";
 import { TopickSync } from "@/app/admin/newsletter/TopickTools";
+import StibeeCheck from "./StibeeCheck";
 
 // 설정 › 시스템 설정 — 외부 연결 상태, 연결 방법, 자동 실행 일정, 개인정보 자동 정리를 한곳에서
 // 값(키·비밀번호)은 절대 보여 주지 않고, 들어 있는지만 보여 줌
@@ -24,6 +25,8 @@ const BADGE: Record<State, { label: string; bg: string; fg: string }> = {
 export default async function SystemSettings() {
   await requireAdmin();
   const stibee = stibeeConfigured();
+  const senv = stibeeEnvState();
+  const stibeeWhy = [senv.key === "missing" ? "STIBEE_API_KEY 없음" : "", senv.list === "missing" ? "STIBEE_LIST_ID 없음" : senv.list === "invalid" ? "STIBEE_LIST_ID가 숫자가 아님" : ""].filter(Boolean).join(" · ");
   const webhook = (process.env.STIBEE_WEBHOOK_SECRET ?? "").length >= 16;
   const logs = await recentSyncLogs(10).catch(() => [] as SyncLog[]);
   const lastSync = logs.find((l) => l.kind === "sync");
@@ -31,7 +34,7 @@ export default async function SystemSettings() {
   const rows: { name: string; use: string; state: State; how: React.ReactNode }[] = [
     { name: "데이터베이스", use: "모든 신청·제품·글·수신자 저장", state: has("SUPABASE_URL", "SUPABASE_SECRET_KEY") ? "ok" : "need", how: <><code>SUPABASE_URL</code> <code>SUPABASE_SECRET_KEY</code> <code>SUPABASE_PUBLISHABLE_KEY</code></> },
     { name: "메일 발송 (구글 계정)", use: "신청 접수 확인 메일, 인사이트 메일", state: mailConfigured() ? "ok" : "need", how: <><code>GMAIL_USER</code> <code>GMAIL_APP_PASSWORD</code> (구글 계정의 앱 비밀번호). 하루 약 2,000통까지</> },
-    { name: "스티비 주소록", use: "티오픽 수신자 추가·수신거부 반영", state: stibee ? "ok" : "need", how: <>아래 ‘스티비 연결 방법’ 참고</> },
+    { name: "스티비 주소록", use: "티오픽 수신자 추가·수신거부 반영", state: stibee ? "ok" : "need", how: <>{stibeeWhy ? <b className="a-error">{stibeeWhy}</b> : null}{stibeeWhy ? " · " : ""}아래 ‘스티비 연결 방법’ 참고</> },
     { name: "스티비 웹훅", use: "스티비에서 생긴 수신거부를 바로 가져오기", state: webhook ? "ok" : stibee ? "need" : "optional", how: <>아래 ‘스티비 연결 방법’ 3번</> },
     { name: "클로드 API", use: "티오픽 메일 AI 초안", state: has("ANTHROPIC_API_KEY") ? "ok" : "need", how: <><code>ANTHROPIC_API_KEY</code></> },
     { name: "슬랙 알림", use: "새 신청·티오픽 초안 알림", state: has("SLACK_WEBHOOK_URL") ? "ok" : "optional", how: <><code>SLACK_WEBHOOK_URL</code></> },
@@ -85,7 +88,10 @@ export default async function SystemSettings() {
                   : "아직 연결되지 않았어요. 연결 전에도 업무 시스템에 수신자를 넣어 둘 수 있고, 연결하면 한 번에 반영돼요."}
               </p>
             </div>
-            {stibee && <TopickSync />}
+            <div className="sys-acts">
+              <StibeeCheck />
+              {stibee && <TopickSync />}
+            </div>
           </div>
           <ol className="sys-steps">
             <li>스티비 <b>워크스페이스 설정 › API 키</b>에서 키를 새로 만들어요. (스탠다드 요금제부터, 2025년 1월 21일 이후 만든 키만 돼요)</li>
@@ -96,7 +102,8 @@ export default async function SystemSettings() {
               <code>STIBEE_WEBHOOK_SECRET</code>에 16자 이상의 아무 문자열을 넣고, 스티비 <b>주소록 › 웹훅 › 새로 만들기</b>에서 주소를{" "}
               <code>https://www.vigtiger.com/api/stibee/webhook?key=그 문자열</code>로, 이벤트는 모두 골라 등록해요.
             </li>
-            <li>다시 배포한 뒤 위 연결 상태가 ‘연결됨’이면 끝이에요. 이후 업무 시스템에서 추가·수신거부·삭제하면 스티비 주소록에 바로 반영돼요.</li>
+            <li>버셀에서 변수를 넣을 때 <b>Production</b> 환경에 체크돼 있어야 해요. 넣은 뒤에는 <b>다시 배포</b>해야 반영돼요.</li>
+            <li>다시 배포한 뒤 <b>연결 확인</b>을 눌러 ‘연결됐어요’가 나오면 끝이에요. 이후 업무 시스템에서 추가·수신거부·삭제하면 스티비 주소록에 바로 반영돼요.</li>
           </ol>
           <p className="a-sub sys-note">스티비와 업무 시스템의 상태가 다르면 <b>수신거부가 항상 우선</b>이에요. 수신거부한 주소는 다시 넣어도 받는 중으로 바뀌지 않아요.</p>
         </section>
