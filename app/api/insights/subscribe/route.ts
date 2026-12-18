@@ -5,7 +5,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const MSG = {
-  sent: "확인 메일을 보냈어요. 메일의 ‘구독 확인’ 버튼을 누르면 내일 아침부터 받아 보실 수 있어요.",
+  sent: "확인 메일을 보냈어요. 메일의 ‘구독 확인’ 버튼을 누르면 다음 평일 아침부터 받아 보실 수 있어요.",
   recent: "조금 전에 확인 메일을 보냈어요. 받은편지함과 스팸함을 확인해 주세요.",
   already: "이미 구독 중인 주소예요. 평일 아침마다 보내 드리고 있어요.",
 };

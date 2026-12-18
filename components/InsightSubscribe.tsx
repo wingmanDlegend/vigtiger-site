@@ -2,8 +2,28 @@
 
 import { useId, useState } from "react";
 
-// 인사이트 매일 메일 구독 칸 (인사이트 첫 화면·목록·글 아래)
-export default function InsightSubscribe({ source, compact = false }: { source: string; compact?: boolean }) {
+type SubmitResult = { ok: boolean; message: string };
+type Copy = { title: string; body: string; consent: string; privacyHref: string };
+const INSIGHT_COPY: Copy = {
+  title: "매일 아침 메일로 받아 보기",
+  body: "평일 아침, 그날의 업계 동향과 Hot Contents를 한 통으로 보내 드려요. 언제든 메일 아래 링크로 수신거부할 수 있어요.",
+  consent: "[필수] 이메일 주소를 인사이트 메일 발송에만 쓰는 데 동의해요. 수신거부하면 30일 안에 지워요.",
+  privacyHref: "/privacy",
+};
+
+// 뉴스레터 구독 칸 — 기본은 인사이트 매일 메일(인사이트 첫 화면·목록·글 아래).
+// copy·onSubmit을 넘기면 다른 뉴스레터(티오픽)에도 씀. onSubmit은 서버 액션 (to.vigtiger.com에선 /api 경로를 못 씀)
+export default function InsightSubscribe({
+  source,
+  compact = false,
+  copy = INSIGHT_COPY,
+  onSubmit,
+}: {
+  source: string;
+  compact?: boolean;
+  copy?: Copy;
+  onSubmit?: (input: { email: string; consent: boolean; source: string; website: string }) => Promise<SubmitResult>;
+}) {
   const id = useId();
   const [email, setEmail] = useState("");
   const [consent, setConsent] = useState(false);
@@ -21,12 +41,13 @@ export default function InsightSubscribe({ source, compact = false }: { source: 
     setState("sending");
     setMessage("");
     try {
-      const res = await fetch("/api/insights/subscribe", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, consent, source, website }),
-      });
-      const j = (await res.json().catch(() => ({}))) as { ok?: boolean; message?: string };
+      const j: { ok?: boolean; message?: string } = onSubmit
+        ? await onSubmit({ email, consent, source, website })
+        : await fetch("/api/insights/subscribe", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, consent, source, website }),
+          }).then((res) => res.json().catch(() => ({})));
       setState(j.ok ? "done" : "error");
       setMessage(j.message ?? (j.ok ? "확인 메일을 보냈어요." : "구독 신청을 처리하지 못했어요. 잠시 뒤 다시 시도해 주세요."));
     } catch {
@@ -38,8 +59,8 @@ export default function InsightSubscribe({ source, compact = false }: { source: 
   return (
     <section className={`isub ${compact ? "is-compact" : ""}`} aria-labelledby={`${id}-t`}>
       <div className="isub-text">
-        <h2 id={`${id}-t`}>매일 아침 메일로 받아 보기</h2>
-        <p>평일 아침, 그날의 업계 동향과 Hot Contents를 한 통으로 보내 드려요. 언제든 메일 아래 링크로 수신거부할 수 있어요.</p>
+        <h2 id={`${id}-t`}>{copy.title}</h2>
+        <p>{copy.body}</p>
       </div>
       {state === "done" ? (
         <p className="isub-done" role="status">
@@ -70,8 +91,8 @@ export default function InsightSubscribe({ source, compact = false }: { source: 
           <label className="isub-consent">
             <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
             <span>
-              [필수] 이메일 주소를 인사이트 메일 발송에만 쓰는 데 동의해요. 수신거부하면 30일 안에 지워요.{" "}
-              <a href="/privacy" target="_blank">
+              {copy.consent}{" "}
+              <a href={copy.privacyHref} target="_blank">
                 개인정보처리방침
               </a>
             </span>

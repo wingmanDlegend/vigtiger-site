@@ -351,6 +351,7 @@ a.db-kpi:hover { border-color: #b9b4ac; }
   .tm-table .tm-td-state { grid-column: 2; grid-row: 1; text-align: right; }
   .tm-table .tm-td-mail, .tm-table .tm-act-cell { grid-column: 1 / -1; }
   .tm-table .a-empty { grid-column: 1 / -1; }
+  .tm-table .nl-td-stibee::before { content: "스티비 "; font-weight: 700; }
 }
 .tm-check-top { align-items: flex-start; min-height: 0; font-weight: 700; }
 .tm-check-top input { margin-top: 2px; flex: none; }
@@ -365,3 +366,21 @@ a.db-kpi:hover { border-color: #b9b4ac; }
 .isa-days { min-width: 0 !important; max-width: 420px; margin-top: 8px; }
 .isa-filter { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 14px 16px; border-bottom: 1px solid var(--line, #e2ddd5); }
 .isa-email { word-break: break-all; }
+
+/* 뉴스레터 수신자 (티오픽·인사이트) */
+.nl-desc { margin: 0 0 16px; max-width: 78ch; line-height: 1.7; }
+.nl-setup ol { margin: 10px 0 0; padding-left: 20px; display: grid; gap: 8px; line-height: 1.7; }
+.nl-setup code, .nl-status code { font-size: 13px; background: #f1efeb; padding: 1px 5px; border-radius: 4px; word-break: break-all; }
+.nl-status { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 8px 16px; }
+.nl-status > .nl-sync { grid-column: 2; grid-row: 1; }
+.nl-status h2 { margin: 0 0 4px; }
+.nl-sync { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; max-width: 420px; }
+.nl-sync .a-saved, .nl-sync .a-error { margin: 0; text-align: right; }
+.nl-src { flex: 0 0 auto !important; width: auto; }
+.nl-err { font-weight: 700; cursor: help; }
+@media (max-width: 720px) {
+  .nl-status { grid-template-columns: minmax(0, 1fr); }
+  .nl-status > .nl-sync { grid-column: 1; grid-row: auto; }
+  .nl-sync { align-items: stretch; max-width: none; width: 100%; }
+  .nl-sync .a-saved, .nl-sync .a-error { text-align: left; }
+}

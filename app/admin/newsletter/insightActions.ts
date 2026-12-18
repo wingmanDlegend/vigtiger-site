@@ -22,7 +22,7 @@ export async function unsubscribeSubAction(id: string): Promise<Result> {
   await guard();
   try {
     await patchSubscriber(id, { status: "unsubscribed", unsubscribed_at: new Date().toISOString() });
-    revalidatePath("/admin/insights/subscribers");
+    revalidatePath("/admin/newsletter");
     return { ok: true, message: "수신거부로 바꿨어요. 내일부터 메일이 가지 않아요." };
   } catch (e) {
     return { ok: false, message: err(e, "바꾸지 못했어요.") };
@@ -33,7 +33,7 @@ export async function deleteSubAction(id: string): Promise<Result> {
   await guard();
   try {
     await deleteSubscriber(id);
-    revalidatePath("/admin/insights/subscribers");
+    revalidatePath("/admin/newsletter");
     return { ok: true, message: "구독자 정보를 지웠어요." };
   } catch (e) {
     return { ok: false, message: err(e, "지우지 못했어요.") };
@@ -63,7 +63,7 @@ export async function sendNowAction(): Promise<Result> {
   await guard();
   try {
     const r = await runDaily(todayKst(), { final: true, budgetMs: 200_000 });
-    revalidatePath("/admin/insights/subscribers");
+    revalidatePath("/admin/newsletter");
     if ("skipped" in r && r.skipped) return { ok: false, message: r.skipped };
     if (!("sent" in r)) return { ok: false, message: "보내지 못했어요." };
     if (r.subscribers === 0) return { ok: false, message: "구독 중인 사람이 없어요." };

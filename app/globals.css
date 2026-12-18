@@ -1155,6 +1155,8 @@ p {
   accent-color: var(--ink);
   margin: 0;
 }
+.agree-optional { align-items: flex-start; font-weight: 500; font-size: 14px; line-height: 1.6; color: var(--ink-2); word-break: keep-all; margin-top: 4px; }
+.agree-optional input { flex: none; margin-top: 2px; }
 .form-error {
   background: #fff0ec;
   border: 1px solid #f2b8a5;

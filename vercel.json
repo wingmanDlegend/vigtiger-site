@@ -18,6 +18,12 @@
       "timezone": "Asia/Seoul",
       "path": "/api/insight-mail/final",
       "requestMethod": "POST"
+    },
+    "topick-sync": {
+      "schedule": "23 4 * * *",
+      "timezone": "Asia/Seoul",
+      "path": "/api/topick-sync",
+      "requestMethod": "POST"
     }
   }
 }

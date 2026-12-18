@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import TopickSubscribe from "@/components/tosite/TopickSubscribe";
 import { ToCta, ToFooter, ToHeader } from "@/components/tosite/Chrome";
 import WishBar from "@/components/tosite/WishBar";
 import ProductCard from "@/components/tosite/ProductCard";
@@ -194,6 +195,10 @@ export default async function ToProducts({ searchParams }: { searchParams: SP })
             ))
           )}
         </section>
+
+        <div className="container isub-wrap">
+          <TopickSubscribe source="to_products" />
+        </div>
 
         <ToCta />
       </main>

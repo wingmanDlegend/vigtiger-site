@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import TopickSubscribe from "@/components/tosite/TopickSubscribe";
 import { ToCta, ToFooter, ToHeader } from "@/components/tosite/Chrome";
 import WishBar from "@/components/tosite/WishBar";
 import ProductCard from "@/components/tosite/ProductCard";
@@ -194,6 +195,10 @@ export default async function ToIntro() {
             </div>
           </div>
         </section>
+
+        <div className="container isub-wrap">
+          <TopickSubscribe source="to_home" />
+        </div>
 
         <ToCta />
       </main>

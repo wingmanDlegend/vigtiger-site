@@ -103,6 +103,7 @@ export default function ToApplyForm({
         phone: String(fd.get("phone") ?? ""),
         message: String(fd.get("message") ?? ""),
         privacyAgreed: fd.get("privacy") === "on",
+        topickOptIn: fd.get("topick") === "on",
         website: String(fd.get("website") ?? ""),
         details,
       });
@@ -328,6 +329,12 @@ export default function ToApplyForm({
         <label className="agree">
           <input type="checkbox" name="privacy" required />
           {t.privacyAgree}
+        </label>
+        <label className="agree agree-optional">
+          <input type="checkbox" name="topick" />
+          <span>
+            [선택] 티오픽 메일 받기 — 매월 2주차·4주차 화요일에 추천 제품(광고성 정보)을 이메일로 받아요. 체크하지 않아도 신청할 수 있고, 메일 아래 링크로 언제든 수신거부할 수 있어요.
+          </span>
         </label>
       </section>
 

@@ -225,3 +225,12 @@ Vercel 프로젝트 → Settings → Domains 에서 `vigtiger.com`, `www.vigtige
 - 관리: 관리 사이트 콘텐츠 › 인사이트 구독자(`/insights/subscribers`) — 구독자 목록·상태, 발송 기록, 테스트 메일, 지금 보내기, 메일 미리 보기.
 - 로컬 테스트: `MAIL_DEV_LOG=1`이면 실제로 보내지 않고 /tmp/dev-mails.jsonl에 기록.
 - 구글 워크스페이스 발송 한도(하루 약 2,000통)를 넘을 만큼 구독자가 늘면 전용 메일 발송 서비스로 옮겨야 함.
+
+## 뉴스레터 수신자 · 티오픽 스티비 연동 (2026-12)
+
+- 관리자 **콘텐츠 › 뉴스레터 수신자** (`/newsletter`): 탭 두 개 — 티오픽(월 2회, 스티비로 발송) · 인사이트(평일 아침, 구글 계정으로 발송). 예전 `/insights/subscribers`는 인사이트 탭으로 넘어감.
+- 티오픽 수신자는 **신청한 사람만**: TO 상담 신청서의 `[선택] 티오픽 메일 받기` 체크(바로 받는 중), to.vigtiger.com 홈·제품 리스트 아래 신청 칸(확인 메일 → `/topick?t=` 화면에서 버튼을 눌러야 받는 중).
+- 받는 중이 되면 스티비 주소록에 바로 추가, 관리자 수신거부·삭제도 스티비에 반영 (`lib/topick/stibee.ts`, 스티비 API v2).
+- 스티비 쪽 변경은 웹훅 `POST /api/stibee/webhook?key=<STIBEE_WEBHOOK_SECRET>`(바로)과 매일 04:23 `topick-sync` 예약 실행(놓친 것 맞추기 + 스티비에만 있는 구독자 가져오기 + 수신거부 30일·미확인 7일 지난 정보 정리, 스티비에서도 삭제)으로 가져옴.
+- 환경변수: `STIBEE_API_KEY`(민감), `STIBEE_LIST_ID`(주소록 주소 `lists/` 뒤 숫자), `STIBEE_WEBHOOK_SECRET`(16자 이상). 없으면 신청은 모이고 스티비 반영만 멈춤.
+- 표: `topick_subscribers`, `newsletter_sync_log` (RLS 켜고 정책 없음 → 비밀 키로만 접근).

@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { deleteSubAction, sendNowAction, testSendAction, unsubscribeSubAction } from "./actions";
+import { deleteSubAction, sendNowAction, testSendAction, unsubscribeSubAction } from "./insightActions";
 
 type Msg = { ok: boolean; message: string } | null;
 const CUT = { ok: false, message: "서버 응답이 끊겼어요. 새로 고쳐 확인해 주세요." };
