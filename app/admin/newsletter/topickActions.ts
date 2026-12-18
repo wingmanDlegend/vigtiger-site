@@ -115,8 +115,9 @@ export async function topickSyncAction(): Promise<Result> {
   try {
     const r = await syncWithStibee({ budgetMs: 200_000 });
     if (!r.ok) return done({ ok: false, message: `맞추지 못했어요. ${r.error}` });
-    const parts = [`스티비 주소록 ${r.stibee}명을 확인했어요.`];
-    if (r.imported) parts.push(`스티비에만 있던 ${r.imported}명을 가져왔어요.`);
+    const parts = [`스티비 주소록 ${r.stibee.toLocaleString("ko-KR")}명을 확인했어요.`];
+    if (r.imported) parts.push(`스티비에만 있던 ${r.imported.toLocaleString("ko-KR")}명을 가져왔어요.`);
+    if (r.importedUnsub) parts.push(`스티비에서 이미 수신거부한 ${r.importedUnsub.toLocaleString("ko-KR")}명은 수신거부 기록으로 가져왔어요.`);
     if (r.toLocalUnsub) parts.push(`스티비에서 수신거부한 ${r.toLocalUnsub}명을 수신거부로 바꿨어요.`);
     if (r.toLocalActive) parts.push(`스티비 상태에 맞춰 ${r.toLocalActive}명을 받는 중으로 바꿨어요.`);
     if (r.pushed) parts.push(`${r.pushed}명을 스티비에 반영했어요.`);

@@ -114,7 +114,55 @@ export async function insertTopickMany(rows: (Partial<TopickSub> & { email: stri
   }
   return out;
 }
-export const listTopick = (limit = 5000) => rest<TopickSub[]>(`topick_subscribers?select=*&order=created_at.desc&limit=${limit}`);
+/** 전체 (DB가 한 번에 1,000줄까지만 주므로 나눠 읽음) — 스티비 맞추기용 */
+export async function listTopickAll(): Promise<TopickSub[]> {
+  const out: TopickSub[] = [];
+  for (let off = 0; off < 200_000; off += 1000) {
+    const rows = await rest<TopickSub[]>(`topick_subscribers?select=*&order=id.asc&offset=${off}&limit=1000`);
+    out.push(...rows);
+    if (rows.length < 1000) break;
+  }
+  return out;
+}
+
+/** 조건에 맞는 수 (목록을 다 읽지 않고 셈) */
+export async function countTopick(filter: string): Promise<number> {
+  const { url, headers } = cfg();
+  const res = await fetch(`${url}/rest/v1/topick_subscribers?select=id${filter ? `&${filter}` : ""}`, {
+    method: "HEAD",
+    headers: { ...headers, Prefer: "count=exact", Range: "0-0", "Range-Unit": "items" },
+    cache: "no-store",
+  });
+  if (!res.ok) throw new Error(`수신자 수를 세지 못했어요 (${res.status})`);
+  return Number(res.headers.get("content-range")?.split("/")[1] ?? 0) || 0;
+}
+
+/** 스티비 주소록과 어긋난 줄: 반영 실패, 받는 중인데 스티비가 구독 중이 아님, 수신거부인데 스티비는 구독 중 */
+export const UNSYNCED_FILTER =
+  "or=(stibee_error.not.is.null,and(status.eq.active,stibee_status.is.null),and(status.eq.active,stibee_status.neq.subscribed),and(status.eq.unsubscribed,stibee_status.eq.subscribed))";
+
+/** 화면용 목록: 서버에서 거르고 50명씩 */
+export async function pageTopick(o: { status?: TopickStatus | "unsynced"; source?: TopickSource | null; q?: string; page: number; size: number }) {
+  const parts = ["select=*", "order=created_at.desc,id.desc"];
+  if (o.status === "unsynced") parts.push(UNSYNCED_FILTER);
+  else if (o.status) parts.push(`status=eq.${o.status}`);
+  if (o.source) parts.push(`source=eq.${o.source}`);
+  const q = (o.q ?? "").replace(/[,()*"\\]/g, " ").trim();
+  if (q && !o.status?.startsWith("unsynced")) {
+    const v = encodeURIComponent(`*${q}*`);
+    parts.push(`or=(email.ilike.${v},channel.ilike.${v},name.ilike.${v},memo.ilike.${v},channel_url.ilike.${v})`);
+  }
+  const { url, headers } = cfg();
+  const from = (o.page - 1) * o.size;
+  const res = await fetch(`${url}/rest/v1/topick_subscribers?${parts.join("&")}`, {
+    headers: { ...headers, Prefer: "count=exact", Range: `${from}-${from + o.size - 1}`, "Range-Unit": "items" },
+    cache: "no-store",
+  });
+  if (!res.ok && res.status !== 416) throw new Error(`수신자 목록을 불러오지 못했어요 (${res.status}): ${(await res.text()).slice(0, 160)}`);
+  const rows: TopickSub[] = res.status === 416 ? [] : await res.json();
+  const total = Number(res.headers.get("content-range")?.split("/")[1] ?? rows.length) || 0;
+  return { rows, total };
+}
 
 export type SyncLog = { id: number; list: string; kind: string; ok: boolean; summary: Record<string, unknown> | null; error: string | null; created_at: string };
 export async function logSync(kind: string, ok: boolean, summary?: Record<string, unknown>, error?: string) {

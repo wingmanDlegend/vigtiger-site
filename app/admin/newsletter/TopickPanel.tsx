@@ -1,6 +1,6 @@
 import { kst } from "@/lib/admin/format";
 import { Kpi } from "@/components/admin/Charts";
-import { COLLECTED_FROM, listTopick, recentSyncLogs, TOPICK_SOURCE_LABEL, TOPICK_STATUS_LABEL, type SyncLog, type TopickSource, type TopickStatus, type TopickSub } from "@/lib/topick/db";
+import { COLLECTED_FROM, countTopick, pageTopick, recentSyncLogs, UNSYNCED_FILTER, TOPICK_SOURCE_LABEL, TOPICK_STATUS_LABEL, type SyncLog, type TopickSource, type TopickStatus, type TopickSub } from "@/lib/topick/db";
 import { stibeeConfigured } from "@/lib/topick/stibee";
 import { TopickAdd, TopickRowActions, TopickSync } from "./TopickTools";
 
@@ -36,38 +36,47 @@ function syncLine(logs: SyncLog[]) {
   if (!last) return "아직 맞춘 적이 없어요.";
   const s = (last.summary ?? {}) as Record<string, number>;
   return last.ok
-    ? `마지막으로 맞춘 때 ${kst(last.created_at)} · 스티비 ${s.stibee ?? 0}명 확인`
+    ? `마지막으로 맞춘 때 ${kst(last.created_at)} · 스티비 주소록 ${(s.stibee ?? 0).toLocaleString("ko-KR")}명${s.stibeeSubscribed !== undefined ? ` 중 구독 중 ${s.stibeeSubscribed.toLocaleString("ko-KR")}명` : ""}`
     : `마지막 맞추기 실패 ${kst(last.created_at)} · ${last.error ?? "이유를 알 수 없어요"}`;
 }
 
 // 뉴스레터 › 수신자 관리 › 티오픽
-export default async function TopickPanel({ sp }: { sp: { s?: string; src?: string; q?: string } }) {
+const PAGE_SIZE = 50;
+
+export default async function TopickPanel({ sp }: { sp: { s?: string; src?: string; q?: string; p?: string } }) {
   const filter = (FILTERS.find((f) => f.key === sp.s)?.key ?? "all") as (typeof FILTERS)[number]["key"];
   const src = SOURCES.includes(sp.src as TopickSource) ? (sp.src as TopickSource) : null;
   const q = (sp.q ?? "").trim().toLowerCase().slice(0, 80);
   const connected = stibeeConfigured();
 
-  let subs: TopickSub[] = [];
+  const page = Math.max(1, Math.min(10_000, Number(sp.p) || 1));
+  let rows: TopickSub[] = [];
+  let total = 0;
+  let counts = { active: 0, unsubscribed: 0, unsynced: 0, recent: 0 };
   let error = "";
   try {
-    subs = await listTopick();
+    const d30 = encodeURIComponent(new Date(Date.now() - 30 * 86400_000).toISOString());
+    const [list, active, unsubscribed, unsyncedN, recent] = await Promise.all([
+      pageTopick({ status: filter === "all" ? undefined : filter, source: src, q, page, size: PAGE_SIZE }),
+      countTopick("status=eq.active"),
+      countTopick("status=eq.unsubscribed"),
+      countTopick(UNSYNCED_FILTER),
+      countTopick(`created_at=gte.${d30}&source=neq.stibee`),
+    ]);
+    rows = list.rows;
+    total = list.total;
+    counts = { active, unsubscribed, unsynced: unsyncedN, recent };
   } catch (e) {
     error = e instanceof Error ? e.message : "불러오지 못했어요.";
   }
   const logs = await recentSyncLogs().catch(() => [] as SyncLog[]);
-  const count = (st: TopickStatus) => subs.filter((x) => x.status === st).length;
-  const unsyncedCount = subs.filter((x) => unsynced(x)).length;
-  const rows = subs.filter(
-    (x) =>
-      (filter === "all" || (filter === "unsynced" ? unsynced(x) : x.status === filter)) &&
-      (!src || x.source === src) &&
-      (!q || [x.email, x.name, x.channel, x.channel_url, x.memo].some((v) => (v ?? "").toLowerCase().includes(q))),
-  );
-  const href = (o: { s?: string; src?: string | null }) => {
+  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const href = (o: { s?: string; src?: string | null; p?: number }) => {
     const s = o.s ?? (filter === "all" ? "" : filter);
     const so = o.src === undefined ? src : o.src;
-    return `${BASE}${s && s !== "all" ? `&s=${s}` : ""}${so ? `&src=${so}` : ""}${q ? `&q=${encodeURIComponent(q)}` : ""}`;
+    return `${BASE}${s && s !== "all" ? `&s=${s}` : ""}${so ? `&src=${so}` : ""}${q ? `&q=${encodeURIComponent(q)}` : ""}${o.p && o.p > 1 ? `&p=${o.p}` : ""}`;
   };
+  const fmt = (n: number) => n.toLocaleString("ko-KR");
 
   return (
     <>
@@ -97,14 +106,14 @@ export default async function TopickPanel({ sp }: { sp: { s?: string; src?: stri
       )}
 
       <div className="db-kpis is-4">
-        <Kpi label="받는 중" value={`${count("active")}명`} href={href({ s: "active" })} />
-        <Kpi label="최근 30일 추가" value={`${subs.filter((x) => Date.now() - Date.parse(x.created_at) < 30 * 86400_000 && x.source !== "stibee").length}명`} sub="직접 입력·붙여넣기" />
-        <Kpi label="수신거부" value={`${count("unsubscribed")}명`} sub="다시 모아도 넣지 않아요" href={href({ s: "unsubscribed" })} />
+        <Kpi label="받는 중" value={`${fmt(counts.active)}명`} href={href({ s: "active" })} />
+        <Kpi label="최근 30일 추가" value={`${fmt(counts.recent)}명`} sub="직접 입력·붙여넣기" />
+        <Kpi label="수신거부" value={`${fmt(counts.unsubscribed)}명`} sub="다시 모아도 넣지 않아요" href={href({ s: "unsubscribed" })} />
         <Kpi
           label="스티비 반영 안 됨"
-          value={`${connected ? unsyncedCount : "-"}${connected ? "명" : ""}`}
-          sub={connected ? (unsyncedCount ? "맞추기를 눌러 다시 반영해요" : "모두 맞아요") : "연결 전"}
-          tone={connected && unsyncedCount ? "warn" : undefined}
+          value={connected ? `${fmt(counts.unsynced)}명` : "-"}
+          sub={connected ? (counts.unsynced ? "맞추기를 눌러 다시 반영해요" : "모두 맞아요") : "연결 전"}
+          tone={connected && counts.unsynced ? "warn" : undefined}
           href={href({ s: "unsynced" })}
         />
       </div>
@@ -191,7 +200,7 @@ export default async function TopickPanel({ sp }: { sp: { s?: string; src?: stri
               {rows.length === 0 && !error && (
                 <tr>
                   <td colSpan={5} className="a-empty">
-                    {subs.length === 0
+                    {total === 0 && filter === "all" && !q && !src
                       ? "아직 수신자가 없어요. 위 ‘수신자 추가’에서 모은 주소를 넣거나, 스티비를 연결해 기존 주소록을 가져오세요."
                       : "조건에 맞는 수신자가 없어요."}
                   </td>
@@ -200,6 +209,18 @@ export default async function TopickPanel({ sp }: { sp: { s?: string; src?: stri
             </tbody>
           </table>
         </div>
+        {total > 0 && (
+          <nav className="nl-pager" aria-label="목록 쪽">
+            <span className="a-sub">
+              {fmt(total)}명 중 {fmt((page - 1) * PAGE_SIZE + 1)}–{fmt(Math.min(page * PAGE_SIZE, total))}
+            </span>
+            <div className="a-row">
+              {page > 1 ? <a className="a-btn is-ghost tm-act" href={href({ p: page - 1 })}>이전</a> : <span className="a-btn is-ghost tm-act" aria-disabled="true">이전</span>}
+              <span className="a-sub">{fmt(page)} / {fmt(pages)}</span>
+              {page < pages ? <a className="a-btn is-ghost tm-act" href={href({ p: page + 1 })}>다음</a> : <span className="a-btn is-ghost tm-act" aria-disabled="true">다음</span>}
+            </div>
+          </nav>
+        )}
       </section>
     </>
   );

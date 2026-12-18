@@ -1,7 +1,7 @@
 import "server-only";
 import { cfg } from "@/lib/admin/db";
 import { isEmail, newToken, normalizeEmail } from "@/lib/insightmail/db";
-import { COLLECTED_FROM, createTopick, deleteTopick, getTopick, getTopickByEmail, getTopickByEmails, insertTopickMany, listTopick, logSync, patchTopick, type TopickSub } from "./db";
+import { COLLECTED_FROM, createTopick, deleteTopick, getTopick, getTopickByEmail, getTopickByEmails, insertTopickMany, listTopickAll, logSync, patchTopick, type TopickSub } from "./db";
 import { stibeeConfigured, stibeeListId, stibeeDelete, stibeeListAll, stibeeSubscribe, stibeeTime, stibeeUnsubscribe, StibeeError, type StibeeSubscriber } from "./stibee";
 
 // 티오픽 수신자 = 채널이 협업 제안 수신용으로 공개한 이메일을 대범한사람들이 직접 모아 입력한 목록.
@@ -196,10 +196,11 @@ export async function syncWithStibee(opts: { budgetMs?: number } = {}) {
   const started = Date.now();
   const budget = opts.budgetMs ?? 200_000;
   if (!stibeeConfigured()) return { ok: false as const, error: "스티비 연결 설정(STIBEE_API_KEY, STIBEE_LIST_ID)이 없어요." };
-  const summary = { stibee: 0, imported: 0, toLocalActive: 0, toLocalUnsub: 0, pushed: 0, pushFailed: 0, left: 0 };
+  const summary = { stibee: 0, stibeeSubscribed: 0, imported: 0, importedUnsub: 0, toLocalActive: 0, toLocalUnsub: 0, pushed: 0, pushFailed: 0, left: 0 };
   try {
-    const [remote, local] = await Promise.all([stibeeListAll(), listTopick(20000)]);
+    const [remote, local] = await Promise.all([stibeeListAll(), listTopickAll()]);
     summary.stibee = remote.length;
+    summary.stibeeSubscribed = remote.filter((r) => r.status === "subscribed").length;
     const byEmail = new Map(local.map((s) => [s.email, s]));
     const seen = new Set<string>();
     const sync: Record<string, string[]> = {};
@@ -216,6 +217,10 @@ export async function syncWithStibee(opts: { budgetMs?: number } = {}) {
         if (want === "active") {
           const nm = typeof r.fields?.name === "string" ? (r.fields.name as string) : null;
           imports.push({ email, name: clip(nm, 100), channel: clip(nm, 120), status: "active", source: "stibee", token: newToken(), stibee_status: "subscribed", stibee_synced_at: now(), confirmed_at: r.createdTime ? new Date(stibeeTime(r.createdTime) || Date.now()).toISOString() : now() });
+        } else if (want === "unsubscribed") {
+          // 스티비에서 이미 수신거부한 주소도 기록으로 가져옴 → 나중에 같은 주소를 넣어도 바로 걸러짐 (채널 정보는 가져오지 않음)
+          const at = stibeeTime(r.modifiedTime);
+          imports.push({ email, status: "unsubscribed", source: "stibee", token: newToken(), unsub_by: "stibee", unsubscribed_at: at ? new Date(at).toISOString() : now(), stibee_status: r.status, stibee_synced_at: now() });
         }
         continue;
       }
@@ -237,10 +242,14 @@ export async function syncWithStibee(opts: { budgetMs?: number } = {}) {
     // 여기서는 받는 중인데 스티비 주소록에 없는 주소
     for (const s of local) if (s.status === "active" && !seen.has(s.email)) pushes.push(s);
 
-    for (let i = 0; i < imports.length; i += 500) {
-      await bulk("topick_subscribers", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify(imports.slice(i, i + 500)) });
+    // 한 번에 넣는 줄은 칸 구성이 같아야 해서 받는 중·수신거부를 나눠 넣음
+    for (const group of [imports.filter((x) => x.status === "active"), imports.filter((x) => x.status !== "active")]) {
+      for (let i = 0; i < group.length; i += 500) {
+        await bulk("topick_subscribers", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify(group.slice(i, i + 500)) });
+      }
     }
-    summary.imported = imports.length;
+    summary.imported = imports.filter((x) => x.status === "active").length;
+    summary.importedUnsub = imports.length - summary.imported;
     for (const [st, emails] of Object.entries(sync)) {
       for (let i = 0; i < emails.length; i += 100) {
         const list = emails.slice(i, i + 100).map((e) => `"${e.replace(/"/g, "")}"`).join(",");

@@ -414,3 +414,5 @@ a.db-kpi:hover { border-color: #b9b4ac; }
 .nl-add .a-input, .nl-edit .a-input { width: 100%; max-width: none; box-sizing: border-box; }
 .sys-acts { display: flex; flex-direction: column; gap: 8px; align-items: flex-end; }
 @media (max-width: 720px) { .sys-acts { align-items: stretch; } }
+.nl-pager { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px 16px; border-top: 1px solid var(--line, #e2ddd5); }
+.nl-pager [aria-disabled="true"] { opacity: 0.4; pointer-events: none; }
