@@ -16,6 +16,10 @@ export type PickCandidate = {
   image: string | null;
   score: number;
   reasons: string[];
+  /** 제품 등록 때 적은 특징 한 줄 — 직접 고를 때 설명 칸에 미리 채움 */
+  feature: string;
+  /** 직접 고를 때 태그 칸에 미리 채울 말 (신상·핫딜·추천·문의 많음) */
+  tagHint: string;
 };
 
 type Msg = { ok: boolean; message: string } | null;
@@ -101,7 +105,7 @@ export default function MailEditor({ mail, candidates, ai, pickCount }: { mail: 
     editSection(si, {
       items: [
         ...doc.sections[si].items,
-        { productId: c.id, brandId: c.brandId, brandName: c.brandName, productName: c.name, tag: "", desc: "" },
+        { productId: c.id, brandId: c.brandId, brandName: c.brandName, productName: c.name, tag: c.tagHint, desc: c.feature.slice(0, 120) },
       ],
     });
     setPicker(null);
@@ -178,7 +182,7 @@ export default function MailEditor({ mail, candidates, ai, pickCount }: { mail: 
 
   const empty = !subject && total === 0;
   const failedReason = typeof mail.ai_meta?.error === "string" ? mail.ai_meta.error : null;
-  const sb = MAIL_STATE[mailState({ status, subject, doc, ai_meta: empty ? mail.ai_meta : null })];
+  const sb = MAIL_STATE[mailState({ status, subject, doc, ai_meta: empty ? mail.ai_meta : mail.ai_meta?.manual ? { manual: true } : null })];
   const locked = pending;
 
   return (
@@ -459,7 +463,7 @@ export default function MailEditor({ mail, candidates, ai, pickCount }: { mail: 
               <label className="a-sub" htmlFor="m-ins">원하는 방향 (선택)</label>
               <textarea id="m-ins" className="a-textarea tm-short" value={instruction} maxLength={500} placeholder="예: 설 연휴 귀성길 위주로, 주방용품은 빼고" onChange={(e) => setInstruction(e.target.value)} />
               {!askRegen ? (
-                <button type="button" className={`a-btn ${empty ? "" : "is-ghost"}`} onClick={() => (empty ? regenerate() : setAskRegen(true))} disabled={locked} style={{ justifyContent: "center" }}>
+                <button type="button" className={`a-btn ${empty && !mail.ai_meta?.manual ? "" : "is-ghost"}`} onClick={() => (empty ? regenerate() : setAskRegen(true))} disabled={locked} style={{ justifyContent: "center" }}>
                   {empty ? "AI로 초안 만들기" : "AI로 다시 만들기"}
                 </button>
               ) : (

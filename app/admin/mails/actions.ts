@@ -9,7 +9,7 @@ import { aiConfigured, replaceItem } from "@/lib/tomail/ai";
 import { loadCandidates } from "@/lib/tomail/candidates";
 import { cleanDoc, deleteMail, getMail, patchMail, type DocItem, type MailDocData, type MailStatus } from "@/lib/tomail/db";
 import { defaultLabel } from "@/lib/tomail/schedule";
-import { draftFor } from "@/lib/tomail/service";
+import { createManual, draftFor } from "@/lib/tomail/service";
 
 type Result = { ok: boolean; message: string };
 
@@ -46,6 +46,18 @@ export async function createDraftAction(sendDate: string): Promise<Result & { id
     };
   } catch (e) {
     return { ok: false, message: errMsg(e, "초안을 만들지 못했습니다.") };
+  }
+}
+
+/** 직접 만들기: 틀만 있는 회차를 만들고(또는 비어 있는 회차를 직접 작성으로 바꾸고) 편집 화면으로 */
+export async function createManualAction(sendDate: string): Promise<Result & { id?: string }> {
+  await guard();
+  try {
+    const r = await createManual(sendDate);
+    revalidatePath("/admin/mails");
+    return { ok: true, id: r.mail.id, message: r.opened ? "이미 있는 회차를 열어요." : "직접 만들 회차를 준비했어요." };
+  } catch (e) {
+    return { ok: false, message: errMsg(e, "회차를 만들지 못했습니다.") };
   }
 }
 

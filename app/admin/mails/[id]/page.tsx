@@ -32,6 +32,8 @@ export default async function AdminMailEdit({ params }: { params: Promise<{ id: 
     image: c.image,
     score: c.score,
     reasons: c.reasons,
+    feature: (c.feature ?? "").trim(),
+    tagHint: c.hot ? "핫딜" : c.isNew ? "신상" : c.pick ? "추천" : c.requests > 0 ? "문의 많음" : "",
   }));
   return (
     <>

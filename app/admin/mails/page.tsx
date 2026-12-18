@@ -9,7 +9,7 @@ import MailActions from "./MailActions";
 import { addDays, DRAFT_LEAD_DAYS, koDate, nextSendDate, todayKst } from "@/lib/tomail/schedule";
 import { PageHead } from "../SubNav";
 import AdminTop from "../AdminTop";
-import CreateDraftButton from "./CreateDraftButton";
+import CreateDraftButton, { OtherDateCreate } from "./CreateDraftButton";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
@@ -33,6 +33,11 @@ export default async function AdminMails({ searchParams }: { searchParams: Promi
   const next1 = nextSendDate(today);
   const next2 = nextSendDate(addDays(next1, 1));
   const upcoming = [next1, next2].map((d) => ({ date: d, draftDay: addDays(d, -DRAFT_LEAD_DAYS), mail: rows.find((r) => r.send_date === d) }));
+  // 다가오는 두 회차 다음의 발송일 6개 (아직 회차가 없는 날만) — 특집 등을 미리 직접 만들 때
+  const later: { value: string; label: string }[] = [];
+  for (let d = nextSendDate(addDays(next2, 1)); later.length < 6; d = nextSendDate(addDays(d, 1))) {
+    if (!rows.some((r) => r.send_date === d)) later.push({ value: d, label: `${koDate(d)} 발송` });
+  }
   const drafts = rows.filter((r) => mailState(r) === "draft").length;
   const blanks = rows.filter((r) => ["empty", "failed"].includes(mailState(r))).length;
   const ai = aiConfigured();
@@ -47,8 +52,7 @@ export default async function AdminMails({ searchParams }: { searchParams: Promi
           title="티오픽 메일"
           desc={
             <>
-              크리에이터에게 매월 <b>둘째·넷째 화요일</b>에 보내는 티오픽 메일입니다. 발송 5일 전 목요일 오전에 AI가 티오 제품 중에서
-              그 시기에 맞는 제품을 골라 초안을 만듭니다. 확인·수정 후 <b>스티비용 HTML 복사</b>를 눌러 스티비 “HTML 에디터로 만들기”에 붙여 넣으세요.
+              매월 <b>둘째·넷째 화요일</b>에 보내는 티오픽 메일이에요. <b>직접 만들기</b>로 제품을 골라 채우거나, AI 초안(발송 5일 전 목요일 자동)을 고쳐 쓰세요.
             </>
           }
         />
@@ -72,7 +76,9 @@ export default async function AdminMails({ searchParams }: { searchParams: Promi
                 <div className="tm-next-item" key={u.date}>
                   <p className="tm-next-date">{koDate(u.date)} 발송</p>
                   <p className="a-sub">
-                    {u.draftDay > today
+                    {u.mail?.ai_meta?.manual
+                      ? "직접 만드는 회차예요. 자동 초안은 만들지 않아요."
+                      : u.draftDay > today
                       ? `초안 ${koDate(u.draftDay)} 오전 자동 생성`
                       : u.draftDay === today
                         ? "오늘 오전이 초안 만드는 날이에요"
@@ -94,6 +100,7 @@ export default async function AdminMails({ searchParams }: { searchParams: Promi
               );
             })}
           </div>
+          <OtherDateCreate dates={later} />
         </section>
 
         <section className="a-card" aria-label="회차 목록">

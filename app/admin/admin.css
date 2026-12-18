@@ -439,3 +439,5 @@ a.db-kpi:hover { border-color: #b9b4ac; }
 .nl-ch-name { font-size: 14px; word-break: break-all; }
 .nl-td-channel .a-sub { margin: 2px 0 0; }
 @media (max-width: 720px) { .tm-table .nl-td-channel { grid-column: 1 / -1; } }
+.tm-other { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line, #e2ddd5); }
+.tm-other .a-input { width: auto; min-width: 200px; }

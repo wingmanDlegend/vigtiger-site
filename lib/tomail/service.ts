@@ -15,6 +15,7 @@ export async function draftFor(sendDate: string, opts: { instruction?: string; o
   let mail = await getMailByDate(sendDate);
   if (mail && mail.status !== "draft") return { mail, ai: false, skipped: "이미 검토가 끝났거나 발송한 회차라 그대로 두었어요." };
   const isEmpty = (m: ToMail) => !m.subject && !(m.doc?.sections ?? []).some((s) => (s.items ?? []).length > 0);
+  if (mail && !opts.overwrite && mail.ai_meta?.manual) return { mail, ai: false, skipped: "담당자가 직접 만드는 회차라 그대로 두었어요." };
   if (mail && !opts.overwrite && !isEmpty(mail)) return { mail, ai: false, skipped: "이미 초안이 있어요." };
   if (!mail) mail = await createMail({ send_date: sendDate, doc: emptyDoc(label), subject: "" });
   if (!aiConfigured()) return { mail, ai: false };
@@ -31,4 +32,20 @@ export async function draftFor(sendDate: string, opts: { instruction?: string; o
     await patchMail(mail.id, { ai_meta: { ...(mail.ai_meta ?? {}), error: message.slice(0, 500), error_at: new Date().toISOString() } }).catch(() => {});
     throw e;
   }
+}
+
+/**
+ * 담당자가 직접 만들기: 틀(인사말·마무리·안내 칸)만 채운 회차를 만들고 편집 화면에서 제품을 고름.
+ * - 회차가 없으면 새로 만들고, 비어 있는 회차(만들기 실패 포함)는 직접 작성으로 바꿈
+ * - 내용이 있는 초안은 그대로 열기만 함 (지우지 않음)
+ * - 직접 작성 중인 회차는 목요일 자동 AI 초안이 건드리지 않음
+ */
+export async function createManual(sendDate: string): Promise<{ mail: ToMail; opened?: boolean }> {
+  if (!sendOrdinal(sendDate)) throw new Error("둘째·넷째 화요일만 발송일로 만들 수 있어요.");
+  const mail = await getMailByDate(sendDate);
+  if (!mail) return { mail: await createMail({ send_date: sendDate, doc: emptyDoc(defaultLabel(sendDate)), subject: "", ai_meta: { manual: true } }) };
+  if (mail.status !== "draft") return { mail, opened: true };
+  const isEmpty = !mail.subject && !(mail.doc?.sections ?? []).some((s) => (s.items ?? []).length > 0);
+  if (!isEmpty) return { mail, opened: true };
+  return { mail: await patchMail(mail.id, { ai_meta: { manual: true } }) };
 }

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import type { ToMail } from "@/lib/tomail/db";
 import { buildMailHtml } from "@/lib/tomail/build";
 import { mailState } from "@/lib/tomail/state";
-import { applyPicksAction, deleteMailAction, markSentAction, regenerateAction } from "./actions";
+import { applyPicksAction, createManualAction, deleteMailAction, markSentAction, regenerateAction } from "./actions";
 
 type Mail = Pick<ToMail, "id" | "send_date" | "status" | "subject" | "doc" | "ai_meta" | "picks_applied_at">;
 type Ask = null | "regen" | "delete" | "sent" | "picks";
@@ -70,18 +70,41 @@ export default function MailActions({ mail, ai, dateLabel, pickCount }: { mail: 
   }
 
   const edit = (
-    <a className="a-btn is-ghost tm-act" href={`/mails/${mail.id}`}>
-      {state === "sent" ? "보기" : "수정"}
+    <a className={`a-btn tm-act ${state === "writing" ? "" : "is-ghost"}`} href={`/mails/${mail.id}`}>
+      {state === "sent" ? "보기" : state === "writing" ? "이어서 작성" : "수정"}
     </a>
   );
-  const regenBtn = ai && (state === "empty" || state === "failed" || state === "draft") && (
+  // 비어 있는 회차(만들기 실패 포함)를 담당자가 직접 채우기
+  const manualBtn = (state === "empty" || state === "failed") && (
     <button
       type="button"
-      className={`a-btn tm-act ${state === "draft" ? "is-ghost" : ""}`}
+      className="a-btn tm-act"
       disabled={busy}
-      onClick={() => (state === "draft" ? setAsk("regen") : run("regen"))}
+      onClick={() =>
+        start(async () => {
+          setMsg(null);
+          try {
+            const r = await createManualAction(mail.send_date);
+            if (r.ok && r.id) router.push(`/mails/${r.id}`);
+            else setMsg(r);
+          } catch {
+            setMsg({ ok: false, message: CUT });
+          }
+        })
+      }
     >
-      {state === "draft" ? "AI로 다시 만들기" : "AI로 초안 만들기"}
+      직접 만들기
+    </button>
+  );
+  const hasContent = state === "draft" || (state === "writing" && n > 0);
+  const regenBtn = ai && (state === "empty" || state === "failed" || state === "draft" || state === "writing") && (
+    <button
+      type="button"
+      className={`a-btn tm-act ${state === "empty" || state === "failed" ? "is-ghost" : "is-ghost"}`}
+      disabled={busy}
+      onClick={() => (hasContent ? setAsk("regen") : run("regen"))}
+    >
+      {hasContent ? "AI로 다시 만들기" : "AI로 초안 만들기"}
     </button>
   );
   const copyBtn = (state === "ready" || state === "sent") && (
@@ -115,8 +138,8 @@ export default function MailActions({ mail, ai, dateLabel, pickCount }: { mail: 
         <div className="tm-act-row">
           {state === "empty" || state === "failed" ? (
             <>
+              {manualBtn}
               {regenBtn}
-              {!ai && edit}
               {delBtn}
             </>
           ) : (
