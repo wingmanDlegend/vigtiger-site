@@ -72,6 +72,9 @@ export default async function TopickPanel({ sp }: { sp: { s?: string; src?: stri
     error = e instanceof Error ? e.message : "불러오지 못했어요.";
   }
   const logs = await recentSyncLogs().catch(() => [] as SyncLog[]);
+  // 스티비에는 있는데 여기에 아직 없는 주소 수 (예: 수신거부 기록을 가져오기 전에 맞춘 경우) → 맞추기 안내
+  const lastSum = (logs.find((l) => l.kind === "sync" && l.ok)?.summary ?? {}) as Record<string, number>;
+  const missing = connected && !error ? Math.max(0, (lastSum.stibee ?? 0) - (counts.active + counts.unsubscribed)) : 0;
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const href = (o: { s?: string; src?: string | null; p?: number }) => {
     const s = o.s ?? (open ? filter : "");
@@ -102,6 +105,11 @@ export default async function TopickPanel({ sp }: { sp: { s?: string; src?: stri
           <div>
             <h2>스티비 주소록</h2>
             <p className="a-sub">{syncLine(logs)}. 추가·수신거부·삭제는 바로 반영되고, 스티비에서 생긴 수신거부는 자동으로 가져와요.</p>
+            {missing > 0 && (
+              <p className="a-note nl-missing" role="status">
+                스티비 주소록에 있는 <b>{fmt(missing)}명</b>(수신거부·자동 삭제 등)이 아직 여기에 없어요. <b>스티비와 지금 맞추기</b>를 누르면 수신거부 기록으로 가져와요.
+              </p>
+            )}
           </div>
           <TopickSync />
         </section>
@@ -214,7 +222,9 @@ export default async function TopickPanel({ sp }: { sp: { s?: string; src?: stri
                   <td colSpan={5} className="a-empty">
                     {total === 0 && filter === "all" && !q && !src
                       ? "아직 수신자가 없어요. 위 ‘수신자 추가’에서 모은 주소를 넣거나, 스티비를 연결해 기존 주소록을 가져오세요."
-                      : "조건에 맞는 수신자가 없어요."}
+                      : filter === "unsubscribed" && missing > 0
+                        ? `스티비에서 수신거부한 주소를 아직 가져오지 않았어요. 위 ‘스티비와 지금 맞추기’를 누르면 ${fmt(missing)}명이 여기에 들어와요.`
+                        : "조건에 맞는 수신자가 없어요."}
                   </td>
                 </tr>
               )}

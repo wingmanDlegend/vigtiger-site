@@ -418,3 +418,4 @@ a.db-kpi:hover { border-color: #b9b4ac; }
 .nl-pager [aria-disabled="true"] { opacity: 0.4; pointer-events: none; }
 .nl-closed { padding: 28px 16px !important; text-align: center; }
 .nl-listbar { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--line, #e2ddd5); }
+.nl-missing { margin: 10px 0 0; }
