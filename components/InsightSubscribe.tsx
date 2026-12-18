@@ -49,7 +49,7 @@ export default function InsightSubscribe({
             body: JSON.stringify({ email, consent, source, website }),
           }).then((res) => res.json().catch(() => ({})));
       setState(j.ok ? "done" : "error");
-      setMessage(j.message ?? (j.ok ? "확인 메일을 보냈어요." : "구독 신청을 처리하지 못했어요. 잠시 뒤 다시 시도해 주세요."));
+      setMessage(j.message ?? (j.ok ? "구독했어요." : "구독 신청을 처리하지 못했어요. 잠시 뒤 다시 시도해 주세요."));
     } catch {
       setState("error");
       setMessage("연결이 끊겼어요. 잠시 뒤 다시 시도해 주세요.");

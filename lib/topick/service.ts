@@ -2,16 +2,13 @@ import "server-only";
 import { cfg } from "@/lib/admin/db";
 import { isEmail, newToken, normalizeEmail } from "@/lib/insightmail/db";
 import { mailConfigured, sendMail } from "@/lib/mail";
-import { TO_URL } from "@/lib/tosite/site";
 import { createTopick, deleteTopick, getTopick, getTopickByEmail, getTopickByToken, listTopick, logSync, patchTopick, type TopickSub } from "./db";
-import { topickConfirmMail } from "./render";
+import { topickOneClickUrl, topickWelcomeMail } from "./welcome";
 import { stibeeConfigured, stibeeDelete, stibeeListAll, stibeeSubscribe, stibeeTime, stibeeUnsubscribe, StibeeError, type StibeeSubscriber } from "./stibee";
 
-// 티오픽 수신자: 신청(티오 사이트 구독 칸 · TO 상담 신청서) → 받는 중 → 스티비 주소록에 반영
+// 티오픽 수신자: 신청(티오 사이트 신청 칸 · TO 상담 신청서) → 바로 받는 중 + 첫 메일 → 스티비 주소록에 반영
 // 스티비에서 생긴 수신거부는 웹훅(바로)과 매일 새벽 맞추기(놓친 것)로 가져와요.
 
-const RESEND_COOLDOWN_MS = 10 * 60 * 1000;
-export const topickConfirmUrl = (token: string) => `${TO_URL}/topick?t=${token}`;
 const now = () => new Date().toISOString();
 const clip = (v: unknown, n: number) => (typeof v === "string" ? v.trim().slice(0, n) : "") || null;
 
@@ -29,55 +26,86 @@ export async function pushToStibee(sub: TopickSub): Promise<TopickSub> {
   }
 }
 
-export type TopickSubscribeResult = { ok: true; state: "sent" | "already" | "recent" } | { ok: false; error: string };
+export type TopickSubscribeResult = { ok: true; state: "subscribed"; mailed: boolean } | { ok: true; state: "already" } | { ok: false; error: string };
 
-/** 티오 사이트 구독 칸 → 확인 메일 (확인 버튼을 눌러야 받는 중) */
+/** 첫 메일(가장 최근 티오픽 + 인사) 보내기 */
+async function sendWelcome(sub: TopickSub) {
+  if (!mailConfigured()) return false;
+  try {
+    const m = await topickWelcomeMail(sub.token);
+    const r = await sendMail({
+      to: sub.email,
+      ...m,
+      headers: { "List-Unsubscribe": `<${topickOneClickUrl(sub.token)}>, <mailto:cs@vigtiger.com?subject=unsubscribe>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
+    });
+    return r.sent;
+  } catch (e) {
+    console.error("[topick] welcome", e instanceof Error ? e.message : e);
+    return false;
+  }
+}
+
+/** 받는 중으로 (새로 받기 시작했으면 true) */
+async function activate(email: string, extra: Partial<TopickSub>, source: TopickSub["source"]): Promise<{ sub: TopickSub; started: boolean }> {
+  const existing = await getTopickByEmail(email);
+  if (existing?.status === "active") {
+    const fill: Partial<TopickSub> = {};
+    if (!existing.name && extra.name) fill.name = extra.name;
+    if (!existing.channel && extra.channel) fill.channel = extra.channel;
+    if (!existing.application_id && extra.application_id) fill.application_id = extra.application_id;
+    return { sub: Object.keys(fill).length ? await patchTopick(existing.id, fill) : existing, started: false };
+  }
+  const base = { status: "active" as const, consent_at: now(), confirmed_at: now(), unsubscribed_at: null, unsub_by: null };
+  if (!existing) return { sub: await createTopick({ email, source, ...extra, ...base }), started: true };
+  return {
+    sub: await patchTopick(existing.id, {
+      ...base,
+      name: existing.name || extra.name || null,
+      channel: existing.channel || extra.channel || null,
+      application_id: existing.application_id || extra.application_id || null,
+      ...(existing.status === "unsubscribed" ? { token: newToken() } : {}),
+    }),
+    started: true,
+  };
+}
+
+/** 티오 사이트 신청 칸 → 바로 받는 중 + 스티비 반영 + 가장 최근 티오픽을 지금 보냄 (본인이 직접 적고 동의한 신청) */
 export async function subscribeFromSite(rawEmail: unknown): Promise<TopickSubscribeResult> {
   const email = normalizeEmail(rawEmail);
   if (!isEmail(email)) return { ok: false, error: "이메일 주소를 다시 확인해 주세요." };
-  if (!mailConfigured()) return { ok: false, error: "지금은 신청을 받을 수 없어요. 잠시 뒤 다시 시도해 주세요." };
-
-  let sub = await getTopickByEmail(email);
-  if (sub?.status === "active") return { ok: true, state: "already" };
-  if (sub?.status === "pending" && sub.confirm_sent_at && Date.now() - Date.parse(sub.confirm_sent_at) < RESEND_COOLDOWN_MS) return { ok: true, state: "recent" };
-  if (!sub) sub = await createTopick({ email, status: "pending", source: "to_site", consent_at: now() });
-  else if (sub.status === "pending") sub = await patchTopick(sub.id, { consent_at: now() });
-  else sub = await patchTopick(sub.id, { status: "pending", token: newToken(), consent_at: now(), confirmed_at: null });
-
-  const r = await sendMail({ to: email, ...topickConfirmMail(topickConfirmUrl(sub.token)) });
-  if (!r.sent) return { ok: false, error: "확인 메일을 보내지 못했어요. 잠시 뒤 다시 시도해 주세요." };
-  await patchTopick(sub.id, { confirm_sent_at: now() });
-  return { ok: true, state: "sent" };
+  const { sub, started } = await activate(email, {}, "to_site");
+  if (!started) return { ok: true, state: "already" };
+  const pushed = await pushToStibee(sub);
+  return { ok: true, state: "subscribed", mailed: await sendWelcome(pushed) };
 }
 
-/** 확인 링크 → 받는 중 + 스티비 반영 */
+/** 예전 확인 메일 링크(확인 단계를 없애기 전에 보낸 것) → 받는 중 */
 export async function confirmTopickToken(token: string): Promise<TopickSub | null> {
   const s = await getTopickByToken(token);
   if (!s) return null;
   if (s.status === "active") return s;
   const next = await patchTopick(s.id, { status: "active", confirmed_at: now(), unsubscribed_at: null, unsub_by: null });
-  return pushToStibee(next);
+  const pushed = await pushToStibee(next);
+  await sendWelcome(pushed);
+  return pushed;
 }
 
-/** TO 상담 신청서에서 "티오픽 메일 받기"에 체크 → 본인이 직접 낸 신청이라 바로 받는 중 */
+/** TO 상담 신청서에서 "티오픽 메일 받기"에 체크 → 바로 받는 중 + 첫 메일 */
 export async function optInFromApplication(a: { email: string; name?: string; channel?: string; applicationId?: string }) {
   const email = normalizeEmail(a.email);
   if (!isEmail(email)) return null;
-  const name = clip(a.name, 100);
-  const channel = clip(a.channel, 120);
-  const existing = await getTopickByEmail(email);
-  let sub: TopickSub;
-  if (!existing) {
-    sub = await createTopick({ email, name, channel, status: "active", source: "to_apply", consent_at: now(), confirmed_at: now(), application_id: a.applicationId ?? null });
-  } else {
-    sub = await patchTopick(existing.id, {
-      name: existing.name || name,
-      channel: existing.channel || channel,
-      application_id: existing.application_id || a.applicationId || null,
-      ...(existing.status === "active" ? {} : { status: "active" as const, consent_at: now(), confirmed_at: now(), unsubscribed_at: null, unsub_by: null }),
-    });
-  }
-  return pushToStibee(sub);
+  const { sub, started } = await activate(email, { name: clip(a.name, 100), channel: clip(a.channel, 120), application_id: a.applicationId ?? null }, "to_apply");
+  const pushed = await pushToStibee(sub);
+  if (started) await sendWelcome(pushed);
+  return pushed;
+}
+
+/** 메일 속 수신거부 링크 */
+export async function unsubscribeTopickToken(token: string): Promise<TopickSub | null> {
+  const s = await getTopickByToken(token);
+  if (!s) return null;
+  if (s.status === "unsubscribed") return s;
+  return pushToStibee(await patchTopick(s.id, { status: "unsubscribed", unsubscribed_at: now(), unsub_by: "subscriber" }));
 }
 
 /** 관리자: 수신거부로 바꾸기 */

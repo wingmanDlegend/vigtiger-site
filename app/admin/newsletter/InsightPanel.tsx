@@ -62,8 +62,7 @@ export default async function InsightPanel({ sp }: { sp: { s?: string; q?: strin
   return (
     <>
         <p className="a-sub nl-desc">
-          vigtiger.com 인사이트 페이지에서 “매일 아침 메일로 받기”를 신청한 사람들이에요. 확인 메일의 버튼을 눌러야 <b>구독 중</b>이 되고, 평일 09:47(남은
-          사람은 10:17)에 그날의 업계 동향·Hot Contents를 한 통으로 보내요. 메일은 회사 구글 계정으로 직접 보내요.
+          vigtiger.com 인사이트 페이지에서 “매일 아침 메일로 받기”를 신청한 사람들이에요. 신청하면 바로 <b>구독 중</b>이 되고 가장 최근 메일을 그 자리에서 한 통 받아요. 이후 평일 09:47(남은 사람은 10:17)에 그날의 업계 동향·Hot Contents를 한 통으로 보내요. 메일은 회사 구글 계정으로 직접 보내요.
         </p>
         {!mailConfigured() && <p className="a-error" role="alert">메일 발송 설정(GMAIL_USER, GMAIL_APP_PASSWORD)이 없어 구독 신청과 발송이 멈춰 있어요.</p>}
         {error && <p className="a-error" role="alert">{error}</p>}

@@ -15,19 +15,29 @@ import {
   patchSubscriber,
   type Subscriber,
 } from "./db";
-import { confirmMail, dailyMail, SITE } from "./render";
+import { todayKst } from "@/lib/tomail/schedule";
+import { dailyMail, SITE } from "./render";
 
-const RESEND_COOLDOWN_MS = 10 * 60 * 1000;
-
-export const confirmUrl = (token: string) => `${SITE}/insights/subscribe?t=${token}`;
 export const unsubscribeUrl = (token: string) => `${SITE}/insights/unsubscribe?t=${token}`;
 const oneClickUrl = (token: string) => `${SITE}/api/insights/unsubscribe?t=${token}`;
 
 export type SubscribeResult =
-  | { ok: true; state: "sent" | "already" | "recent" }
+  | { ok: true; state: "subscribed"; sentDate: string | null; mailed: boolean }
+  | { ok: true; state: "already" }
   | { ok: false; error: string };
 
-/** 구독 신청 → 확인 메일 (확인 버튼을 눌러야 구독 시작) */
+/** 가장 최근에 게시된 날 */
+export async function latestPostDate(): Promise<string | null> {
+  const { url, headers } = cfg();
+  const r = await fetch(`${url}/rest/v1/insight_posts?status=eq.published&select=post_date&order=post_date.desc&limit=1`, { headers, cache: "no-store" });
+  const rows: { post_date: string }[] = r.ok ? await r.json() : [];
+  return rows[0]?.post_date ?? null;
+}
+
+/**
+ * 구독 신청 → 바로 구독 시작 + 가장 최근 메일을 지금 보냄.
+ * 본인이 직접 신청 칸에 적고 동의한 것이라 확인 메일을 거치지 않아요. 첫 메일 맨 위·아래에 수신거부 링크가 있어요.
+ */
 export async function subscribe(rawEmail: unknown, source: string): Promise<SubscribeResult> {
   const email = normalizeEmail(rawEmail);
   if (!isEmail(email)) return { ok: false, error: "이메일 주소를 다시 확인해 주세요." };
@@ -35,19 +45,22 @@ export async function subscribe(rawEmail: unknown, source: string): Promise<Subs
 
   let sub = await getSubscriberByEmail(email);
   if (sub?.status === "active") return { ok: true, state: "already" };
-  if (sub?.status === "pending" && sub.confirm_sent_at && Date.now() - Date.parse(sub.confirm_sent_at) < RESEND_COOLDOWN_MS) {
-    return { ok: true, state: "recent" };
-  }
   const now = new Date().toISOString();
-  if (!sub) sub = await createSubscriber({ email, status: "pending", source: source.slice(0, 120), consent_at: now });
-  else if (sub.status === "pending") sub = await patchSubscriber(sub.id, { source: source.slice(0, 120), consent_at: now }); // 이전 확인 링크도 계속 쓸 수 있게 토큰 유지
-  else sub = await patchSubscriber(sub.id, { status: "pending", token: newToken(), source: source.slice(0, 120), consent_at: now, unsubscribed_at: null, confirmed_at: null });
+  const base = { status: "active" as const, source: source.slice(0, 120), consent_at: now, confirmed_at: now, unsubscribed_at: null };
+  if (!sub) sub = await createSubscriber({ email, ...base });
+  else sub = await patchSubscriber(sub.id, { ...base, ...(sub.status === "unsubscribed" ? { token: newToken() } : {}) });
 
-  const m = confirmMail(confirmUrl(sub.token));
-  const r = await sendMail({ to: email, ...m });
-  if (!r.sent) return { ok: false, error: "확인 메일을 보내지 못했어요. 잠시 뒤 다시 시도해 주세요." };
-  await patchSubscriber(sub.id, { confirm_sent_at: new Date().toISOString() });
-  return { ok: true, state: "sent" };
+  // 첫 메일: 가장 최근 게시일의 업계 동향·Hot Contents (오늘 것이면 오늘 아침 발송분으로 기록해 두 번 가지 않게)
+  const date = await latestPostDate().catch(() => null);
+  const posts = date ? await postsOf(date).catch(() => []) : [];
+  if (!date || posts.length === 0) return { ok: true, state: "subscribed", sentDate: null, mailed: false };
+  const m = dailyMail(date, posts, unsubscribeUrl(sub.token), { welcome: true });
+  const r = await sendMail({ to: email, ...m, headers: mailHeaders(sub.token) });
+  if (r.sent && date === todayKst()) {
+    await logSend(date, sub.id, true).catch(() => {});
+    await patchSubscriber(sub.id, { last_sent_date: date }).catch(() => {});
+  }
+  return { ok: true, state: "subscribed", sentDate: date, mailed: r.sent };
 }
 
 /** 확인 링크 → 구독 시작 */

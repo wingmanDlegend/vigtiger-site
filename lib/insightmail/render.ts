@@ -44,29 +44,8 @@ function shell(inner: string, preheader: string, footer: string) {
 </table></td></tr></table></body></html>`;
 }
 
-/** 구독 확인 메일 */
-export function confirmMail(confirmUrl: string) {
-  const subject = "[대범한사람들 인사이트] 구독 확인을 눌러 주세요";
-  const inner = `
-  <tr><td style="padding:32px 20px 8px;">
-    <h1 style="margin:0 0 12px;font-family:${FONT};font-size:24px;line-height:1.4;font-weight:800;color:${C.ink};word-break:keep-all;">아래 버튼을 누르면<br>구독이 시작돼요</h1>
-    ${p("업계 동향과 Hot Contents를 평일 아침마다 이 주소로 보내 드려요. 버튼을 누르기 전에는 메일이 가지 않아요.", "margin:0 0 22px;")}
-    ${button(confirmUrl, "구독 확인", C.accent)}
-    ${p(`버튼이 안 눌리면 이 주소를 브라우저에 붙여 넣어 주세요.<br><span style="font-size:13px;color:${C.muted};word-break:break-all;">${esc(confirmUrl)}</span>`, "margin:22px 0 24px;font-size:14px;")}
-  </td></tr>`;
-  const footer = "직접 신청하지 않으셨다면 이 메일은 무시해 주세요. 확인하지 않으면 구독되지 않아요.";
-  const text = `대범한사람들 인사이트 구독 확인
-
-아래 주소를 열면 구독이 시작돼요. 업계 동향과 Hot Contents를 평일 아침마다 보내 드려요.
-${confirmUrl}
-
-직접 신청하지 않으셨다면 이 메일은 무시해 주세요.
-${COMPANY}`;
-  return { subject, html: shell(inner, "버튼을 누르면 평일 아침마다 업계 동향과 Hot Contents를 받아 보실 수 있어요.", footer), text };
-}
-
 /** 매일 아침 메일 — 그날 게시된 업계 동향·Hot Contents */
-export function dailyMail(date: string, posts: InsightPost[], unsubscribeUrl: string) {
+export function dailyMail(date: string, posts: InsightPost[], unsubscribeUrl: string, opts: { welcome?: boolean } = {}) {
   const campaign = `insight_${date.replace(/-/g, "")}`;
   const ordered = (["trends", "hot"] as const).map((k) => posts.find((x) => x.kind === k)).filter((x): x is InsightPost => !!x);
   const first = ordered[0];
@@ -101,7 +80,16 @@ export function dailyMail(date: string, posts: InsightPost[], unsubscribeUrl: st
   </td></tr>`;
   };
 
-  const inner = `
+  // 구독하자마자 보내는 첫 메일: 맨 위에 짧은 인사
+  const welcome = opts.welcome
+    ? `
+  <tr><td style="padding:20px 20px 0;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;background:${C.accentBg};border-radius:12px;"><tr><td style="padding:16px 18px;">
+      ${p("<b>구독해 주셔서 고마워요.</b> 가장 최근 메일을 먼저 보내 드려요. 앞으로 평일 아침마다 이 주소로 받아 보실 수 있어요.", "font-size:15px;")}
+    </td></tr></table>
+  </td></tr>`
+    : "";
+  const inner = `${welcome}
   <tr><td style="padding:24px 20px 0;">
     <p style="margin:0;font-family:${FONT};font-size:14px;line-height:1.5;font-weight:700;color:${C.muted};">${esc(formatKoDate(date))}</p>
     <h1 style="margin:4px 0 0;font-family:${FONT};font-size:25px;line-height:1.4;font-weight:800;color:${C.ink};letter-spacing:-0.02em;word-break:keep-all;">오늘의 크리에이터 마케팅 이슈</h1>
@@ -117,6 +105,7 @@ export function dailyMail(date: string, posts: InsightPost[], unsubscribeUrl: st
   const footer = `대범한사람들 인사이트 메일을 구독하신 분께 보내 드려요.<br><a href="${esc(unsubscribeUrl)}" target="_blank" style="color:${C.muted};text-decoration:underline;">수신거부</a> · <a href="${esc(track(`${SITE}/insights`, campaign, "footer"))}" target="_blank" style="color:${C.muted};text-decoration:underline;">인사이트 전체 보기</a>`;
 
   const text = [
+    ...(opts.welcome ? ["구독해 주셔서 고마워요. 가장 최근 메일을 먼저 보내 드려요. 앞으로 평일 아침마다 이 주소로 받아 보실 수 있어요.", ""] : []),
     `대범한사람들 인사이트 · ${formatKoDate(date)}`,
     "",
     ...ordered.flatMap((x) => [
