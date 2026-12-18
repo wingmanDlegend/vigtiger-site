@@ -216,3 +216,12 @@ Vercel 프로젝트 → Settings → Domains 에서 `vigtiger.com`, `www.vigtige
 - 테이블: `to_mails` (send_date 고유, status draft/ready/sent, doc jsonb).
 - 목록 관리(`app/admin/mails/MailActions.tsx`): 회차 상태(비어 있음·만들기 실패·검토 대기·검토 끝·발송함, `lib/tomail/state.ts`)마다 할 수 있는 일만 버튼으로 보여 줌. AI로 초안 만들기/다시 만들기(내용이 있으면 확인 후), 수정, HTML 복사, 발송함으로 표시(확인), 삭제(검토 대기·빈 회차만, 확인). 휴대폰에서는 표가 카드로 쌓임.
 - 발송함으로 표시할 때 "TO 사이트 이번 주 추천을 이 메일 제품으로 바꾸기"(기본 켬)를 고르면 `lib/tomail/picks.ts`가 기존 추천(pick_week)을 모두 내리고 메일 순서대로 올림. 숨김·승인 전 제품은 건너뜀, 핫딜은 그대로. 작업 기록 `promo_pick_from_mail`, `to_mails.picks_applied_at`. 보낸 회차는 목록·편집 화면의 "TO 추천으로 (다시) 올리기"로 언제든 다시 적용.
+
+## 인사이트 매일 메일 구독 (2026-12)
+
+- 구독 칸(`components/InsightSubscribe.tsx`): 인사이트 첫 화면·업계 동향/Hot Contents 목록·각 글 아래. 이메일 + [필수] 동의 → `/api/insights/subscribe` → 확인 메일(이중 확인). 확인·수신거부 화면(`/insights/subscribe?t=`, `/insights/unsubscribe?t=`)은 버튼을 눌러야 처리(메일 보안 프로그램이 링크를 미리 열어도 처리되지 않게).
+- 발송: 평일 09:47 `/api/insight-mail/first`(두 글 모두 게시됐을 때), 10:17 `/api/insight-mail/final`(하나라도 게시됐으면 + 남은 사람 + 개인정보 정리). 같은 날 같은 사람에게 한 번만(`insight_mail_log`). 보내는 계정은 lib/mail.ts(구글 워크스페이스, GMAIL_USER). 원클릭 수신거부 헤더(List-Unsubscribe) 포함.
+- 개인정보: 수신거부 30일 뒤, 7일 동안 확인하지 않은 신청은 자동 삭제. 개인정보처리방침(lib/pages.ts) 반영.
+- 관리: 관리 사이트 콘텐츠 › 인사이트 구독자(`/insights/subscribers`) — 구독자 목록·상태, 발송 기록, 테스트 메일, 지금 보내기, 메일 미리 보기.
+- 로컬 테스트: `MAIL_DEV_LOG=1`이면 실제로 보내지 않고 /tmp/dev-mails.jsonl에 기록.
+- 구글 워크스페이스 발송 한도(하루 약 2,000통)를 넘을 만큼 구독자가 늘면 전용 메일 발송 서비스로 옮겨야 함.

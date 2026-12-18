@@ -6,6 +6,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { ContactSection, SubHero } from "@/components/Sections";
 import { InsightTabs, PostList } from "@/components/Insights";
+import InsightSubscribe from "@/components/InsightSubscribe";
 import { INSIGHT_KINDS, KIND_META, listPublishedInsights } from "@/lib/insights";
 
 // 인사이트 첫 화면 — 업계 동향 / Hot Contents 최신 글 (한국어 전용)
@@ -71,6 +72,11 @@ export default async function InsightsHome({ params }: Props) {
             </section>
           );
         })}
+        <div className="container">
+          <div className="isub-wrap">
+            <InsightSubscribe source="/insights" />
+          </div>
+        </div>
         <ContactSection lang="ko" />
       </main>
       <Footer lang="ko" />

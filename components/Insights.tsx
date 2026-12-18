@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import InsightSubscribe from "@/components/InsightSubscribe";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { ContactSection, SubHero } from "@/components/Sections";
@@ -93,6 +94,9 @@ export async function KindListPage({ lang, kind }: { lang: string; kind: Insight
             ) : (
               <PostList posts={posts} />
             )}
+            <div className="isub-wrap" style={{ paddingTop: 40, paddingBottom: 0 }}>
+              <InsightSubscribe source={m.path} />
+            </div>
           </div>
         </section>
         <ContactSection lang="ko" />
@@ -250,6 +254,9 @@ export async function PostPage({ lang, kind, slug }: { lang: string; kind: Insig
                 ? "각 콘텐츠의 저작권은 원작자에게 있으며, 이 글은 콘텐츠를 소개하고 링크로 연결한 것입니다. 조회수 등 수치는 작성 시점에 확인한 값으로 이후 달라질 수 있습니다."
                 : "각 기사의 저작권은 해당 언론사에 있으며, 이 글은 원문 내용을 요약해 소개한 것입니다. 자세한 내용은 원문 링크에서 확인해 주세요."}
             </p>
+            <div className="isub-wrap" style={{ paddingTop: 32, paddingBottom: 0 }}>
+              <InsightSubscribe source={`${m.path}/${p.slug}`} compact />
+            </div>
           </div>
         </article>
         <ContactSection lang="ko" />

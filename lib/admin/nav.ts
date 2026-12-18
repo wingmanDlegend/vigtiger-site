@@ -3,7 +3,7 @@ import { cfg } from "./db";
 
 // 관리자 메뉴 정보구조(IA)와 처리할 일 배지
 export type NavKey =
-  | "home" | "applications" | "groupbuys" | "trends" | "hot" | "tomail"
+  | "home" | "applications" | "groupbuys" | "trends" | "hot" | "tomail" | "insub"
   | "to-home" | "to-review" | "to-products" | "to-brands" | "to-catalog" | "to-promo"
   | "accounts" | "log" | "password";
 
@@ -33,6 +33,7 @@ export const ADMIN_NAV: { group?: string; items: { key: NavKey; label: string; h
       { key: "trends", label: "업계 동향", href: "/insights?kind=trends" },
       { key: "hot", label: "핫 콘텐츠", href: "/insights?kind=hot" },
       { key: "tomail", label: "TO 제안 메일", href: "/mails" },
+      { key: "insub", label: "인사이트 구독자", href: "/insights/subscribers" },
     ],
   },
   {

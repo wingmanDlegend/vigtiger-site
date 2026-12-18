@@ -194,21 +194,25 @@ const ko = {
   privacy: {
     meta: { title: "개인정보처리방침 — 대범한사람들", description: "(주)대범한사람들 홈페이지 개인정보처리방침" },
     title: "개인정보처리방침",
-    effective: "시행일: 2026년 10월 28일",
+    effective: "시행일: 2026년 12월 18일 (인사이트 메일 구독 항목 추가)",
     intro:
-      "(주)대범한사람들(이하 ‘회사’)은 「개인정보 보호법」 등 관련 법령을 지키며, 홈페이지 협업 신청서와 티오(to.vigtiger.com) 상담 신청서를 통해 받은 개인정보를 아래와 같이 처리합니다.",
+      "(주)대범한사람들(이하 ‘회사’)은 「개인정보 보호법」 등 관련 법령을 지키며, 홈페이지 협업 신청서, 티오(to.vigtiger.com) 상담 신청서, 인사이트 메일 구독 신청을 통해 받은 개인정보를 아래와 같이 처리합니다.",
     sections: [
       {
         h: "1. 수집하는 개인정보 항목과 방법",
         p: [
           "필수: 이름(활동명), 이메일, 연락처. 선택: 회사·브랜드·채널 정보(채널명·URL·구독자 규모 등), 문의 내용.",
           "홈페이지의 크리에이터·광고주·상품 파트너 신청서와 티오(to.vigtiger.com) 상담 신청서(참여 희망 브랜드·제품 포함)를 통해 이용자가 직접 입력한 정보만 수집합니다.",
+          "인사이트 메일 구독: 이메일 주소(필수). 인사이트 페이지의 구독 신청 칸에 이용자가 직접 입력하고, 확인 메일의 버튼을 눌러야 구독이 시작됩니다.",
         ],
       },
-      { h: "2. 이용 목적", p: ["협업 상담 신청 확인, 상담 진행 및 회신, 서비스 제안"] },
+      { h: "2. 이용 목적", p: ["협업 상담 신청 확인, 상담 진행 및 회신, 서비스 제안", "인사이트 메일 구독: 평일 아침 업계 동향·Hot Contents 메일 발송(이 목적 외에는 쓰지 않습니다)"] },
       {
         h: "3. 보유 및 이용 기간",
-        p: ["상담 종료 후 1년간 보관한 뒤 파기합니다. 이용자가 동의를 철회하면 지체 없이 파기합니다. 다만 관련 법령에 따라 보존해야 하는 경우에는 해당 기간 동안 보관합니다."],
+        p: [
+          "상담 종료 후 1년간 보관한 뒤 파기합니다. 이용자가 동의를 철회하면 지체 없이 파기합니다. 다만 관련 법령에 따라 보존해야 하는 경우에는 해당 기간 동안 보관합니다.",
+          "인사이트 메일 구독 이메일은 구독하는 동안 보관하고, 수신거부 후 30일 안에 파기합니다. 구독 확인을 7일 안에 하지 않은 신청은 바로 파기합니다. 수신거부는 모든 메일 아래 링크로 언제든 할 수 있습니다.",
+        ],
       },
       { h: "4. 제3자 제공", p: ["회사는 이용자의 동의 없이 개인정보를 제3자에게 제공하지 않습니다."] },
       {
@@ -216,6 +220,7 @@ const ko = {
         p: [
           "Supabase, Inc. — 신청서 데이터 저장 및 관리 (저장 위치: 대한민국 서울 리전)",
           "Vercel, Inc. — 홈페이지 호스팅 및 신청서 전송 처리",
+          "Google LLC (Google Workspace) — 신청 확인 메일·인사이트 메일 발송",
         ],
       },
       {
@@ -444,7 +449,7 @@ const en: Pages = {
   privacy: {
     meta: { title: "Privacy Policy — VIGTIGER", description: "VIGTIGER Inc. website privacy policy" },
     title: "Privacy Policy",
-    effective: "Effective: October 28, 2026",
+    effective: "Effective: December 18, 2026 (insight newsletter added)",
     intro:
       "VIGTIGER Inc. (the “Company”) complies with Korea’s Personal Information Protection Act and related laws, and processes the personal information received through the application forms on this website as follows.",
     sections: [
@@ -453,12 +458,16 @@ const en: Pages = {
         p: [
           "Required: name (or creator name), email and phone. Optional: company/brand/channel details (channel name, URL, audience size, etc.) and your message.",
           "We only collect what you enter yourself in the creator, advertiser and product partner application forms.",
+          "Insight newsletter: your email address (required), entered on the insights page. Your subscription starts only after you click the button in the confirmation email.",
         ],
       },
-      { h: "2. Why we use it", p: ["To confirm your application, hold consultations, reply to you, and propose services."] },
+      { h: "2. Why we use it", p: ["To confirm your application, hold consultations, reply to you, and propose services.", "Insight newsletter: to send the weekday morning industry news and Hot Contents email, and for nothing else."] },
       {
         h: "3. How long we keep it",
-        p: ["We keep it for one year after the consultation ends and then delete it. If you withdraw consent, we delete it without delay, unless the law requires us to keep it for a set period."],
+        p: [
+          "We keep it for one year after the consultation ends and then delete it. If you withdraw consent, we delete it without delay, unless the law requires us to keep it for a set period.",
+          "Insight newsletter emails are kept while you are subscribed and deleted within 30 days after you unsubscribe. Sign-ups not confirmed within 7 days are deleted. Every email has an unsubscribe link.",
+        ],
       },
       { h: "4. Sharing with third parties", p: ["We do not share your personal information with third parties without your consent."] },
       {
@@ -466,6 +475,7 @@ const en: Pages = {
         p: [
           "Supabase, Inc. — stores and manages application data (stored in the Seoul, Korea region)",
           "Vercel, Inc. — hosts the website and processes form submissions",
+          "Google LLC (Google Workspace) — sends confirmation and newsletter emails",
         ],
       },
       {

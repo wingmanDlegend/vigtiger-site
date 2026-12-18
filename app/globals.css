@@ -2917,3 +2917,46 @@ p {
   overflow-wrap: normal;
   word-break: keep-all;
 }
+
+/* ---------- 인사이트 매일 메일 구독 ---------- */
+.isub {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 20px 40px;
+  align-items: center;
+  padding: 28px 32px;
+  border-radius: var(--radius);
+  background: #fff4ec;
+  border: 1.5px solid #ffd7bf;
+}
+.isub h2 { margin: 0 0 6px; font-size: 22px; line-height: 1.35; font-weight: 800; letter-spacing: -0.01em; }
+.isub-text p { margin: 0; color: var(--ink-2); font-size: 15px; line-height: 1.7; word-break: keep-all; }
+.isub-form { display: flex; flex-direction: column; gap: 10px; }
+.isub-row { display: flex; gap: 8px; }
+.isub-row input {
+  flex: 1 1 auto; min-width: 0; min-height: 52px; padding: 0 16px; font: inherit; font-size: 16px;
+  border: 1.5px solid #cfcfcf; border-radius: 10px; background: #fff; color: var(--ink);
+}
+.isub-row input:focus-visible { outline: 3px solid var(--ink); outline-offset: 1px; border-color: var(--ink); }
+.isub-row input[aria-invalid="true"] { border-color: #c0392b; }
+.isub-row .btn { flex: none; }
+.isub-row .btn:disabled { opacity: 0.55; cursor: default; }
+.isub-consent { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; line-height: 1.6; color: var(--ink-2); cursor: pointer; word-break: keep-all; }
+.isub-consent input { width: 18px; height: 18px; margin-top: 1px; flex: none; accent-color: var(--ink); }
+.isub-consent a { color: var(--ink); }
+.isub-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.isub-error { margin: 0; font-size: 14px; font-weight: 700; color: #b0281b; }
+.isub-note { margin: 0; font-size: 14px; color: var(--ink-2); }
+.isub-done { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.6; color: var(--ink); word-break: keep-all; }
+.isub.is-compact { grid-template-columns: minmax(0, 1fr); padding: 24px; }
+.isub-wrap { padding: 8px 0 72px; }
+@media (max-width: 760px) {
+  .isub, .isub.is-compact { grid-template-columns: minmax(0, 1fr); padding: 22px 18px; }
+  .isub-row { flex-direction: column; }
+  .isub-row .btn { width: 100%; }
+}
+.isub-page { padding: 72px 0 96px; }
+.isub-result { max-width: 560px; margin: 0 auto; text-align: center; display: flex; flex-direction: column; gap: 14px; align-items: center; }
+.isub-result h1 { margin: 0; font-size: 28px; line-height: 1.35; font-weight: 800; }
+.isub-result p { margin: 0 0 8px; font-size: 16px; line-height: 1.75; color: var(--ink-2); word-break: keep-all; }
+.isub-result b { color: var(--ink); word-break: break-all; }

@@ -6,6 +6,18 @@
       "timezone": "Asia/Seoul",
       "path": "/api/tomail-draft",
       "requestMethod": "POST"
+    },
+    "insight-mail-first": {
+      "schedule": "47 9 * * 1-5",
+      "timezone": "Asia/Seoul",
+      "path": "/api/insight-mail/first",
+      "requestMethod": "POST"
+    },
+    "insight-mail-final": {
+      "schedule": "17 10 * * 1-5",
+      "timezone": "Asia/Seoul",
+      "path": "/api/insight-mail/final",
+      "requestMethod": "POST"
     }
   }
 }
