@@ -239,12 +239,19 @@ a.db-kpi:hover { border-color: #b9b4ac; }
 }
 .a-body:has(.a-side) .a-top { grid-column: 1 / -1; }
 .a-body:has(.a-side) .a-top-in { max-width: none; }
+@media (min-width: 901px) {
+  /* 넓은 화면: 위 머리줄은 화면에 붙이고, 메뉴는 그 아래에서 따로 스크롤 */
+  .a-body:has(.a-side) .a-top { position: sticky; top: 0; z-index: 30; height: 60px; box-sizing: border-box; }
+  .a-body:has(.a-side) .a-top-in { height: 100%; flex-wrap: nowrap; }
+  .a-side nav { top: 60px !important; max-height: calc(100vh - 60px) !important; }
+}
 .a-body:has(.a-side) .a-wrap { grid-column: 2; width: 100%; max-width: 1280px; margin: 0; padding: 28px 32px 72px; }
-.a-side { grid-column: 1; background: var(--paper); border-right: 1px solid var(--line); padding: 20px 12px; }
-.a-side nav { position: sticky; top: 20px; display: flex; flex-direction: column; gap: 18px; }
+.a-side { grid-column: 1; background: var(--paper); border-right: 1px solid var(--line); padding: 0 12px; }
+/* 메뉴는 본문과 따로 스크롤: 화면에 붙어 있고, 메뉴가 길면 메뉴만 스크롤 */
+.a-side nav { position: sticky; top: 0; max-height: 100vh; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 16px 0 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; }
 .a-side ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
 .a-side-label { font-size: 12px; font-weight: 800; color: var(--muted); letter-spacing: 0.04em; padding: 0 12px 6px; }
-.a-side a { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; padding: 0 12px; border-radius: 8px; font-size: 15px; font-weight: 700; color: #3a3a3a; text-decoration: none; }
+.a-side a { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 38px; padding: 0 12px; border-radius: 8px; font-size: 15px; font-weight: 700; color: #3a3a3a; text-decoration: none; }
 .a-side a:hover { background: #f1eee9; color: var(--ink); }
 .a-side a[aria-current="page"] { background: var(--ink); color: #fff; }
 .a-side-badge { min-width: 22px; height: 22px; padding: 0 7px; border-radius: 999px; background: var(--accent); color: var(--ink); font-size: 12px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; }
@@ -260,7 +267,7 @@ a.db-kpi:hover { border-color: #b9b4ac; }
     mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); }
   .a-side::-webkit-scrollbar { display: none; }
   .a-side nav { padding-right: 40px; }
-  .a-side nav { position: static; flex-direction: row; align-items: center; gap: 4px; }
+  .a-side nav { position: static; max-height: none; overflow: visible; padding: 0 40px 0 0; flex-direction: row; align-items: center; gap: 4px; }
   .a-side-group { display: flex; align-items: center; gap: 2px; }
   .a-side-group + .a-side-group { border-left: 1px solid var(--line); padding-left: 6px; margin-left: 2px; }
   .a-side-label { display: none; }
