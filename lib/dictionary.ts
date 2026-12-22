@@ -44,16 +44,6 @@ const ko = {
       caption: "애드버추얼은 이미 올린 영상의 미리 협의한 자리에 광고를 얹고, 같은 화면에서 유튜브 쇼핑으로 바로 살 수 있게 합니다.",
     },
   },
-  stats: {
-    label: "주요 성과",
-    items: [
-      { value: "84", unit: "개", label: "비즈니스를 지원하는 유튜브 채널" },
-      { value: "992", unit: "만", label: "협업 채널 누적 구독자" },
-      { value: "92", unit: "", label: "티오(TO) 참여 브랜드", live: "toBrands" },
-      { value: "1", unit: "주", label: "애드버추얼 결정 후 집행까지" },
-    ],
-    note: "채널·구독자 수 2025년 기준, 티오 참여 브랜드는 지금 티오에 노출 중인 브랜드 기준",
-  },
   about: {
     eyebrow: "WHO WE WORK WITH",
     title: ["크리에이터, 브랜드, 상품 파트너.", "세 주체가 함께 이기는 구조를 만듭니다."],
@@ -232,16 +222,6 @@ const en: Dict = {
       shopSub: "YouTube Shopping",
       caption: "Advirtual places your ad on a pre-agreed spot in videos that are already live, and YouTube Shopping lets viewers buy on the same screen.",
     },
-  },
-  stats: {
-    label: "Key numbers",
-    items: [
-      { value: "84", unit: "", label: "YouTube channels we support" },
-      { value: "9.92", unit: "M", label: "Combined subscribers" },
-      { value: "92", unit: "", label: "Brands in the TO program", live: "toBrands" },
-      { value: "1", unit: " wk", label: "From go-ahead to live with Advirtual" },
-    ],
-    note: "Channels and subscribers as of 2025; TO brands counted live from what the TO program shows now.",
   },
   about: {
     eyebrow: "WHO WE WORK WITH",

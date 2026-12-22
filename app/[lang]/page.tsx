@@ -11,7 +11,6 @@ import {
   Lines,
   MockFrame,
   PressCard,
-  StatsBand,
   Steps,
   TeamSection,
 } from "@/components/Sections";
@@ -58,8 +57,6 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
           </div>
           <MockFrame lang={lang} />
         </section>
-
-        <StatsBand lang={lang} />
 
         {lang === "ko" && <TodayIssue />}
 

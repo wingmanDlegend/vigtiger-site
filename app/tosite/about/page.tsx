@@ -1,13 +1,10 @@
 import type { Metadata } from "next";
 import { ToCta, ToFooter, ToHeader } from "@/components/tosite/Chrome";
 import { ArrowUpRight } from "@/components/Icons";
-import { PressCard, StatsBand, SubHero, TeamSection } from "@/components/Sections";
+import { PressCard, SubHero, TeamSection } from "@/components/Sections";
 import { CONTACT, getDict } from "@/lib/dictionary";
 import { getPages } from "@/lib/pages";
 import { WWW_URL } from "@/lib/tosite/site";
-
-// 티오 참여 브랜드 수는 실제 노출 기준으로 5분마다(관리자 변경 시 즉시) 다시 계산
-export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "회사소개",
@@ -91,8 +88,6 @@ export default function ToAbout() {
             <p className="lead">{p.growthBody}</p>
           </div>
         </section>
-        <StatsBand lang="ko" />
-
         <TeamSection lang="ko" />
 
         <section className="container" style={{ paddingBottom: 96 }}>

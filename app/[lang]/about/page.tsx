@@ -2,13 +2,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import { ContactSection, PressCard, ServiceCards, StatsBand, SubHero, TeamSection } from "@/components/Sections";
+import { ContactSection, PressCard, ServiceCards, SubHero, TeamSection } from "@/components/Sections";
 import { isLang } from "@/lib/dictionary";
 import { getPages } from "@/lib/pages";
 import { pageMetadata } from "@/lib/meta";
-
-// 티오 참여 브랜드 수는 실제 노출 기준으로 5분마다(관리자 변경 시 즉시) 다시 계산
-export const revalidate = 300;
 
 type Props = { params: Promise<{ lang: string }> };
 
@@ -75,8 +72,6 @@ export default async function AboutPage({ params }: Props) {
             <p className="lead">{p.growthBody}</p>
           </div>
         </section>
-        <StatsBand lang={lang} />
-
         <TeamSection lang={lang} />
 
         <section className="container" style={{ paddingBottom: 112 }}>

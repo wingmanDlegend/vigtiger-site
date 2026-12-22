@@ -120,31 +120,6 @@ export function MockFrame({ lang }: { lang: Lang }) {
   );
 }
 
-/** 주요 성과 띠 */
-export async function StatsBand({ lang }: { lang: Lang }) {
-  const t = getDict(lang).stats;
-  // 티오 참여 브랜드 수는 지금 실제로 노출 중인 브랜드 기준 (못 읽으면 기본값)
-  const live = await getToCounts();
-  return (
-    <section className="stats" aria-label={t.label}>
-      <div className="container stats-inner">
-        <dl className="stats-list">
-          {t.items.map((it) => (
-            <div className="stat" key={it.label}>
-              <dt>{it.label}</dt>
-              <dd>
-                {"live" in it && it.live === "toBrands" && live ? live.brands : it.value}
-                <small>{it.unit}</small>
-              </dd>
-            </div>
-          ))}
-        </dl>
-        <p className="stats-note">{t.note}</p>
-      </div>
-    </section>
-  );
-}
-
 /** 애드버추얼 vs 기존 PPL 비교 */
 export function AdvirtualChart({ lang }: { lang: Lang }) {
   const c = getDict(lang).services.advirtual.chart;
