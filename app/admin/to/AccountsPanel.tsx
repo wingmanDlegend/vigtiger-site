@@ -122,7 +122,7 @@ export default function AccountsPanel({
 
   const now = Date.now();
   return (
-    <section className="a-card a-sec" aria-label={T.title}>
+    <section className="a-card a-sec" id="accounts" aria-label={T.title}>
       <div className="a-head-row">
         <div>
           <h2>{T.title}</h2>

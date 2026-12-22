@@ -441,3 +441,23 @@ a.db-kpi:hover { border-color: #b9b4ac; }
 @media (max-width: 720px) { .tm-table .nl-td-channel { grid-column: 1 / -1; } }
 .tm-other { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line, #e2ddd5); }
 .tm-other .a-input { width: auto; min-width: 200px; }
+
+/* 브랜드·담당자: 계정 발급 현황 */
+.br-acc { display: grid; gap: 14px; }
+.br-acc-head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 24px; align-items: center; }
+.br-acc-head h2 { margin: 0 0 2px; font-size: 15px; }
+.br-acc-num { margin: 0; font-size: 14px; }
+.br-acc-num b { font-size: 22px; }
+.br-acc-bar { height: 10px; border-radius: 5px; background: #ece8e1; overflow: hidden; }
+.br-acc-bar span { display: block; height: 100%; background: #1f8a4c; border-radius: 5px; }
+.br-seg { display: flex; flex-wrap: wrap; gap: 8px; }
+.br-seg a { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border: 1.5px solid var(--line, #e2ddd5); border-radius: 10px; font-weight: 700; font-size: 14px; color: #333; text-decoration: none; background: #fff; }
+.br-seg a b { font-weight: 800; }
+.br-seg a[aria-current="page"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.br-dot { width: 8px; height: 8px; border-radius: 50%; background: #c9c3b8; }
+.br-dot.is-on { background: #1f8a4c; }
+.br-acc-cell { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.br-state { display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border-radius: 6px; font-size: 12px; font-weight: 800; background: #f1efeb; color: #6b5f50; }
+.br-state.is-on { background: #e9f7ee; color: #11552a; }
+@media (max-width: 720px) { .br-acc-head { grid-template-columns: minmax(0, 1fr); } }
+#accounts { scroll-margin-top: 80px; }
