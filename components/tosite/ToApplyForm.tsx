@@ -6,6 +6,7 @@ import { getDict } from "@/lib/dictionary";
 import { submitToApply } from "@/app/tosite/apply/actions";
 import { track } from "@/lib/track";
 import { Check } from "@/components/Icons";
+import { readMailSource } from "./MailSource";
 import { addWish, readWish, removeWish, useWish } from "./wish";
 
 export type FormBrand = { id: string; name: string; category: string; categoryLabel: string };
@@ -105,6 +106,7 @@ export default function ToApplyForm({
         privacyAgreed: fd.get("privacy") === "on",
         website: String(fd.get("website") ?? ""),
         details,
+        source: readMailSource(),
       });
       if (!res.ok) {
         setError(res.message ?? (res.error === "invalid" ? t.errorRequired : t.errorServer));

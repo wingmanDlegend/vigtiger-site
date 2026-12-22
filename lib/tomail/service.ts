@@ -1,6 +1,7 @@
 import "server-only";
 import { aiConfigured, generateDraft } from "./ai";
 import { loadCandidates } from "./candidates";
+import { learningFor } from "./review";
 import { createMail, emptyDoc, getMailByDate, patchMail, recentMailsBefore, type ToMail } from "./db";
 import { defaultLabel, sendOrdinal } from "./schedule";
 
@@ -22,8 +23,13 @@ export async function draftFor(sendDate: string, opts: { instruction?: string; o
 
   try {
     const [candidates, recent] = await Promise.all([loadCandidates(sendDate), recentMailsBefore(sendDate, 3).catch(() => [])]);
-    const r = await generateDraft({ sendDate, label, candidates, recent, instruction: opts.instruction });
-    mail = await patchMail(mail.id, { subject: r.subject, doc: r.doc, ai_note: r.note, ai_meta: { ...r.meta, instruction: opts.instruction || null } });
+    // 지난 회차 성과를 분석해 반영. 실패해도 초안은 만듦
+    const learning = await learningFor(sendDate).catch((e) => {
+      console.error("[tomail] 성과 반영 실패", e instanceof Error ? e.message : e);
+      return null;
+    });
+    const r = await generateDraft({ sendDate, label, candidates, recent, instruction: opts.instruction, learning: learning?.text });
+    mail = await patchMail(mail.id, { subject: r.subject, doc: r.doc, ai_note: r.note, ai_meta: { ...r.meta, instruction: opts.instruction || null, learning: learning?.meta ?? null } });
     return { mail, ai: true };
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);

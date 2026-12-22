@@ -1,4 +1,5 @@
 import { FORMS, type FormType } from "@/lib/forms";
+import { campaignDate, type MailSource } from "@/lib/tomail/source";
 import type { Application, Status } from "./db";
 
 export const TYPE_LABEL: Record<FormType, string> = {
@@ -35,6 +36,15 @@ export function kst(iso: string, withTime = true) {
     ...(withTime ? { hour: "2-digit", minute: "2-digit", hour12: false } : {}),
   });
   return f.format(d).replace(/\.\s?/g, ".").replace(/\.$/, "").replace(/\.(\d{2}:)/, " $1");
+}
+
+/** 유입 경로: "티오픽 메일 12월 22일 발송분" */
+export function sourceLabel(s: MailSource | null | undefined): string | null {
+  const d = s ? campaignDate(s.campaign) : null;
+  if (!s || !d) return null;
+  const [, m, day] = d.split("-").map(Number);
+  const where = s.content === "hero" || s.content === "all" ? "티오 바로가기" : s.content === "contact" ? "연락처 링크" : s.content ? "제품 버튼" : "";
+  return `티오픽 메일 ${m}월 ${day}일 발송분${where ? ` · ${where}` : ""}`;
 }
 
 /** 신청서 상세 답변을 사람이 읽는 라벨로 바꿉니다. */

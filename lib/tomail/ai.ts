@@ -80,7 +80,7 @@ async function recentInsights(): Promise<InsightLite[]> {
 
 function candidateLines(cands: Candidate[]) {
   return cands.map((c, i) => {
-    const sig = [c.requests ? `신청${c.requests}` : "", c.isNew ? "신규" : "", c.hot ? "핫딜" : "", c.pick ? "추천" : ""].filter(Boolean).join(",");
+    const sig = [c.requests ? `신청${c.requests}` : "", c.isNew ? "신규" : "", c.hot ? "핫딜" : "", c.pick ? "추천" : "", c.reacted ? `지난 메일 방문${c.reacted.visits}·문의${c.reacted.inquiries}` : ""].filter(Boolean).join(",");
     return `P${i + 1} | ${c.category}${c.section ? `/${c.section}` : ""} | ${c.brandName} | ${c.name} | ${c.feature}${sig ? ` | ${sig}` : ""}`;
   });
 }
@@ -123,7 +123,7 @@ const DRAFT_SCHEMA = {
   additionalProperties: false,
 };
 
-async function post(body: Record<string, unknown>) {
+async function post(body: Record<string, unknown>, timeoutMs = 270_000) {
   const key = process.env.ANTHROPIC_API_KEY;
   if (!key) throw new Error("클로드 API 키(ANTHROPIC_API_KEY)가 아직 버셀 환경 변수에 없습니다.");
   return fetch(`${process.env.ANTHROPIC_BASE_URL || "https://api.anthropic.com"}/v1/messages`, {
@@ -131,9 +131,9 @@ async function post(body: Record<string, unknown>) {
     headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
     body: JSON.stringify(body),
     cache: "no-store",
-    signal: AbortSignal.timeout(270_000),
+    signal: AbortSignal.timeout(timeoutMs),
   }).catch((e: unknown) => {
-    throw new Error(e instanceof Error && e.name === "TimeoutError" ? "클로드 API 응답이 4분 30초 안에 오지 않았어요. 잠시 뒤 다시 시도해 주세요." : `클로드 API에 연결하지 못했어요: ${e instanceof Error ? e.message : e}`);
+    throw new Error(e instanceof Error && e.name === "TimeoutError" ? `클로드 API 응답이 ${Math.round(timeoutMs / 1000)}초 안에 오지 않았어요. 잠시 뒤 다시 시도해 주세요.` : `클로드 API에 연결하지 못했어요: ${e instanceof Error ? e.message : e}`);
   });
 }
 
@@ -153,21 +153,22 @@ async function fail(res: Response): Promise<never> {
  * 1) 구조화 출력(output_config.format)으로 요청 → 항상 올바른 JSON
  * 2) 그 요청 방식이 거절되면(400) 일반 요청으로 다시 받고, 깨진 JSON은 고쳐서 읽음
  */
-async function callClaude(
+export async function callClaude(
   system: string,
   user: string,
   schema: Record<string, unknown>,
   maxTokens = 32000,
+  timeoutMs?: number,
 ): Promise<{ data: Record<string, unknown>; usage: unknown }> {
   const base = { model: MODEL, max_tokens: maxTokens, system, messages: [{ role: "user", content: user }] };
   // 이 모델은 답하기 전에 스스로 생각(thinking)하고, 그 분량도 max_tokens에 포함됨 → 생각 강도를 medium으로 두고 여유 있게 잡음
   const effort = process.env.TOMAIL_EFFORT || "medium";
-  let res = await post({ ...base, output_config: { effort, format: { type: "json_schema", schema } } });
+  let res = await post({ ...base, output_config: { effort, format: { type: "json_schema", schema } } }, timeoutMs);
   if (res.status === 400) {
     const t = await res.clone().text();
     if (/output_config|json_schema|format|effort/i.test(t) && !/credit|balance/i.test(t)) {
       const oc = /effort/i.test(t) ? {} : { output_config: { effort } };
-      res = await post({ ...base, ...oc, system: `${system}\n\n[중요] 답은 JSON 객체 하나만 출력합니다. 문자열 안의 큰따옴표는 \\" 로 씁니다. 설명이나 코드 블록 표시는 쓰지 않습니다.` });
+      res = await post({ ...base, ...oc, system: `${system}\n\n[중요] 답은 JSON 객체 하나만 출력합니다. 문자열 안의 큰따옴표는 \\" 로 씁니다. 설명이나 코드 블록 표시는 쓰지 않습니다.` }, timeoutMs);
     }
   }
   if (!res.ok) await fail(res);
@@ -200,7 +201,7 @@ function parseJson(text: string): Record<string, unknown> {
 
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/\r/g, "").trim().slice(0, max) : "");
 /** 줄표 제거·띄어쓰기 정리 (규칙을 어긴 출력 보정) */
-const tidy = (s: string) =>
+export const tidy = (s: string) =>
   s
     .replace(/\s*[—–]\s*/g, ", ")
     .replace(/써보/g, "써 보")
@@ -250,12 +251,14 @@ export async function generateDraft(args: {
   candidates: Candidate[];
   recent: Pick<ToMail, "send_date" | "subject" | "doc">[];
   instruction?: string;
+  /** 지난 회차 성과와 반영할 점 (lib/tomail/review.ts) */
+  learning?: string;
 }): Promise<{ subject: string; doc: MailDocData; note: string; meta: Record<string, unknown> }> {
   const pool = args.candidates.filter((c) => !c.recentlyMailed);
   const byRef = new Map(pool.map((c, i) => [`P${i + 1}`, c]));
   const insights = await recentInsights();
   const user = `${contextBlock(args.sendDate, args.label, args.recent, insights)}
-${args.instruction ? `\n[담당자 요청 (꼭 반영)]\n${args.instruction.slice(0, 500)}\n` : ""}
+${args.learning ? `\n${args.learning}\n` : ""}${args.instruction ? `\n[담당자 요청 (꼭 반영)]\n${args.instruction.slice(0, 500)}\n` : ""}
 [티오 제품 목록: 번호 | 분류/세부 | 브랜드 | 제품명 | 특징 | 신호(신청=최근 90일 상담 신청 횟수, 신규, 핫딜, 추천)]
 ${candidateLines(pool).join("\n")}
 

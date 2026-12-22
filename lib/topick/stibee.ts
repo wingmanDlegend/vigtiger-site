@@ -37,12 +37,12 @@ export class StibeeError extends Error {
   }
 }
 
-async function call(method: string, path: string, body?: unknown): Promise<string> {
+async function call(method: string, path: string, body?: unknown, root = `/lists/${stibeeListId()}`): Promise<string> {
   if (!stibeeConfigured()) throw new StibeeError("스티비 연결 설정(STIBEE_API_KEY, STIBEE_LIST_ID)이 없어요.", "NotConfigured", 0);
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 20_000);
   try {
-    const res = await fetch(`${BASE()}/lists/${stibeeListId()}${path}`, {
+    const res = await fetch(`${BASE()}${root}${path}`, {
       method,
       headers: { AccessToken: apiKey(), ...(body !== undefined ? { "Content-Type": "application/json" } : {}) },
       body: body !== undefined ? JSON.stringify(body) : undefined,
@@ -142,4 +142,29 @@ export async function stibeePing(): Promise<{ ok: true } | { ok: false; code: st
     if (e instanceof StibeeError) return { ok: false, code: e.code, message: e.message };
     return { ok: false, code: "Unknown", message: String(e) };
   }
+}
+
+export type StibeeEmailStats = { email_id: number; success: number; opens: number; clicks: number; sent_time: string | null };
+
+const squash = (s: string) => s.replace(/\s+/g, "").toLowerCase();
+
+/**
+ * 티오픽 회차에 해당하는 스티비 이메일을 찾아 발송 성공·오픈·클릭(사람 수)을 읽음. 이메일 API는 프로 요금제부터.
+ * 발송일 앞뒤 하루 안에 이 주소록으로 보낸 메일 중 제목이 같은 것 → 제목에 '티오픽'이 있는 것 순으로 고름
+ */
+export async function stibeeEmailStats(q: { sendDate: string; subject: string; emailId?: number }): Promise<StibeeEmailStats> {
+  type Email = { id: number; subject?: string; status?: number; sentTime?: string };
+  const day = (n: number) => new Date(Date.parse(`${q.sendDate}T00:00:00Z`) + n * 86400e3).toISOString().slice(0, 10);
+  const p = new URLSearchParams({ listId: stibeeListId() ?? "", statuses: "SENT", sentAfter: `${day(-1)} 00:00:00`, sentBefore: `${day(3)} 00:00:00`, sortBy: "sentTime", limit: "50" });
+  const list = JSON.parse(await call("GET", `/emails?${p}`, undefined, "")) as { items?: Email[] };
+  const items = list.items ?? [];
+  const hit =
+    items.find((e) => e.id === q.emailId) ??
+    items.find((e) => squash(e.subject ?? "") === squash(q.subject)) ??
+    items.find((e) => /티오픽|topick/i.test(e.subject ?? "") && !/테스트|test/i.test(e.subject ?? ""));
+  if (!hit) throw new StibeeError("스티비에서 이 회차로 보낸 메일을 찾지 못했어요.", "NotFound", 200);
+  const st = JSON.parse(await call("GET", `/emails/stats?ids=${hit.id}`, undefined, "")) as { items?: { successCount?: number; openCount?: number; clickCount?: number }[] };
+  const s = st.items?.[0];
+  if (!s || typeof s.successCount !== "number") throw new StibeeError("스티비 성과 응답을 읽지 못했어요.", "BadResponse", 200);
+  return { email_id: hit.id, success: s.successCount, opens: s.openCount ?? 0, clicks: s.clickCount ?? 0, sent_time: hit.sentTime ?? null };
 }

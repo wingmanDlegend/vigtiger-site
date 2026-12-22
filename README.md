@@ -236,3 +236,13 @@ Vercel 프로젝트 → Settings → Domains 에서 `vigtiger.com`, `www.vigtige
 - 연결 상태·연결 방법·자동 실행 일정은 관리자 **설정 › 시스템 설정** (`/settings/system`).
 - 환경변수: `STIBEE_API_KEY`(민감), `STIBEE_LIST_ID`, `STIBEE_WEBHOOK_SECRET`(16자 이상).
 - 표: `topick_subscribers`, `newsletter_sync_log` (RLS 켜고 정책 없음 → 비밀 키로만 접근).
+
+## 티오픽 성과 측정과 개선 (2026-12)
+
+- 화면: 관리자 **뉴스레터 › 티오픽 메일 › 성과** (`/mails/performance?d=발송일`). 측정 기준 설명은 **설정 › 시스템 설정**에만 둠.
+- 유입 기록: 메일 링크의 `utm_campaign=topick_YYYYMMDD`, `utm_content=제품 ID 앞 8자리`를 `components/tosite/MailSource.tsx`가 브라우저에 30일 기억 → 상담 신청 때 `applications.source`로 저장. 방문은 `POST to.vigtiger.com/visit` → `topick_visits`(회차·누른 자리·시각만).
+- 문의 연결(`lib/tomail/attribution.ts`): 확인(유입 기록 있음) / 추정(받은 주소로 발송 후 7일 안에 신청). 저장하지 않고 볼 때마다 계산.
+- 스티비 숫자(`to_mails.stats`): 이메일 API(프로 요금제부터)로 매일 04:23 최근 3주 회차 갱신, 안 되면 화면에서 직접 입력.
+- 개선(`lib/tomail/review.ts`): 초안을 만들기 직전에 직전 회차 성과를 AI가 분석 → `to_mails.review.next`(반영할 점)와 숫자를 초안 프롬프트에 넣음. 담당자가 고친 내용(`edited_at`)은 자동 분석이 덮어쓰지 않음. AI에 신청자 개인정보는 보내지 않음.
+- 후보 점수: 지난 반응이 있던 제품 가산, 2회차·반응 30점 이상 쌓이면 분류 가산(-2~+3).
+- DB 변경: `supabase/migrations/20261222_topick_performance.sql`.

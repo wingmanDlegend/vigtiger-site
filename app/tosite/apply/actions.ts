@@ -6,6 +6,7 @@ import { FORMS, LIMITS } from "@/lib/forms";
 import { notifySlack } from "@/lib/notify";
 import { sendConfirmation } from "@/lib/confirmMail";
 import { getToCatalog } from "@/lib/tosite/data";
+import { cleanSource, type MailSource } from "@/lib/tomail/source";
 
 // to.vigtiger.com 상담 신청 — 홈페이지 신청서와 같은 applications 테이블(type='to')에 저장해
 // admin.vigtiger.com '제휴 신청'에서 함께 관리합니다.
@@ -19,6 +20,8 @@ export type ToApplyInput = {
   privacyAgreed: boolean;
   website?: string;
   details: Record<string, string | string[]>;
+  /** 티오픽 메일로 들어왔으면 회차·누른 자리 */
+  source?: MailSource | null;
 };
 export type ToApplyResult = { ok: true } | { ok: false; error: "invalid" | "server"; message?: string };
 
@@ -119,6 +122,7 @@ export async function submitToApply(input: ToApplyInput): Promise<ToApplyResult>
     phone,
     message: message || null,
     details,
+    source: cleanSource(input.source),
     privacy_agreed: true,
   };
 

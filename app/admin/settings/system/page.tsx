@@ -9,6 +9,9 @@ import AdminTop from "@/app/admin/AdminTop";
 import { PageHead } from "@/app/admin/SubNav";
 import { TopickSync } from "@/app/admin/newsletter/TopickTools";
 import StibeeCheck from "./StibeeCheck";
+import { listMails } from "@/lib/tomail/db";
+import { INFER_DAYS } from "@/lib/tomail/attribution";
+import { SOURCE_DAYS } from "@/lib/tomail/source";
 
 // 설정 › 시스템 설정 — 외부 연결 상태, 연결 방법, 자동 실행 일정, 개인정보 자동 정리를 한곳에서
 // 값(키·비밀번호)은 절대 보여 주지 않고, 들어 있는지만 보여 줌
@@ -30,6 +33,9 @@ export default async function SystemSettings() {
   const stibeeWhy = [senv.key === "missing" ? "STIBEE_API_KEY 없음" : "", senv.list === "missing" ? "STIBEE_LIST_ID 없음" : senv.list === "invalid" ? "STIBEE_LIST_ID가 숫자가 아님" : ""].filter(Boolean).join(" · ");
   const webhook = (process.env.STIBEE_WEBHOOK_SECRET ?? "").length >= 16;
   const logs = await recentSyncLogs(10).catch(() => [] as SyncLog[]);
+  // 가장 최근에 보낸 회차의 스티비 성과 조회 결과
+  const lastStats = (await listMails(12).catch(() => [])).find((m) => m.status === "sent")?.stats ?? null;
+  const statsOk = lastStats?.source === "stibee" && !lastStats.error;
   const lastSync = logs.find((l) => l.kind === "sync");
   const lastSum = (lastSync?.summary ?? {}) as Record<string, number>;
   const issues: Issue[] = await systemIssues({ detail: true }).catch((e): Issue[] => [{ key: "err", title: "점검하지 못했어요", detail: e instanceof Error ? e.message : String(e) }]);
@@ -39,7 +45,8 @@ export default async function SystemSettings() {
     { name: "메일 발송 (구글 계정)", use: "신청 접수 확인 메일, 인사이트 메일", state: mailConfigured() ? "ok" : "need", how: <><code>GMAIL_USER</code> <code>GMAIL_APP_PASSWORD</code> (구글 계정의 앱 비밀번호). 하루 약 2,000통까지</> },
     { name: "스티비 주소록", use: "티오픽 수신자 추가·수신거부 반영", state: stibee ? "ok" : "need", how: <>{stibeeWhy ? <b className="a-error">{stibeeWhy}</b> : null}{stibeeWhy ? " · " : ""}아래 ‘스티비 연결’ 참고</> },
     { name: "스티비 웹훅", use: "스티비에서 생긴 수신거부를 바로 가져오기", state: webhook ? "ok" : stibee ? "need" : "optional", how: <>아래 ‘스티비 연결’ 3번</> },
-    { name: "클로드 API", use: "티오픽 메일 AI 초안", state: has("ANTHROPIC_API_KEY") ? "ok" : "need", how: <><code>ANTHROPIC_API_KEY</code></> },
+    { name: "스티비 성과 조회", use: "티오픽 발송 성공·오픈·클릭 수 자동으로 가져오기", state: statsOk ? "ok" : "optional", how: <>스티비 <b>프로 요금제</b>부터 돼요. 안 되면 티오픽 메일 › 성과에서 숫자를 직접 넣어요.{lastStats?.error ? <> 마지막 조회: {lastStats.error}</> : null}</> },
+    { name: "클로드 API", use: "티오픽 메일 AI 초안·성과 분석", state: has("ANTHROPIC_API_KEY") ? "ok" : "need", how: <><code>ANTHROPIC_API_KEY</code></> },
     { name: "슬랙 알림", use: "새 신청·티오픽 초안 알림", state: has("SLACK_WEBHOOK_URL") ? "ok" : "optional", how: <><code>SLACK_WEBHOOK_URL</code></> },
     { name: "자동 실행 보호", use: "자동 실행 주소를 외부에서 부르지 못하게", state: has("CRON_SECRET") ? "ok" : "optional", how: <><code>CRON_SECRET</code> (없으면 버셀 예약 실행인지 확인하는 방식으로 막음)</> },
   ];
@@ -146,16 +153,28 @@ export default async function SystemSettings() {
                 </tr>
               </thead>
               <tbody>
-                <tr><td>매일 04:23</td><td>티오픽 수신자 ↔ 스티비 주소록 맞추기, 오래된 개인정보 정리</td></tr>
+                <tr><td>매일 04:23</td><td>티오픽 수신자 ↔ 스티비 주소록 맞추기, 오래된 개인정보 정리, 최근 3주 티오픽의 스티비 숫자 갱신</td></tr>
                 <tr><td>평일 07:47</td><td>업계 동향 초안 만들기</td></tr>
                 <tr><td>평일 08:13</td><td>Hot Contents 초안 만들기</td></tr>
                 <tr><td>평일 09:30</td><td>그때까지 게시하지 않은 그날 인사이트 초안 자동 게시</td></tr>
                 <tr><td>평일 09:47 · 10:17</td><td>인사이트 메일 발송 (09:47에 두 글이 모두 게시됐으면 보내고, 남은 사람은 10:17에)</td></tr>
-                <tr><td>목요일 09:07</td><td>5일 뒤가 티오픽 발송일(둘째·넷째 화요일)이면 AI 초안 만들기</td></tr>
+                <tr><td>목요일 09:07</td><td>5일 뒤가 티오픽 발송일(둘째·넷째 화요일)이면 직전 회차 성과를 분석하고, 그 결과를 반영해 AI 초안 만들기</td></tr>
               </tbody>
             </table>
           </div>
           <p className="a-sub sys-note">모두 한국 시간 기준이에요. 티오픽 메일은 업무 시스템에서 만든 HTML을 스티비에서 직접 발송해요.</p>
+        </section>
+
+        <section className="a-card a-sec" aria-label="티오픽 성과 측정 방식">
+          <h2>티오픽 성과 측정 방식</h2>
+          <ul className="sys-steps">
+            <li><b>티오 방문</b>: 메일 버튼을 눌러 to.vigtiger.com에 들어온 수예요. 같은 브라우저에서 같은 버튼은 한 번만 세고, 2026년 12월 22일 이 기능을 넣은 뒤부터 기록돼요.</li>
+            <li><b>문의 · 확인</b>: 메일 버튼으로 들어온 브라우저에서 {SOURCE_DAYS}일 안에 상담 신청한 건이에요.</li>
+            <li><b>문의 · 추정</b>: 유입 기록은 없지만, 메일을 받은 주소로 발송 후 {INFER_DAYS}일 안에 신청한 건이에요.</li>
+            <li><b>진행 확정</b>: 그 문의를 제휴 신청에서 ‘진행 확정’으로 바꾼 건이에요. 처리 상태를 바꾸면 바로 반영돼요.</li>
+            <li><b>다음 메일 반영</b>: 초안을 만들 때 직전 회차 숫자를 다시 분석해 ‘다음 회차에 반영할 점’을 AI에 전달해요. 직접 고친 내용은 자동 분석이 덮어쓰지 않아요. AI에는 신청자 이름·연락처·채널명을 보내지 않아요.</li>
+            <li><b>후보 순서</b>: 두 회차 이상 반응이 쌓이면, 반응이 좋았던 분류의 제품이 추천 후보 위로 올라와요.</li>
+          </ul>
         </section>
 
         <section className="a-card a-sec" aria-label="개인정보 자동 정리">

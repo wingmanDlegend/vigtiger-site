@@ -7,7 +7,7 @@ import { listMails, type ToMail } from "@/lib/tomail/db";
 import { itemCount, lastError, MAIL_STATE, mailState } from "@/lib/tomail/state";
 import MailActions from "./MailActions";
 import { addDays, DRAFT_LEAD_DAYS, koDate, nextSendDate, todayKst } from "@/lib/tomail/schedule";
-import { PageHead } from "../SubNav";
+import { MailTabs, PageHead } from "../SubNav";
 import AdminTop from "../AdminTop";
 import CreateDraftButton, { OtherDateCreate } from "./CreateDraftButton";
 
@@ -50,6 +50,7 @@ export default async function AdminMails({ searchParams }: { searchParams: Promi
         <PageHead
           crumb="뉴스레터"
           title="티오픽 메일"
+          tabs={<MailTabs current="list" />}
           desc={
             <>
               매월 <b>둘째·넷째 화요일</b>에 보내는 티오픽 메일이에요. <b>직접 만들기</b>로 제품을 골라 채우거나, AI 초안(발송 5일 전 목요일 자동)을 고쳐 쓰세요.
@@ -133,6 +134,7 @@ export default async function AdminMails({ searchParams }: { searchParams: Promi
                           {n ? `제품 ${n}개 · ` : ""}마지막 수정 {kst(r.updated_at)}
                         </p>
                         {err && <p className="tm-fail">실패 이유: {err}</p>}
+                        {st === "sent" && <p className="a-sub"><a href={`/mails/performance?d=${r.send_date}`}>성과 보기</a></p>}
                         {r.picks_applied_at && <p className="tm-picked">TO 이번 주 추천에 올림 · {kst(r.picks_applied_at)}</p>}
                       </td>
                       <td className="tm-td-state">

@@ -56,6 +56,16 @@ export function SectionHeader({ section, current, actions, desc }: { section: ke
   );
 }
 
+/** 티오픽 메일 화면 탭 */
+export function MailTabs({ current }: { current: "list" | "performance" }) {
+  return (
+    <nav className="db-subnav" aria-label="티오픽 메일 보기">
+      <a href="/mails" aria-current={current === "list" ? "page" : undefined}>메일</a>
+      <a href="/mails/performance" aria-current={current === "performance" ? "page" : undefined}>성과</a>
+    </nav>
+  );
+}
+
 export function RangeTabs({ base, current, extra = "" }: { base: string; current: string; extra?: string }) {
   const R = [
     ["30d", "최근 30일"],

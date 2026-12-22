@@ -29,6 +29,28 @@ export type MailDocData = {
   showImages: boolean;
 };
 
+/** 스티비 숫자. error만 있으면 자동 조회가 안 된 것 */
+export type MailStats = {
+  source?: "stibee" | "manual";
+  email_id?: number;
+  success?: number;
+  opens?: number;
+  clicks?: number;
+  sent_time?: string | null;
+  at?: string;
+  error?: string | null;
+};
+/** AI 성과 분석. next는 다음 초안에 반영할 점 (담당자가 고칠 수 있음) */
+export type MailReview = {
+  summary: string;
+  good: string[];
+  weak: string[];
+  next: string[];
+  at: string;
+  basis: { visits: number; inquiries: number };
+  edited_at?: string | null;
+};
+
 export type MailStatus = "draft" | "ready" | "sent";
 export type ToMail = {
   id: string;
@@ -42,6 +64,8 @@ export type ToMail = {
   updated_at: string;
   sent_at: string | null;
   picks_applied_at?: string | null; // 이 회차 제품으로 TO 이번 주 추천을 교체한 시각
+  stats?: MailStats | null;
+  review?: MailReview | null;
 };
 
 export const MAIL_STATUS_LABEL: Record<MailStatus, { label: string; bg: string; fg: string }> = {

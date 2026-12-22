@@ -3,11 +3,14 @@ import { cfg } from "@/lib/admin/db";
 import { CATEGORIES } from "@/lib/partners/model";
 import { addDays, todayKst } from "./schedule";
 import { recentMailsBefore } from "./db";
+import { byCategory, categoryBonus } from "./attribution";
+import { loadPerformance } from "./performance";
 
 // TO 제안 메일 후보 점수 — 숫자로 판단할 수 있는 신호만 씁니다. 계절·이슈 판단은 AI가 합니다.
 // - 상담 신청에 담긴 횟수(최근 90일, 실제 수요)
 // - 새로 올라온 제품(최근 21일, 한꺼번에 들여온 초기 등록분은 제외)
 // - 추천·핫딜 지정
+// - 지난 티오픽에서 반응(방문·문의)이 있었던 제품, 반응이 좋았던 분류 (회차가 쌓인 뒤부터)
 // - 직전 3회 메일에 들어간 제품은 후보에서 제외
 
 export type Candidate = {
@@ -26,6 +29,8 @@ export type Candidate = {
   score: number;
   reasons: string[];
   recentlyMailed: boolean;
+  /** 지난 티오픽에 실렸을 때의 반응 합계 */
+  reacted?: { visits: number; inquiries: number };
 };
 
 type RawProduct = {
@@ -52,7 +57,7 @@ async function get<T>(path: string): Promise<T> {
 export async function loadCandidates(sendDate: string): Promise<Candidate[]> {
   const today = todayKst();
   const since90 = addDays(today, -90);
-  const [brands, products, apps, recent] = await Promise.all([
+  const [brands, products, apps, recent, perfs] = await Promise.all([
     get<RawBrand[]>("partner_brands?select=id,name_ko,category&active=is.true&limit=1000"),
     get<RawProduct[]>(
       "to_products?select=id,brand_id,name,feature,section,image_url,created_at,pick_week,hot_deal,hot_until&status=eq.approved&to_visible=is.true&limit=5000",
@@ -61,6 +66,7 @@ export async function loadCandidates(sendDate: string): Promise<Candidate[]> {
       `applications?select=details&type=eq.to&created_at=gte.${since90}T00:00:00%2B09:00&limit=5000`,
     ),
     recentMailsBefore(sendDate, 3).catch(() => []),
+    loadPerformance(12, sendDate).catch(() => []),
   ]);
 
   const catLabel = new Map(CATEGORIES.map((c) => [c.key as string, c.label]));
@@ -73,6 +79,16 @@ export async function loadCandidates(sendDate: string): Promise<Candidate[]> {
       if (typeof v === "string") req.set(v, (req.get(v) ?? 0) + 1);
     }
   }
+
+  const reacted = new Map<string, { visits: number; inquiries: number }>();
+  for (const p of perfs)
+    for (const it of p.items) {
+      if (!it.visits && !it.inquiries) continue;
+      const r = reacted.get(it.productId) ?? { visits: 0, inquiries: 0 };
+      reacted.set(it.productId, { visits: r.visits + it.visits, inquiries: r.inquiries + it.inquiries });
+    }
+  const catOf = new Map(products.map((p) => [p.id, catLabel.get(brandById.get(p.brand_id)?.category ?? "")]));
+  const bonus = categoryBonus(perfs, byCategory(perfs, (id) => catOf.get(id)));
 
   const mailed = new Set<string>();
   for (const m of recent) for (const s of m.doc?.sections ?? []) for (const it of s.items ?? []) mailed.add(it.productId);
@@ -108,6 +124,16 @@ export async function loadCandidates(sendDate: string): Promise<Candidate[]> {
       score += 2;
       reasons.push("이번 주 추천");
     }
+    const re = reacted.get(p.id);
+    if (re) {
+      score += Math.min(3, re.inquiries * 2 + (re.visits >= 10 ? 1 : 0));
+      reasons.push(`지난 티오픽 방문 ${re.visits}회·문의 ${re.inquiries}건`);
+    }
+    const cb = bonus.get(catLabel.get(b.category) ?? "") ?? 0;
+    if (cb) {
+      score = Math.max(0, score + cb);
+      if (cb > 0) reasons.push("지난 티오픽에서 반응이 좋은 분류");
+    }
     const recentlyMailed = mailed.has(p.id);
     if (recentlyMailed) reasons.push("최근 3회 메일에 들어감");
     out.push({
@@ -126,6 +152,7 @@ export async function loadCandidates(sendDate: string): Promise<Candidate[]> {
       score: recentlyMailed ? -1 : score,
       reasons,
       recentlyMailed,
+      reacted: re,
     });
   }
   return out.sort((a, b) => b.score - a.score || a.category.localeCompare(b.category, "ko"));

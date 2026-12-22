@@ -39,7 +39,7 @@ export const ADMIN_NAV: { group?: string; items: { key: NavKey; label: string; h
   {
     group: "뉴스레터",
     items: [
-      { key: "tomail", label: "티오픽 메일", href: "/mails", hint: "월 2회 크리에이터에게 보내는 메일 초안·발송 처리" },
+      { key: "tomail", label: "티오픽 메일", href: "/mails", hint: "월 2회 크리에이터에게 보내는 메일 초안·발송 처리·성과" },
       { key: "newsletter", label: "수신자 관리", href: "/newsletter", hint: "티오픽·인사이트 메일 받는 사람, 스티비 연동" },
     ],
   },

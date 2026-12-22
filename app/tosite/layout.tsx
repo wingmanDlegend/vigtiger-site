@@ -3,6 +3,7 @@ import "../fonts.css";
 import "../globals.css";
 import "./to.css";
 import Analytics from "@/components/Analytics";
+import MailSourceCapture from "@/components/tosite/MailSource";
 import { TO_URL } from "@/lib/tosite/site";
 
 // to.vigtiger.com — 크리에이터용 티오(TO) 사이트 (proxy.ts 에서 /tosite 로 연결)
@@ -26,6 +27,7 @@ export default function ToSiteLayout({ children }: { children: React.ReactNode }
     <html lang="ko">
       <body className="to-body">
         {children}
+        <MailSourceCapture />
         <Analytics />
       </body>
     </html>

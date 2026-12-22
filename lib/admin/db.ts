@@ -1,5 +1,6 @@
 import "server-only";
 import type { FormType } from "@/lib/forms";
+import type { MailSource } from "@/lib/tomail/source";
 
 // Supabase(PostgREST)를 비밀 키로 직접 호출합니다. 이 파일은 서버에서만 실행됩니다.
 
@@ -23,6 +24,8 @@ export type Application = {
   admin_note: string | null;
   /** 상품 파트너 신청으로 만든(연결한) 티오 브랜드 */
   partner_brand_id?: string | null;
+  /** 티오픽 메일로 들어온 신청이면 회차·누른 자리 */
+  source?: MailSource | null;
 };
 
 export function cfg() {

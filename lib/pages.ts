@@ -194,7 +194,7 @@ const ko = {
   privacy: {
     meta: { title: "개인정보처리방침 — 대범한사람들", description: "(주)대범한사람들 홈페이지 개인정보처리방침" },
     title: "개인정보처리방침",
-    effective: "시행일: 2026년 12월 18일 (인사이트 메일 구독·티오픽 메일 항목 추가)",
+    effective: "시행일: 2026년 12월 22일 (티오픽 메일 유입 기록 항목 추가)",
     intro:
       "(주)대범한사람들(이하 ‘회사’)은 「개인정보 보호법」 등 관련 법령을 지키며, 홈페이지 협업 신청서, 티오(to.vigtiger.com) 상담 신청서, 인사이트 메일 구독 신청을 통해 받은 개인정보와 티오픽 메일 발송을 위해 수집한 개인정보를 아래와 같이 처리합니다.",
     sections: [
@@ -203,11 +203,12 @@ const ko = {
         p: [
           "필수: 이름(활동명), 이메일, 연락처. 선택: 회사·브랜드·채널 정보(채널명·URL·구독자 규모 등), 문의 내용.",
           "홈페이지의 크리에이터·광고주·상품 파트너 신청서와 티오(to.vigtiger.com) 상담 신청서(참여 희망 브랜드·제품 포함)를 통해 이용자가 직접 입력한 정보만 수집합니다.",
+          "티오픽 메일의 링크로 티오에 들어와 상담을 신청하면, 신청 내용과 함께 어느 회차 메일의 어떤 링크로 들어왔는지(누른 시각 포함)가 자동으로 기록됩니다.",
           "인사이트 메일 구독: 이메일 주소(필수). 인사이트 페이지의 구독 신청 칸에 이용자가 직접 입력하고 동의하면 바로 구독이 시작됩니다.",
           "티오픽 메일: 크리에이터 채널이 협업 제안 수신용으로 공개한 이메일 주소와 채널명·채널 주소. 회사가 채널에 공개된 정보에서 직접 수집합니다.",
         ],
       },
-      { h: "2. 이용 목적", p: ["협업 상담 신청 확인, 상담 진행 및 회신, 서비스 제안", "인사이트 메일 구독: 평일 아침 업계 동향·Hot Contents 메일 발송(이 목적 외에는 쓰지 않습니다)", "티오픽 메일: 크리에이터 채널에 티오(TO) 제품 협업 제안 메일(매월 2회) 발송"] },
+      { h: "2. 이용 목적", p: ["협업 상담 신청 확인, 상담 진행 및 회신, 서비스 제안", "인사이트 메일 구독: 평일 아침 업계 동향·Hot Contents 메일 발송(이 목적 외에는 쓰지 않습니다)", "티오픽 메일: 크리에이터 채널에 티오(TO) 제품 협업 제안 메일(매월 2회) 발송, 회차별 방문·신청 성과 확인과 메일 내용 개선"] },
       {
         h: "3. 보유 및 이용 기간",
         p: [
@@ -230,6 +231,7 @@ const ko = {
         h: "6. 자동 수집 장치(쿠키)의 설치·운영 및 거부",
         p: [
           "회사는 홈페이지 이용 현황을 분석해 서비스를 개선하기 위해 Google LLC의 Google Analytics를 사용하며, 이 과정에서 쿠키를 통해 방문 페이지, 이용 시간, 접속 기기·브라우저, 대략적인 접속 지역 등 행태정보가 수집될 수 있습니다. 이름·연락처 등 신청서에 입력한 정보는 Google Analytics로 전송하지 않습니다.",
+          "티오픽 메일의 링크로 티오에 들어오면 회차와 누른 링크를 이용자의 브라우저 저장 공간에 기억하고(신청에는 누른 뒤 30일까지 사용), 방문 수를 셀 때는 이름·이메일 등 개인을 알아볼 수 있는 정보를 저장하지 않습니다. 브라우저의 사이트 데이터를 지우면 함께 지워집니다.",
           "이용자는 브라우저 설정에서 쿠키 저장을 거부하거나 삭제할 수 있고, Google 애널리틱스 차단 브라우저 부가기능(tools.google.com/dlpage/gaoptout)으로 수집을 거부할 수 있습니다. 쿠키를 거부해도 홈페이지 이용과 신청에는 제한이 없습니다.",
         ],
       },
@@ -452,7 +454,7 @@ const en: Pages = {
   privacy: {
     meta: { title: "Privacy Policy — VIGTIGER", description: "VIGTIGER Inc. website privacy policy" },
     title: "Privacy Policy",
-    effective: "Effective: December 18, 2026 (insight newsletter and TO PICK email added)",
+    effective: "Effective: December 22, 2026 (TO PICK email referral record added)",
     intro:
       "VIGTIGER Inc. (the “Company”) complies with Korea’s Personal Information Protection Act and related laws, and processes the personal information received through the application forms and newsletter sign-ups on this website, and the information it collects to send the TO PICK email, as follows.",
     sections: [
@@ -461,11 +463,12 @@ const en: Pages = {
         p: [
           "Required: name (or creator name), email and phone. Optional: company/brand/channel details (channel name, URL, audience size, etc.) and your message.",
           "We only collect what you enter yourself in the creator, advertiser and product partner application forms.",
+          "If you reach TO from a link in the TO PICK email and then apply, we automatically record which issue and which link you came from, and when you clicked it, together with your application.",
           "Insight newsletter: your email address (required), entered on the insights page. Your subscription starts as soon as you submit it with your consent.",
           "TO PICK email: the email address that a creator channel publishes for collaboration proposals, with the channel name and URL. The Company collects these from information the channel has made public.",
         ],
       },
-      { h: "2. Why we use it", p: ["To confirm your application, hold consultations, reply to you, and propose services.", "Insight newsletter: to send the weekday morning industry news and Hot Contents email, and for nothing else.", "TO PICK email: to send TO product collaboration proposals to creator channels twice a month."] },
+      { h: "2. Why we use it", p: ["To confirm your application, hold consultations, reply to you, and propose services.", "Insight newsletter: to send the weekday morning industry news and Hot Contents email, and for nothing else.", "TO PICK email: to send TO product collaboration proposals to creator channels twice a month, and to measure visits and applications per issue so we can improve the email."] },
       {
         h: "3. How long we keep it",
         p: [
@@ -488,6 +491,7 @@ const en: Pages = {
         h: "6. Cookies and analytics",
         p: [
           "We use Google Analytics (Google LLC) to understand how the website is used and to improve it. Through cookies it may collect usage information such as pages visited, time spent, device and browser type, and approximate location. Information you enter in our forms, such as your name or phone number, is never sent to Google Analytics.",
+          "When you open TO from a TO PICK email link, your browser’s storage remembers the issue and the link (used for applications made within 30 days). Our visit count does not store your name, email or anything else that identifies you. Clearing site data in your browser removes it.",
           "You can block or delete cookies in your browser settings, or opt out with the Google Analytics Opt-out Browser Add-on (tools.google.com/dlpage/gaoptout). Declining cookies does not limit your use of the website or our forms.",
         ],
       },
