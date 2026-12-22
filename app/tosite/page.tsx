@@ -101,6 +101,8 @@ export default async function ToIntro() {
           {shelf.length > 0 && <p className="to-name-note">{c.nameNote}</p>}
         </SubHero>
 
+        {notes.length > 0 && <CreatorNotes notes={notes} />}
+
         {[
           { key: "picks", list: picks, title: "이번 주 추천 제품", href: "/products#picks", variant: "pick" as const },
           { key: "hot", list: hots, title: "지금 핫딜 제품", href: "/products#hot", variant: "hot" as const },
@@ -126,8 +128,6 @@ export default async function ToIntro() {
               </ul>
             </section>
           ))}
-
-        {notes.length > 0 && <CreatorNotes notes={notes} />}
 
         <section className="services">
           <div className="container section">

@@ -255,7 +255,7 @@ Vercel 프로젝트 → Settings → Domains 에서 `vigtiger.com`, `www.vigtige
 
 ## 티오 첫 화면 '크리에이터 커머스 노트' (2026-12)
 
-- 인사이트 글을 티오에 복사하지 않고, 크리에이터에게 맞는 소식만 `insight_posts.creator_notes`(`[{title, tip}]`, 글당 0~2건)에 짧게 적어 to.vigtiger.com 첫 화면에 최신 3건을 보여 줌. 누르면 홈페이지 원래 글(새 창). 맞는 소식이 없는 날은 직전 노트가 남음.
+- 인사이트 글을 티오에 복사하지 않고, 크리에이터에게 맞는 소식만 `insight_posts.creator_notes`(`[{title, tip}]`, 글당 0~2건)에 짧게 적어 to.vigtiger.com 첫 화면 소개 바로 아래(이번 주 추천 제품 위)에 최신 3건(휴대폰 2건)을 보여 줌. 누르면 홈페이지 원래 글(새 창). 맞는 소식이 없는 날은 직전 노트가 남음.
 - 아침 초안 예약 작업 두 개가 함께 쓰고, 관리자 인사이트 편집 화면에서 고치거나 비울 수 있음. 게시된 글의 노트만 보임.
 - 성과: GA4 이벤트 `creator_note_click`, 홈페이지 유입 `utm_source=to&utm_campaign=creator_note`.
 - DB 변경: `supabase/migrations/20261222_creator_notes.sql`.

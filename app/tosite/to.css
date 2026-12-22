@@ -925,3 +925,14 @@
 .to-notes li a:hover b { text-decoration: underline; text-underline-offset: 4px; }
 .to-note-tip { font-size: 16px; line-height: 1.7; color: #444; }
 .to-note-more { margin-top: auto; padding-top: 6px; display: inline-flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 700; }
+/* 노트가 추천 제품보다 먼저 나오므로 간격을 줄이고, 휴대폰에서는 2건만 짧게 */
+.to-notes.section { padding-top: 64px; padding-bottom: 0; }
+.to-notes.stack-48 { gap: 32px; }
+@media (max-width: 640px) {
+  .to-notes.section { padding-top: 48px; }
+  .to-notes.stack-48 { gap: 24px; }
+  .to-notes ul { gap: 24px; }
+  .to-notes li:nth-child(n + 3), .to-note-more { display: none; }
+  .to-notes b { font-size: 18px; }
+  .to-note-tip { font-size: 15px; }
+}
