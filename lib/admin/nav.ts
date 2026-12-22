@@ -67,6 +67,8 @@ export async function navBadges(): Promise<Partial<Record<NavKey, number>>> {
       });
       return Number(res.headers.get("content-range")?.split("/")[1] ?? 0) || 0;
     };
+    // 시스템 점검은 다른 숫자와 동시에 (메뉴가 늦게 뜨지 않게)
+    const systemP = systemIssues().catch(() => []);
     const [applications, groupbuys, trends, hot, toProducts, toBrands, toVis, toPromo, tomail] = await Promise.all([
       count("applications?select=id&status=eq.new"),
       count("groupbuys?select=id&status=eq.done&settled=is.false"),
@@ -78,7 +80,7 @@ export async function navBadges(): Promise<Partial<Record<NavKey, number>>> {
       count("to_promo_requests?select=id&status=eq.pending"),
       count("to_mails?select=id&status=eq.draft"),
     ]);
-    const system = (await systemIssues().catch(() => [])).length;
+    const system = (await systemP).length;
     return { applications, groupbuys, trends, hot, "to-review": toProducts + toBrands + toVis, "to-promo": toPromo, tomail, system };
   } catch {
     return {};

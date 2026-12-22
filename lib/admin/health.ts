@@ -33,11 +33,14 @@ export async function systemIssues(opts: { detail?: boolean } = {}): Promise<Iss
 
   // 2) 스티비 맞추기
   if (stibeeConfigured()) {
-    const logs: SyncLog[] = await recentSyncLogs(20).catch(() => []);
+    const [logs, counts] = await Promise.all([
+      recentSyncLogs(20).catch((): SyncLog[] => []),
+      Promise.all([countTopick(UNSYNCED_FILTER).catch(() => 0), countTopick("").catch(() => 0)]),
+    ]);
     const last = logs.find((l) => l.kind === "sync");
     if (last && !last.ok) out.push({ key: "sync", title: "마지막 스티비 맞추기가 실패했어요", detail: last.error ?? undefined, fix: "아래 ‘스티비와 지금 맞추기’를 다시 눌러 보세요." });
     const sum = (last?.ok ? last.summary : null) as { stibee?: number; skipped?: string[]; skippedCount?: number } | null;
-    const [unsynced, total] = await Promise.all([countTopick(UNSYNCED_FILTER).catch(() => 0), countTopick("").catch(() => 0)]);
+    const [unsynced, total] = counts;
     if (unsynced) {
       const items = opts.detail
         ? (await rows<{ email: string; status: string; stibee_status: string | null; stibee_error: string | null }>(`topick_subscribers?select=email,status,stibee_status,stibee_error&${UNSYNCED_FILTER}&limit=20`)).map(
