@@ -82,12 +82,6 @@ export default function ToAbout() {
           </ul>
         </section>
 
-        <section className="container" style={{ paddingBottom: 48 }}>
-          <div className="section-head">
-            <h2 className="h2">{p.growthTitle}</h2>
-            <p className="lead">{p.growthBody}</p>
-          </div>
-        </section>
         <TeamSection lang="ko" />
 
         <section className="container" style={{ paddingBottom: 96 }}>

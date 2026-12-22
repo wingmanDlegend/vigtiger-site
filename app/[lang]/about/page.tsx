@@ -66,12 +66,6 @@ export default async function AboutPage({ params }: Props) {
           <ServiceCards lang={lang} />
         </section>
 
-        <section className="container" style={{ paddingBottom: 48 }}>
-          <div className="section-head">
-            <h2 className="h2">{p.growthTitle}</h2>
-            <p className="lead">{p.growthBody}</p>
-          </div>
-        </section>
         <TeamSection lang={lang} />
 
         <section className="container" style={{ paddingBottom: 112 }}>
