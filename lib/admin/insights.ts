@@ -1,6 +1,6 @@
 import "server-only";
 import { cfg, isUuid } from "./db";
-import type { InsightItem, InsightPost } from "@/lib/insights";
+import { NOTES_PER_POST, type CreatorNote, type InsightItem, type InsightPost } from "@/lib/insights";
 
 // 관리자용 인사이트 조회·수정 (비밀 키, 초안 포함)
 
@@ -50,6 +50,18 @@ export async function deleteInsight(id: string) {
   if (!res.ok) throw new Error(`삭제 실패 (${res.status})`);
   const rows: unknown[] = await res.json();
   if (rows.length === 0) throw new Error("이미 삭제되었거나 찾을 수 없는 글입니다.");
+}
+
+/** 티오 노트 정리 — 비운 칸은 빼고, 한쪽만 채웠으면 알림 */
+export function cleanNotes(raw: unknown): CreatorNote[] {
+  const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+  return (Array.isArray(raw) ? raw : [])
+    .slice(0, NOTES_PER_POST)
+    .map((r) => ({ title: str(r?.title, 60), tip: str(r?.tip, 200) }))
+    .filter((n) => {
+      if (!n.title !== !n.tip) throw new Error("티오 노트는 제목과 내용을 함께 채우거나 둘 다 비워 주세요.");
+      return !!n.title;
+    });
 }
 
 /** 편집 화면에서 온 값을 검증·정리 */

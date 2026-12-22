@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import type { InsightItem, InsightPost } from "@/lib/insights";
+import type { CreatorNote, InsightItem, InsightPost } from "@/lib/insights";
 
 const PLATFORMS = ["YouTube", "Instagram", "TikTok", "X", "기타"];
 import { removeInsight, saveInsight } from "../actions";
@@ -13,6 +13,8 @@ export default function InsightEditor({ post }: { post: InsightPost }) {
   const [intro, setIntro] = useState(post.intro ?? "");
   const [takeaway, setTakeaway] = useState(post.takeaway ?? "");
   const [items, setItems] = useState<InsightItem[]>(post.items);
+  const [notes, setNotes] = useState<CreatorNote[]>([0, 1].map((i) => post.creator_notes?.[i] ?? { title: "", tip: "" }));
+  const setNote = (i: number, patch: Partial<CreatorNote>) => setNotes((arr) => arr.map((n, k) => (k === i ? { ...n, ...patch } : n)));
   const [status, setStatus] = useState(post.status);
   const [msg, setMsg] = useState<Msg>(null);
   const [asking, setAsking] = useState(false);
@@ -35,7 +37,7 @@ export default function InsightEditor({ post }: { post: InsightPost }) {
   function run(publish?: boolean) {
     setMsg(null);
     start(async () => {
-      const r = await saveInsight(post.id, { title, intro, takeaway, items }, publish);
+      const r = await saveInsight(post.id, { title, intro, takeaway, items, notes }, publish);
       setMsg(r);
       if (r.ok && r.status) setStatus(r.status);
     });
@@ -52,6 +54,17 @@ export default function InsightEditor({ post }: { post: InsightPost }) {
           <textarea id="i-intro" className="a-textarea" value={intro} maxLength={2000} onChange={(e) => setIntro(e.target.value)} />
           <label className="a-label" htmlFor="i-take">대범한사람들의 시선 (글 맨 아래 정리)</label>
           <textarea id="i-take" className="a-textarea" value={takeaway} maxLength={2000} onChange={(e) => setTakeaway(e.target.value)} />
+        </section>
+
+        <section className="a-card a-sec" aria-label="티오 노트">
+          <h2>티오 · 크리에이터 커머스 노트</h2>
+          {notes.map((n, i) => (
+            <fieldset key={i} className="a-item">
+              <legend>노트 {i + 1}</legend>
+              <input aria-label={`노트 ${i + 1} 제목`} className="a-input" value={n.title} maxLength={60} placeholder="소식 한 줄" onChange={(e) => setNote(i, { title: e.target.value })} />
+              <textarea aria-label={`노트 ${i + 1} 내용`} className="a-textarea" style={{ minHeight: 72 }} value={n.tip} maxLength={200} placeholder="크리에이터라면 이렇게 (한두 문장)" onChange={(e) => setNote(i, { tip: e.target.value })} />
+            </fieldset>
+          ))}
         </section>
 
         <section className="a-card a-sec">

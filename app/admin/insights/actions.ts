@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { isAuthed } from "@/lib/admin/auth";
-import { cleanItems, deleteInsight, getInsight, patchInsight } from "@/lib/admin/insights";
+import { cleanItems, cleanNotes, deleteInsight, getInsight, patchInsight } from "@/lib/admin/insights";
 
 type Result = { ok: boolean; message: string; status?: "draft" | "published" };
 
@@ -12,11 +12,13 @@ export type InsightDraft = {
   intro: string;
   takeaway: string;
   items: unknown;
+  notes: unknown;
 };
 
 function refreshPublic(kind?: string, slug?: string) {
   revalidatePath("/ko"); // 홈 Today's Issue
   revalidatePath("/ko/insights");
+  revalidatePath("/tosite"); // 티오 첫 화면 크리에이터 커머스 노트
   if (kind) revalidatePath(`/ko/insights/${kind}`);
   if (kind && slug) revalidatePath(`/ko/insights/${kind}/${slug}`);
   revalidatePath("/sitemap.xml");
@@ -42,6 +44,7 @@ export async function saveInsight(id: string, draft: InsightDraft, publish?: boo
       intro: (draft.intro ?? "").trim().slice(0, 2000) || null,
       takeaway: (draft.takeaway ?? "").trim().slice(0, 2000) || null,
       items,
+      creator_notes: cleanNotes(draft.notes),
     };
     if (publish === true) {
       patch.status = "published";

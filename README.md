@@ -252,3 +252,10 @@ Vercel 프로젝트 → Settings → Domains 에서 `vigtiger.com`, `www.vigtige
 - `InsightSubscribeInline`(`components/InsightSubscribe.tsx`): 인사이트 첫 화면·목록의 소개 글 아래, 각 글의 도입 아래. 입력을 시작하면 필수 동의가 펼쳐짐. 하단 구독 칸은 그대로.
 - 이미 구독한 브라우저이거나 인사이트 메일 링크(`utm_source=insight_mail`)로 들어오면 신청 칸 대신 안내 한 줄만 보임.
 - 어디서 신청했는지: 구독자 목록의 신청 경로에 상단 신청은 `· 상단`이 붙고, GA4 이벤트 `newsletter_subscribe`의 `placement`(top·bottom)로도 비교.
+
+## 티오 첫 화면 '크리에이터 커머스 노트' (2026-12)
+
+- 인사이트 글을 티오에 복사하지 않고, 크리에이터에게 맞는 소식만 `insight_posts.creator_notes`(`[{title, tip}]`, 글당 0~2건)에 짧게 적어 to.vigtiger.com 첫 화면에 최신 3건을 보여 줌. 누르면 홈페이지 원래 글(새 창). 맞는 소식이 없는 날은 직전 노트가 남음.
+- 아침 초안 예약 작업 두 개가 함께 쓰고, 관리자 인사이트 편집 화면에서 고치거나 비울 수 있음. 게시된 글의 노트만 보임.
+- 성과: GA4 이벤트 `creator_note_click`, 홈페이지 유입 `utm_source=to&utm_campaign=creator_note`.
+- DB 변경: `supabase/migrations/20261222_creator_notes.sql`.

@@ -1,3 +1,5 @@
+import CreatorNotes from "@/components/tosite/CreatorNotes";
+import { listCreatorNotes } from "@/lib/insights";
 import type { Metadata } from "next";
 import { ToCta, ToFooter, ToHeader } from "@/components/tosite/Chrome";
 import WishBar from "@/components/tosite/WishBar";
@@ -22,6 +24,7 @@ export default async function ToIntro() {
   } catch {
     data = null; // 제품 수를 못 읽어도 소개 화면은 보여 줍니다.
   }
+  const notes = await listCreatorNotes(3);
   const picks = data ? data.picks.slice(0, 4) : [];
   const hots = data ? data.hots.slice(0, 4) : [];
   const brandCount = data ? data.brands.filter((b) => data!.products.some((x) => x.brand_id === b.id)).length : 0;
@@ -123,6 +126,8 @@ export default async function ToIntro() {
               </ul>
             </section>
           ))}
+
+        {notes.length > 0 && <CreatorNotes notes={notes} />}
 
         <section className="services">
           <div className="container section">

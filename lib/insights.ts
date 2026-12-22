@@ -50,6 +50,10 @@ export type InsightItem = {
   articleUrl?: string; // 관련 기사 링크
 };
 
+/** 티오(to.vigtiger.com) 첫 화면 '크리에이터 커머스 노트' 한 건 */
+export type CreatorNote = { title: string; tip: string };
+export const NOTES_PER_POST = 2;
+
 export type InsightPost = {
   id: string;
   kind: InsightKind;
@@ -59,6 +63,8 @@ export type InsightPost = {
   intro: string | null;
   takeaway: string | null;
   items: InsightItem[];
+  /** 크리에이터에게 맞는 소식만 0~2건 (없으면 티오에 나오지 않음) */
+  creator_notes?: CreatorNote[] | null;
   status: "draft" | "published";
   created_at: string;
   updated_at: string;
@@ -130,3 +136,23 @@ export function formatKoDate(d: string) {
 }
 
 export const postPath = (p: Pick<InsightPost, "kind" | "slug">) => `${KIND_META[p.kind].path}/${p.slug}`;
+
+/** 티오 첫 화면에 보일 노트: 게시된 최근 글에서 최신순으로 (맞는 소식이 없는 날은 직전 노트가 남음) */
+export async function listCreatorNotes(limit = 3) {
+  const c = pub();
+  if (!c) return [];
+  try {
+    const res = await fetch(
+      `${c.url}/rest/v1/insight_posts?status=eq.published&creator_notes=not.is.null&select=kind,slug,post_date,creator_notes&order=post_date.desc&limit=20`,
+      { headers: c.headers, next: { revalidate: INSIGHTS_REVALIDATE } },
+    );
+    if (!res.ok) return [];
+    const posts = (await res.json()) as Pick<InsightPost, "kind" | "slug" | "post_date" | "creator_notes">[];
+    return posts
+      .flatMap((p) => (Array.isArray(p.creator_notes) ? p.creator_notes : []).filter((n) => n?.title && n?.tip).slice(0, NOTES_PER_POST).map((n) => ({ title: n.title, tip: n.tip, kind: p.kind, slug: p.slug, post_date: p.post_date })))
+      .sort((a, b) => b.post_date.localeCompare(a.post_date) || (a.kind === b.kind ? 0 : a.kind === "trends" ? -1 : 1))
+      .slice(0, limit);
+  } catch {
+    return []; // 읽지 못하면 칸을 숨김
+  }
+}
