@@ -6,7 +6,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { ContactSection, SubHero } from "@/components/Sections";
 import { InsightTabs, PostList } from "@/components/Insights";
-import InsightSubscribe from "@/components/InsightSubscribe";
+import InsightSubscribe, { InsightSubscribeInline } from "@/components/InsightSubscribe";
 import { INSIGHT_KINDS, KIND_META, listPublishedInsights } from "@/lib/insights";
 
 // 인사이트 첫 화면 — 업계 동향 / Hot Contents 최신 글 (한국어 전용)
@@ -44,7 +44,9 @@ export default async function InsightsHome({ params }: Props) {
           eyebrow="인사이트"
           title={["크리에이터 마케팅,", "매일 한눈에"]}
           lead="업계 동향에서는 국내외 인플루언서 마케팅 소식을, Hot Contents에서는 어제 화제가 된 소셜 콘텐츠와 활용 포인트를 매일 정리합니다."
-        />
+        >
+          <InsightSubscribeInline source="/insights · 상단" />
+        </SubHero>
         <InsightTabs />
         {INSIGHT_KINDS.map((k, i) => {
           const m = KIND_META[k];

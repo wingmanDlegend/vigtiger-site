@@ -246,3 +246,9 @@ Vercel 프로젝트 → Settings → Domains 에서 `vigtiger.com`, `www.vigtige
 - 개선(`lib/tomail/review.ts`): 초안을 만들기 직전에 직전 회차 성과를 AI가 분석 → `to_mails.review.next`(반영할 점)와 숫자를 초안 프롬프트에 넣음. 담당자가 고친 내용(`edited_at`)은 자동 분석이 덮어쓰지 않음. AI에 신청자 개인정보는 보내지 않음.
 - 후보 점수: 지난 반응이 있던 제품 가산, 2회차·반응 30점 이상 쌓이면 분류 가산(-2~+3).
 - DB 변경: `supabase/migrations/20261222_topick_performance.sql`.
+
+## 인사이트 구독 — 상단 한 줄 신청 (2026-12)
+
+- `InsightSubscribeInline`(`components/InsightSubscribe.tsx`): 인사이트 첫 화면·목록의 소개 글 아래, 각 글의 도입 아래. 입력을 시작하면 필수 동의가 펼쳐짐. 하단 구독 칸은 그대로.
+- 이미 구독한 브라우저이거나 인사이트 메일 링크(`utm_source=insight_mail`)로 들어오면 신청 칸 대신 안내 한 줄만 보임.
+- 어디서 신청했는지: 구독자 목록의 신청 경로에 상단 신청은 `· 상단`이 붙고, GA4 이벤트 `newsletter_subscribe`의 `placement`(top·bottom)로도 비교.

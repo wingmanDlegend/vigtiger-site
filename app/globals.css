@@ -2960,3 +2960,30 @@ p {
 .isub-result h1 { margin: 0; font-size: 28px; line-height: 1.35; font-weight: 800; }
 .isub-result p { margin: 0 0 8px; font-size: 16px; line-height: 1.75; color: var(--ink-2); word-break: keep-all; }
 .isub-result b { color: var(--ink); word-break: break-all; }
+
+/* ---------- 인사이트 한 줄 신청 (콘텐츠 보기 전, 소개 글에 이어서) ---------- */
+.isl { position: relative; width: 100%; max-width: 460px; min-height: 80px; display: flex; flex-direction: column; gap: 8px; --isl-ink: var(--ink); --isl-on: #fff; --isl-sub: var(--muted); --isl-line: #bdbdb8; --isl-err: #b0281b; }
+.insight-post-head .isl { margin-top: 28px; }
+.isl-label { font-size: 15px; font-weight: 700; line-height: 1.5; color: var(--isl-ink); }
+.isl-field { display: flex; align-items: stretch; border-bottom: 2px solid var(--isl-line); transition: border-color 0.15s; }
+.isl-field:focus-within { border-color: var(--isl-ink); }
+.isl-field input { flex: 1 1 auto; min-width: 0; min-height: 48px; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--isl-ink); font: inherit; font-size: 17px; }
+.isl-field input:focus-visible { outline: none; }
+.isl-field input::placeholder { color: var(--isl-sub); opacity: 1; }
+.isl-field:has(input[aria-invalid="true"]) { border-color: var(--isl-err); }
+.isl-field button { flex: none; align-self: center; min-height: 40px; padding: 0 16px; margin-bottom: 6px; border: 0; border-radius: 8px; background: var(--isl-ink); color: var(--isl-on); font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; }
+.isl-field button:hover { opacity: 0.85; }
+.isl-field button:disabled { opacity: 0.6; cursor: progress; }
+.isl-more { display: grid; gap: 8px; padding-top: 4px; animation: isl-open 0.18s ease-out; }
+@keyframes isl-open { from { opacity: 0; transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .isl-more { animation: none; } }
+.isl-consent { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 8px; font-size: 13px; line-height: 1.6; color: var(--isl-sub); word-break: keep-all; }
+.isl-consent input { width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--accent); }
+.isl-consent label { cursor: pointer; }
+.isl-consent a { grid-column: 2; justify-self: start; color: inherit; }
+.isl-msg { font-size: 14px; font-weight: 700; color: var(--isl-err); }
+.isl-done { font-size: 16px; font-weight: 700; line-height: 1.7; color: var(--isl-ink); }
+.isl-known { font-size: 14px; color: var(--isl-sub); }
+.isl.is-dark { --isl-ink: #fff; --isl-on: var(--ink); --isl-sub: var(--muted-on-dark); --isl-line: #6b6b6b; --isl-err: #ffb39a; }
+.isl.is-dark :focus-visible { outline-color: #fff; }
+.isl-field input:-webkit-autofill { -webkit-text-fill-color: var(--isl-ink); transition: background-color 99999s; }

@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import Link from "next/link";
+import { SUBSCRIBED } from "@/components/InsightSubscribe";
 import { confirmAction, unsubscribeAction } from "@/app/[lang]/insights/subscribe/actions";
 
 // 메일 속 링크로 들어온 구독 확인·수신거부 화면의 버튼
@@ -44,6 +45,13 @@ export default function InsightTokenAction({ kind, token, email }: { kind: "conf
         onClick={() =>
           start(async () => {
             const r = isConfirm ? await confirmAction(token) : await unsubscribeAction(token);
+            if (r.ok) {
+              // 이 브라우저의 구독 표시도 맞춤 (수신거부하면 신청 칸이 다시 보이게)
+              try {
+                if (isConfirm) window.localStorage.setItem(SUBSCRIBED, "1");
+                else window.localStorage.removeItem(SUBSCRIBED);
+              } catch {}
+            }
             setDone(r.ok);
           })
         }

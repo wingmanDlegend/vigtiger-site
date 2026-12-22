@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import InsightSubscribe from "@/components/InsightSubscribe";
+import InsightSubscribe, { InsightSubscribeInline } from "@/components/InsightSubscribe";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { ContactSection, SubHero } from "@/components/Sections";
@@ -85,7 +85,9 @@ export async function KindListPage({ lang, kind }: { lang: string; kind: Insight
     <>
       <Header lang="ko" />
       <main>
-        <SubHero eyebrow={m.eyebrow} title={m.title} lead={m.lead} />
+        <SubHero eyebrow={m.eyebrow} title={m.title} lead={m.lead}>
+          <InsightSubscribeInline source={`${m.path} · 상단`} />
+        </SubHero>
         <InsightTabs current={kind} />
         <section className="section insights">
           <div className="container">
@@ -228,6 +230,7 @@ export async function PostPage({ lang, kind, slug }: { lang: string; kind: Insig
               </p>
               <h1>{p.title}</h1>
               {p.intro && <p className="insight-intro">{p.intro}</p>}
+              <InsightSubscribeInline source={`${m.path}/${p.slug} · 상단`} dark={kind === "hot"} />
             </div>
           </header>
           <div className="container insight-narrow insight-body">
