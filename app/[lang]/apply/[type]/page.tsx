@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import ApplyForm from "@/components/ApplyForm";
-import { ApplyShortcut } from "@/components/Family";
+import { ApplyShortcut, ToBrandIntro } from "@/components/Family";
 import { FORM_TYPES, type SiteFormType as FormType } from "@/lib/forms";
 import { LANGS, applyPath, getDict, isLang } from "@/lib/dictionary";
 
@@ -58,6 +58,7 @@ export default async function ApplyPage({ params }: { params: Promise<{ lang: st
               </Link>
             ))}
           </nav>
+          {type === "partner" && <ToBrandIntro lang={lang} />}
           <ApplyShortcut lang={lang} type={type} />
           <ApplyForm lang={lang} type={type} />
         </div>

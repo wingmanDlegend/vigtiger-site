@@ -1,7 +1,7 @@
 // 홈페이지(www) 안에서 티오(to.vigtiger.com)·파트너스(partners.vigtiger.com)로 트래픽을 보내는 조각들
 import Link from "next/link";
 import type { Lang } from "@/lib/forms";
-import { applyPath } from "@/lib/dictionary";
+import { applyPath, pagePath } from "@/lib/dictionary";
 import { getToCatalog, type PubProduct } from "@/lib/tosite/data";
 import { ArrowRight, ArrowUpRight } from "./Icons";
 import SiteLink from "./SiteLink";
@@ -240,5 +240,79 @@ export function ApplyShortcut({ lang, type }: { lang: Lang; type: "creator" | "p
         <ArrowUpRight />
       </SiteLink>
     </aside>
+  );
+}
+
+const TO_INTRO = {
+  ko: {
+    eyebrow: "티오(TO)가 처음이신가요?",
+    title: "크리에이터가 제품을 먼저 써 보고 추천하는 서비스예요",
+    body: "브랜드가 제품을 올리면 크리에이터가 골라서 무료로 써 봐요. 직접 써 보고 마음에 들면 추천이나 공동구매로 이어질 수 있어요.",
+    count: (b: number, p: number) => `지금 브랜드 ${b}곳의 제품 ${p}개가 올라와 있어요.`,
+    steps: [
+      { k: "제품 올리기", v: "TO 파트너스에서 제품을 등록하고, 대여·협찬 여부를 제품마다 정해요" },
+      { k: "크리에이터가 체험", v: "제품 리스트를 본 크리에이터가 써 보고 싶은 제품을 신청해요" },
+      { k: "추천·공동구매", v: "판매하고 싶어 하면 대범한사람들이 조건 협의를 도와요" },
+    ],
+    intro: "TO 서비스 소개",
+    list: "TO 제품 리스트 보기",
+    newWin: "새 창",
+  },
+  en: {
+    eyebrow: "New to TO?",
+    title: "Creators try your product first, then recommend it",
+    body: "Brands list their products, and creators pick the ones they want to try for free. If they like a product, it can lead to a recommendation or a group sale.",
+    count: (b: number, p: number) => `${p} products from ${b} brands are listed now.`,
+    steps: [
+      { k: "List your products", v: "Add products on TO Partners and choose lending or sponsorship for each one" },
+      { k: "Creators try them", v: "Creators browse the list and request the products they want to try" },
+      { k: "Recommend and sell", v: "If a creator wants to sell it, VIGTIGER helps arrange the terms" },
+    ],
+    intro: "About TO",
+    list: "See the product list (Korean)",
+    newWin: "opens in a new tab",
+  },
+};
+
+/** 상품 파트너 신청서 위 — 티오를 모르는 브랜드에게 짧은 소개와 링크 (쓰던 신청서가 사라지지 않게 새 창으로) */
+export async function ToBrandIntro({ lang }: { lang: Lang }) {
+  const t = TO_INTRO[lang];
+  const pv = await preview();
+  return (
+    <section className="to-intro" aria-labelledby="to-intro-title">
+      <div className="to-intro-head">
+        <p className="to-intro-eyebrow">{t.eyebrow}</p>
+        <h2 id="to-intro-title">{t.title}</h2>
+        <p>
+          {t.body}
+          {pv && pv.products > 0 ? ` ${t.count(pv.brands, pv.products)}` : ""}
+        </p>
+      </div>
+      <ol>
+        {t.steps.map((x) => (
+          <li key={x.k}>
+            <b>{x.k}</b>
+            <span>{x.v}</span>
+          </li>
+        ))}
+      </ol>
+      <div className="to-intro-links">
+        {lang === "ko" ? (
+          <SiteLink site="to" path="/" placement="apply_partner_intro" newTab className="btn btn-dark" ariaLabel={`${t.intro} (${t.newWin})`}>
+            {t.intro}
+            <ArrowUpRight />
+          </SiteLink>
+        ) : (
+          <a className="btn btn-dark" href={pagePath(lang, "services/to")} target="_blank" rel="noopener noreferrer" aria-label={`${t.intro} (${t.newWin})`}>
+            {t.intro}
+            <ArrowUpRight />
+          </a>
+        )}
+        <SiteLink site="to" path="/products" placement="apply_partner_intro" newTab className="link-arrow" ariaLabel={`${t.list} (${t.newWin})`}>
+          {t.list}
+          <ArrowUpRight />
+        </SiteLink>
+      </div>
+    </section>
   );
 }
