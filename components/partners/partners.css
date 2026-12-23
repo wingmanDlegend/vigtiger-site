@@ -333,7 +333,12 @@
 .pi-tags { margin-top: 6px; }
 .pi-pick { display: flex; align-items: center; padding-left: 12px; }
 .pi-pick > a { flex: 1; min-width: 0; }
-.pi-all { display: flex; align-items: center; gap: 4px; padding-left: 13px; font-size: 14px; font-weight: 600; margin-bottom: -8px; }
+.pi-tools { position: sticky; top: 0; z-index: 6; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; min-height: 60px; padding: 8px 14px 8px 13px; background: #fff; border: 1px solid #e2e2dc; border-radius: 14px; margin-bottom: -6px; word-break: keep-all; }
+.pi-tools.is-on { border-color: #111; box-shadow: 0 4px 14px rgb(0 0 0 / .08); }
+.pi-tools .p-actions { margin-left: auto; }
+.pi-ask { flex: 1 1 280px; font-size: 14px; line-height: 1.5; }
+.pi-reason { display: block; width: 100%; max-width: 520px; margin-top: 8px; }
+.pi-check.is-text { display: flex; align-items: center; gap: 11px; width: auto; padding: 0 7px; font-size: 14.5px; font-weight: 700; white-space: nowrap; }
 .pi-sort { margin-left: auto; align-self: center; white-space: nowrap; font-weight: 600; font-size: 12.5px; }
 .pi-stages ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; }
 .pi-stages li { position: relative; }

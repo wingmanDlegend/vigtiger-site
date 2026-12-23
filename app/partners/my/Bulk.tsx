@@ -62,7 +62,6 @@ export default function Bulk({ items, children }: { items: BulkItem[]; children:
               <>
                 {drafts.length > 0 && <button type="button" className="a-btn" onClick={() => setAsking("request")}>{drafts.length === rows.length ? "담당자 승인 요청" : `저장된 ${drafts.length}개 승인 요청`}</button>}
                 <button type="button" className="a-btn is-danger" onClick={() => setAsking("delete")}>선택 삭제</button>
-                <button type="button" className="a-btn is-ghost" onClick={() => ctx.all(false)}>선택 해제</button>
               </>
             )}
           </span>

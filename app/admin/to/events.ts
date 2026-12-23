@@ -39,6 +39,7 @@ const LABEL: Record<string, string> = {
   visibility_request_canceled: "브랜드 노출 신청 취소",
   visibility_approved: "브랜드 노출 신청 처리",
   visibility_rejected: "브랜드 노출 신청 반려",
+  review_deleted: "승인 대기에서 새 제품 삭제",
   update_proposed: "제품 정보 수정안 올림",
   update_applied: "제품 정보 수정안 승인",
   update_closed: "제품 정보 수정안 확인 마침",

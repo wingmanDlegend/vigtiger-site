@@ -7,6 +7,8 @@ import {
   getBrand,
   getProduct,
   getProductUpdate,
+  getUserById,
+  deletePendingIfSame,
   insertProductUpdate,
   listProductUpdates,
   logEvent,
@@ -30,7 +32,7 @@ import {
   type UpdateCheck,
 } from "@/lib/partners/model";
 import { TO_SITE_TAG } from "@/lib/tosite/data";
-import { approveBrandAction, approveProductAction, approveVisibilityAction } from "../actions";
+import { approveBrandAction, approveProductAction, approveVisibilityAction, rejectBrandAction, rejectProductAction, rejectVisibilityAction } from "../actions";
 import type { BulkTarget } from "./bulk";
 
 // 우리가 올린 제품 수정안 — 직원이 올리고, 상품 담당자가 값을 확인한 항목만 골라 반영
@@ -235,6 +237,8 @@ export async function saveNewProductAction(
   }
 }
 
+const few = (l: string[]) => `${l.slice(0, 3).join(", ")}${l.length > 3 ? ` 외 ${l.length - 3}개` : ""}`;
+
 /** 승인 대기에서 고른 요청을 한 번에 승인. 화면에서 본 뒤 바뀐 것은 건너뛰고, 확인할 점이 남은 항목은 반영하지 않음 */
 export async function bulkApproveAction(targets: BulkTarget[]): Promise<UpdateResult> {
   await requireAdmin();
@@ -285,7 +289,6 @@ export async function bulkApproveAction(targets: BulkTarget[]): Promise<UpdateRe
     }
   }
   refresh();
-  const few = (l: string[]) => `${l.slice(0, 3).join(", ")}${l.length > 3 ? ` 외 ${l.length - 3}개` : ""}`;
   const message = [
     done ? `${done}건을 승인했어요.` : "",
     part ? `그중 ${part}건은 확인할 점이 남아 정보 수정에 남겨 뒀어요.` : "",
@@ -294,4 +297,60 @@ export async function bulkApproveAction(targets: BulkTarget[]): Promise<UpdateRe
     failed.length ? `승인하지 못한 요청이 있어요: ${few(failed)}. 확인하기에서 봐 주세요.` : "",
   ].filter(Boolean).join(" ");
   return { ok: done > 0, message };
+}
+
+/** 승인 대기에서 고른 것을 한 번에 삭제. 직원이 올린 새 제품은 지우고, 정보 수정은 요청만 닫음(처리한 수정안에 남음). 브랜드가 보낸 요청은 사유와 함께 반려 */
+export async function bulkDeleteAction(targets: BulkTarget[], reason = ""): Promise<UpdateResult> {
+  const s = await requireAdmin();
+  if (!Array.isArray(targets) || !targets.length) return { ok: false, message: "삭제할 요청을 골라 주세요." };
+  if (targets.length > 100) return { ok: false, message: "한 번에 100개까지 삭제할 수 있어요." };
+  const why = String(reason ?? "").trim().replace(/\s+/g, " ").slice(0, 300);
+  let gone = 0;
+  let closed = 0;
+  let sent = 0;
+  const changed: string[] = [];
+  const failed: string[] = [];
+  for (const t of targets) {
+    const name = String(t.name ?? "").slice(0, 80);
+    const id = String(t.id);
+    try {
+      if (t.kind === "product") {
+        const p = await getProduct(id);
+        if (!p || p.updated_at !== t.seen) { changed.push(name); continue; }
+        const by = p.created_by ? await getUserById(p.created_by) : null;
+        if (p.status !== "pending" || p.delete_requested || by?.role === "brand") {
+          if (!why) { failed.push(name); continue; }
+          const r = await rejectProductAction(id, why);
+          if (r.ok) sent++; else failed.push(name);
+          continue;
+        }
+        if (!(await deletePendingIfSame(id, p.updated_at))) { changed.push(name); continue; }
+        gone++;
+        await logEvent({ ...actorOf(s), action: "review_deleted", brand_id: p.brand_id, product_id: null, detail: { name: p.name } }).catch((e) => console.error("[review] log", e));
+      } else if (t.kind === "update") {
+        const u = await getProductUpdate(id);
+        if (!u || u.status !== "pending" || u.updated_at !== t.seen) { changed.push(name); continue; }
+        const r = await dismissUpdateAction(id, "승인 대기 목록에서 삭제", u.updated_at);
+        if (r.ok) closed++; else failed.push(name);
+      } else {
+        const b = await getBrand(id);
+        const at = t.kind === "visibility" ? b?.visibility_requested_at : b?.change_requested_at;
+        if (!b || at !== t.seen) { changed.push(name); continue; }
+        const r = await (t.kind === "visibility" ? rejectVisibilityAction(id, why) : rejectBrandAction(id, why));
+        if (r.ok) sent++; else failed.push(name);
+      }
+    } catch (e) {
+      console.error("[review] bulk delete", t.kind, id, e);
+      failed.push(name);
+    }
+  }
+  refresh();
+  const message = [
+    gone ? `새 제품 ${gone}개를 삭제했어요.` : "",
+    closed ? `정보 수정 ${closed}개를 삭제했어요. 제품은 지금 정보 그대로예요.` : "",
+    sent ? `브랜드가 보낸 요청 ${sent}건을 반려했어요.` : "",
+    changed.length ? `그사이 바뀐 요청은 건너뛰었어요: ${few(changed)}.` : "",
+    failed.length ? `삭제하지 못한 요청이 있어요: ${few(failed)}.` : "",
+  ].filter(Boolean).join(" ");
+  return { ok: gone + closed + sent > 0, message };
 }

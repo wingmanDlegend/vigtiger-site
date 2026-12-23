@@ -291,6 +291,12 @@ export async function deleteProduct(id: string) {
   if (!isUuid(id)) throw new Error("잘못된 ID");
   await rest(`to_products?id=eq.${id}`, { method: "DELETE" });
 }
+/** 승인 대기 중인 새 제품만, 화면에서 본 뒤 바뀌지 않았을 때 지움 */
+export async function deletePendingIfSame(id: string, seenUpdatedAt: string) {
+  if (!isUuid(id)) throw new Error("잘못된 ID");
+  const rows = await rest<ToProduct[]>(`to_products?id=eq.${id}&status=eq.pending&delete_requested=is.false&updated_at=eq.${enc(seenUpdatedAt)}`, { method: "DELETE", prefer: "return=representation" });
+  return rows[0] ?? null;
+}
 /** 브랜드 코드 다음 일련번호 (예: OA-16) */
 export async function nextSerial(brandId: string, code: string) {
   const rows = await rest<{ serial: string | null }[]>(`to_products?brand_id=eq.${brandId}&serial=not.is.null&select=serial&limit=5000`);

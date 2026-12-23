@@ -31,14 +31,16 @@ export function BulkCheck({ id, name }: { id: string; name: string }) {
   );
 }
 
-export function BulkAll({ label = "보이는 제품" }: { label?: string }) {
+export function BulkAll({ label = "보이는 제품", text }: { label?: string; /** 옆에 보이는 글 */ text?: string }) {
   const c = useContext(BulkCtx);
   const can = c?.items.filter((x) => !x.locked) ?? [];
   const n = can.filter((x) => c?.picked.has(x.id)).length;
   const on = can.length > 0 && n === can.length;
+  // 일부만 고른 상태에서 누르면 모두 해제
   return (
-    <label className="pi-check">
-      <input type="checkbox" aria-label={`${label} 모두 선택`} disabled={!can.length} checked={on} ref={(el) => { if (el) el.indeterminate = n > 0 && !on; }} onChange={(e) => c?.all(e.target.checked)} />
+    <label className={`pi-check${text ? " is-text" : ""}`}>
+      <input type="checkbox" aria-label={`${label} 모두 선택`} disabled={!can.length} checked={on} ref={(el) => { if (el) el.indeterminate = n > 0 && !on; }} onChange={() => c?.all(n === 0)} />
+      {text && <span>{text}</span>}
     </label>
   );
 }

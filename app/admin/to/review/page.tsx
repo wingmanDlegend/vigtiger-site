@@ -1,19 +1,19 @@
 import type { Metadata } from "next";
 import { requireAdmin } from "@/lib/partners/auth";
-import { listBrandChangeRequests, listBrands, listProductUpdates, listProducts, listReviewQueue } from "@/lib/partners/db";
+import { listBrandChangeRequests, listBrands, listProductUpdates, listProducts, listReviewQueue, listUsers } from "@/lib/partners/db";
 import { BRAND_FIELDS, UPDATE_STATUS_LABEL, fieldLabel, fieldText, fmtDate } from "@/lib/partners/model";
 import AdminTop from "@/app/admin/AdminTop";
 import { PageHead as PHead } from "@/app/admin/SubNav";
 import { Thumb } from "@/components/partners/ui";
 import { BulkCheck } from "@/components/partners/BulkSelect";
 import type { BulkRow } from "../updates/bulk";
-import BulkApprove from "./BulkApprove";
+import BulkReview from "./BulkReview";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 export const metadata: Metadata = { title: "승인 대기" };
 
-// 모든 요청을 같은 줄 모양으로 보여 주고, 자세히 보고 고치는 일은 '확인하기'로 들어간 상세 화면에서, 여러 개 승인은 목록에서 골라서 함
+// 모든 요청을 같은 줄 모양으로 보여 주고, 자세히 보고 고치는 일은 '확인하기'로 들어간 상세 화면에서, 여러 개 승인·삭제는 목록에서 골라서 함
 type Row = {
   key: string;
   tab: "new" | "edit" | "etc" | "done";
@@ -36,14 +36,16 @@ export default async function ReviewPage({ searchParams }: { searchParams: Promi
   const sp = await searchParams;
   const done = sp.done?.slice(0, 200);
   const tab = (["new", "edit", "etc", "done"] as const).find((t) => t === sp.tab) ?? "all";
-  const [queue, brandReq, brands, updates, closed, products] = await Promise.all([
+  const [queue, brandReq, brands, updates, closed, products, users] = await Promise.all([
     listReviewQueue(),
     listBrandChangeRequests(),
     listBrands(),
     listProductUpdates({ status: "pending" }),
     tab === "done" ? listProductUpdates({ status: "done,dismissed", limit: 100 }) : Promise.resolve([]),
     listProducts(),
+    listUsers(),
   ]);
+  const brandUsers = new Set(users.filter((u) => u.role === "brand").map((u) => u.id));
   const bmap = new Map(brands.map((b) => [b.id, b.name_ko]));
   const pmap = new Map(products.map((p) => [p.id, p]));
   const isNew = (id: string) => pmap.get(id)?.status === "pending";
@@ -76,7 +78,7 @@ export default async function ReviewPage({ searchParams }: { searchParams: Promi
         meta: join(m?.source, m?.created_label, fmtDate(at)),
         at,
         marks: openMark(m?.checks.filter((c) => !c.done).length ?? 0),
-        bulk: { target: { kind: "product", id: p.id, name: p.name, seen: p.updated_at }, sort: kind, open: kind === "new" ? (m?.checks.filter((c) => !c.done).length ?? 0) : 0, stuck: false },
+        bulk: { target: { kind: "product", id: p.id, name: p.name, seen: p.updated_at }, sort: kind, open: kind === "new" ? (m?.checks.filter((c) => !c.done).length ?? 0) : 0, stuck: false, removable: kind === "new" && !(p.created_by && brandUsers.has(p.created_by)) },
       };
     }),
     ...[...updates.filter((u) => !isNew(u.product_id)), ...closed].map((u): Row => {
@@ -98,7 +100,7 @@ export default async function ReviewPage({ searchParams }: { searchParams: Promi
         at: u.created_at,
         bulk: over ? undefined : (() => {
           const open = u.checks.filter((c) => !c.done);
-          return { target: { kind: "update" as const, id: u.id, name: p?.name ?? "", seen: u.updated_at }, sort: "edit" as const, open: open.length, stuck: open.length > 0 && Object.keys(u.changes).every((k) => open.some((c) => c.field === k)) };
+          return { target: { kind: "update" as const, id: u.id, name: p?.name ?? "", seen: u.updated_at }, sort: "edit" as const, open: open.length, stuck: open.length > 0 && Object.keys(u.changes).every((k) => open.some((c) => c.field === k)), removable: true };
         })(),
         marks: over
           ? [{ cls: u.status === "done" ? "is-ok" : "is-off", label: UPDATE_STATUS_LABEL[u.status] }]
@@ -109,10 +111,10 @@ export default async function ReviewPage({ searchParams }: { searchParams: Promi
       const base = { tab: "etc" as const, href: `/to/review/brand/${b.id}`, img: b.hero_url, brand: b.name_ko, marks: [] };
       return [
         ...(b.visibility_request
-          ? [{ ...base, key: `v-${b.id}`, tag: b.visibility_request === "show" ? "노출 신청" : "노출 중지 신청", cls: b.visibility_request === "show" ? "is-new" : "is-del", what: "티오 서비스 노출", meta: fmtDate(b.visibility_requested_at), at: b.visibility_requested_at ?? "", bulk: { target: { kind: "visibility" as const, id: b.id, name: b.name_ko, seen: b.visibility_requested_at }, sort: "brand" as const, open: 0, stuck: false } }]
+          ? [{ ...base, key: `v-${b.id}`, tag: b.visibility_request === "show" ? "노출 신청" : "노출 중지 신청", cls: b.visibility_request === "show" ? "is-new" : "is-del", what: "티오 서비스 노출", meta: fmtDate(b.visibility_requested_at), at: b.visibility_requested_at ?? "", bulk: { target: { kind: "visibility" as const, id: b.id, name: b.name_ko, seen: b.visibility_requested_at }, sort: "brand" as const, open: 0, stuck: false, removable: false } }]
           : []),
         ...(b.pending_changes
-          ? [{ ...base, key: `b-${b.id}`, tag: "브랜드 정보", cls: "is-brand", what: BRAND_FIELDS.filter((f) => f.key in b.pending_changes!).map((f) => f.label).join(", "), meta: fmtDate(b.change_requested_at), at: b.change_requested_at ?? "", bulk: { target: { kind: "brand" as const, id: b.id, name: b.name_ko, seen: b.change_requested_at }, sort: "brand" as const, open: 0, stuck: false } }]
+          ? [{ ...base, key: `b-${b.id}`, tag: "브랜드 정보", cls: "is-brand", what: BRAND_FIELDS.filter((f) => f.key in b.pending_changes!).map((f) => f.label).join(", "), meta: fmtDate(b.change_requested_at), at: b.change_requested_at ?? "", bulk: { target: { kind: "brand" as const, id: b.id, name: b.name_ko, seen: b.change_requested_at }, sort: "brand" as const, open: 0, stuck: false, removable: false } }]
           : []),
       ];
     }),
@@ -144,7 +146,7 @@ export default async function ReviewPage({ searchParams }: { searchParams: Promi
           }
         />
         {done && <p className="a-saved" role="status">{done}</p>}
-        <BulkApprove key={tab} items={shown.flatMap((r) => (r.bulk ? [{ id: r.key, ...r.bulk }] : []))}>
+        <BulkReview key={tab} items={shown.flatMap((r) => (r.bulk ? [{ id: r.key, ...r.bulk }] : []))}>
         <section className="a-card" aria-label="요청 목록">
           {shown.length === 0 ? (
             <p className="a-empty">{tab === "done" ? "처리한 수정안이 없어요." : "처리할 요청이 없어요. 👍"}</p>
@@ -170,7 +172,7 @@ export default async function ReviewPage({ searchParams }: { searchParams: Promi
             </ul>
           )}
         </section>
-        </BulkApprove>
+        </BulkReview>
       </main>
     </>
   );
