@@ -16,8 +16,7 @@ const ITEM = {
     existing_ref: S("이미 등록된 같은 제품의 번호(E1 등). 없으면 빈칸"),
     feature: S("특징. 크리에이터에게 공개. 무엇을 하는 제품인지와 주요 기능·용량, 마지막에 색상. 60~150자"),
     section: S("분류. 예: 생활가전, 주방용품"),
-    sponsor: { type: "string", enum: ["yes", "no", "unknown"], description: "무료 협찬(제공) 가능 여부. 자료에 없으면 unknown" },
-    rental: { type: "string", enum: ["yes", "no", "unknown"], description: "무료 대여 가능 여부. 자료에 없으면 unknown" },
+    support: { type: "string", enum: ["free", "conditional", "paid", "rental_only", ""], description: "크리에이터에게 제품을 지원하는 방식. free=조건 없이 무료 제공, conditional=조건(콘텐츠 제작, 판매 수량 등)을 지키면 제공, paid=크리에이터가 비용을 내고 받음, rental_only=빌려주고 돌려받음. 자료에 분명히 없으면 빈칸" },
     product_url: S("그 제품의 판매·소개 페이지 주소. 자료에 적힌 것만"),
     list_price: S("정가·소비자가. 숫자만, 없으면 빈칸"),
     online_price: S("온라인 판매가·최저가. 숫자만, 없으면 빈칸"),
@@ -32,7 +31,7 @@ const ITEM = {
       items: { type: "object", properties: { text: S("담당자가 확인할 점 한 문장, 해요체"), field: S("관련 항목 이름(위 영문 키). 없으면 빈칸") }, required: ["text", "field"], additionalProperties: false },
     },
   },
-  required: ["name", "existing_ref", "feature", "section", "sponsor", "rental", "product_url", "list_price", "online_price", "groupbuy_price", "commission_rate", "own_mall_groupbuy", "gift", "extra_note", "image_ref", "warnings"],
+  required: ["name", "existing_ref", "feature", "section", "support", "product_url", "list_price", "online_price", "groupbuy_price", "commission_rate", "own_mall_groupbuy", "gift", "extra_note", "image_ref", "warnings"],
   additionalProperties: false,
 };
 const SCHEMA = {
@@ -42,7 +41,7 @@ const SCHEMA = {
   additionalProperties: false,
 };
 
-const SYSTEM = `당신은 크리에이터 제품 체험·공동구매 서비스 '티오(TO)'의 상품 등록 담당자입니다. 브랜드가 올린 상품 제안서를 읽고 제품 등록란에 넣을 값을 뽑습니다.
+const SYSTEM = `당신은 크리에이터 공동구매 서비스 '티오(TO)'의 상품 등록 담당자입니다. 브랜드가 올린 상품 제안서를 읽고 제품 등록란에 넣을 값을 뽑습니다.
 
 [꼭 지킬 것]
 - 자료에 적힌 사실만 씁니다. 추측하거나 일반 지식으로 채우지 않습니다. 없는 값은 빈칸 또는 unknown입니다.
@@ -76,7 +75,7 @@ const SYSTEM = `당신은 크리에이터 제품 체험·공동구매 서비스 
 - 공급가·마진율 안내는 제품마다 한 문장만 씁니다.
 - 글자로 또렷이 적힌 값은 그대로 믿습니다. 흐린 그림을 추측해 글자와 다르다고 적지 않습니다.
 - 자료 전체에 해당하는 말(가격 적용 시기 등)은 제품마다 되풀이하지 않고 note에 한 번만 씁니다.
-- 협찬·대여가 자료에 없다는 말은 쓰지 않습니다(화면에서 따로 안내합니다).
+- 제품 지원 방식이 자료에 없다는 말은 쓰지 않습니다(화면에서 따로 안내합니다).
 - 제품명이나 브랜드가 이 브랜드의 것이 아닌 것 같으면 note에 적습니다.`;
 
 const s = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/\r/g, "").trim().slice(0, max) : "");
@@ -144,8 +143,7 @@ ${known.map((p, i) => `E${i + 1} | ${p.name} | ${(p.feature ?? "").replace(/\s+/
       name: s(r.name, 120),
       feature: s(r.feature, 500),
       section: s(r.section, 40),
-      sponsor: r.sponsor === "yes",
-      rental: r.rental === "yes",
+      support: r.support,
       product_url: url,
       image_url: "",
       note: "",
@@ -181,12 +179,10 @@ ${known.map((p, i) => `E${i + 1} | ${p.name} | ${(p.feature ?? "").replace(/\s+/
       for (const k of ["gift", "extra_note"] as const) if (fresh[k]) merged[k] = fresh[k];
       if (fresh.own_mall_groupbuy) merged.own_mall_groupbuy = fresh.own_mall_groupbuy;
       for (const k of ["section", "product_url", "image_url"] as const) if (!merged[k] && fresh[k]) merged[k] = fresh[k]; // 이미 있으면 그대로 둠
-      if (r.sponsor !== "unknown") merged.sponsor = fresh.sponsor;
-      if (r.rental !== "unknown") merged.rental = fresh.rental;
+      if (fresh.support) merged.support = fresh.support;
       existing = { id: p.id, name: p.name, serial: p.serial, before: productToDraft(p), merged };
     }
-    const miss = [r.sponsor === "unknown" ? "협찬" : "", r.rental === "unknown" ? "대여" : ""].filter(Boolean).join("·");
-    if (miss && !existing) warnings.push({ field: r.sponsor === "unknown" ? "sponsor" : "rental", text: `제안서에 ${miss} 가능 여부가 없어 '불가'로 두었어요. 가능하면 바꿔 주세요.` });
+    if (!fresh.support && !existing) warnings.push({ field: "support", text: "제안서에 제품 지원 방식이 없어요. 브랜드에 확인해 골라 주세요." });
     if (!existing && !fresh.image_url) warnings.push({ field: "image_url", text: "제품 사진을 찾지 못했어요. 사진을 올려 주세요." });
     items.push({ key: `p${i + 1}`, fresh, existing, warnings });
   }

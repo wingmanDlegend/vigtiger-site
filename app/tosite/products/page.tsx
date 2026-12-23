@@ -7,7 +7,7 @@ import { getToCatalog, type PubProduct } from "@/lib/tosite/data";
 
 export const metadata: Metadata = {
   title: "TO 제품 리스트",
-  description: "티오(TO)로 무료 대여·협찬 받을 수 있는 제품 — 이번 주 추천 제품, 핫딜 제품, 분류별 전체 제품을 보고 바로 신청하세요.",
+  description: "티오(TO)에서 공동구매할 수 있는 제품 — 이번 주 추천 제품, 핫딜 제품, 분류별 전체 제품을 보고 바로 신청하세요.",
   alternates: { canonical: "/products" },
 };
 
@@ -72,10 +72,10 @@ export default async function ToProducts({ searchParams }: { searchParams: SP })
       <main>
         <section className="to-page-head">
           <div className="container">
-            <p className="hero-eyebrow">크리에이터 무료 제품 대여</p>
+            <p className="hero-eyebrow">크리에이터 공동구매 제품</p>
             <h1>TO 제품 리스트</h1>
             <p className="hero-body">
-              브랜드 {brandCount}곳의 제품 {products.length}개를 무료로 써 볼 수 있어요. 마음에 드는 제품의 <b>신청하기</b>를 누르면 상담 신청서에 바로 담겨요.
+              브랜드 {brandCount}곳의 제품 {products.length}개를 공동구매로 소개할 수 있어요. 제품 지원 방식은 제품 카드에서 볼 수 있고, 표시가 없으면 상담 때 안내해 드려요. 마음에 드는 제품의 <b>신청하기</b>를 누르면 상담 신청서에 바로 담겨요.
             </p>
             <p className="hero-body to-head-note">
               관심이 있는 제품이 있는데, 리스트에 없다면 브랜드와 제품을 <a href="/apply#f-message">신청서 메모란</a>에 남겨 주세요.

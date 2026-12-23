@@ -22,7 +22,7 @@ export default function UpdateReview({ update, before, productUpdatedAt, serial,
 
   // 승인하면 크리에이터에게 보일 모습 (고른 항목만 얹음)
   const after = { ...before, ...Object.fromEntries(apply.map((k) => [k, values[k]])) } as ProductDraft;
-  const publicChange = (["name", "feature", "image_url", "product_url", "note", "sponsor", "rental", "section"] as Key[]).some((k) => (after[k] ?? "") !== (before[k] ?? ""));
+  const publicChange = (["name", "feature", "image_url", "product_url", "note", "support", "section"] as Key[]).some((k) => (after[k] ?? "") !== (before[k] ?? ""));
   const partial = apply.length < rows.length;
   // 값이나 확인 표시를 고쳤을 때만 저장 버튼을 보여 줌 (승인은 하지 않음)
   const dirty = JSON.stringify([values, checks]) !== JSON.stringify([update.changes, update.checks]);

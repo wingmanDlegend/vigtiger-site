@@ -97,7 +97,7 @@ export function dailyMail(date: string, posts: InsightPost[], unsubscribeUrl: st
   ${ordered.map(section).join("")}
   <tr><td style="padding:36px 20px 24px;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;background:${C.card};border:1px solid ${C.line};border-radius:12px;"><tr><td style="padding:18px;">
-      ${p("크리에이터 광고·공동구매·제품 체험을 검토 중이시라면 대범한사람들과 상담해 보십시오.", "margin:0 0 12px;font-size:15px;")}
+      ${p("크리에이터 광고·공동구매를 검토 중이시라면 대범한사람들과 상담해 보십시오.", "margin:0 0 12px;font-size:15px;")}
       <a href="${esc(track(`${SITE}/#contact`, campaign, "contact"))}" target="_blank" style="font-family:${FONT};font-size:15px;font-weight:700;color:${C.accent};text-decoration:underline;">협업 상담 신청하기</a>
     </td></tr></table>
   </td></tr>`;

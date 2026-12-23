@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { requireAdmin } from "@/lib/partners/auth";
 import { listBrands, listProducts } from "@/lib/partners/db";
 import { applyFilter, filterQuery, readFilter } from "@/lib/partners/catalog";
-import { CATEGORY_LABEL } from "@/lib/partners/model";
+import { SUPPORT_LABEL, CATEGORY_LABEL } from "@/lib/partners/model";
 import { CatalogDoc } from "@/components/partners/Catalog";
 import PrintBar from "@/components/partners/PrintBar";
 
@@ -16,7 +16,7 @@ export default async function AdminCatalogPrint({ searchParams }: { searchParams
   const { brands, products } = applyFilter(brandsAll, productsAll, f);
   const scope = [
     f.brand ? brands[0]?.name_ko ?? "브랜드" : f.category ? CATEGORY_LABEL[f.category] : "전체",
-    f.avail === "sponsor" ? "협찬 가능" : f.avail === "rental" ? "대여 가능" : "",
+    f.support ? (f.support === "none" ? "제품 지원 미정" : SUPPORT_LABEL[f.support]) : "",
     f.q ? `'${f.q}' 검색` : "",
   ].filter(Boolean).join(" · ");
   return (

@@ -10,8 +10,8 @@ import { TO_URL } from "@/lib/tosite/site";
 
 export const metadata: Metadata = {
   metadataBase: new URL(TO_URL),
-  title: { default: "티오(TO) — 크리에이터 무료 제품 대여 · 대범한사람들", template: "%s · 티오(TO)" },
-  description: "크리에이터를 위한 무료 제품 대여 서비스 티오(TO). 이번 주 추천 제품과 핫딜, 전체 대여·협찬 가능 제품을 보고 바로 신청하세요.",
+  title: { default: "티오(TO) — 크리에이터 공동구매 제품 · 대범한사람들", template: "%s · 티오(TO)" },
+  description: "크리에이터가 공동구매할 제품을 찾는 서비스 티오(TO). 이번 주 추천 제품과 핫딜, 전체 공동구매 제품을 보고 바로 신청하세요.",
   openGraph: {
     siteName: "티오(TO) · 대범한사람들",
     locale: "ko_KR",

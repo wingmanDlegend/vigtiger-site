@@ -1,7 +1,7 @@
 import "server-only";
 import { cfg } from "@/lib/admin/db";
 import { BRAND_CATEGORIES } from "@/lib/brands";
-import { CATEGORIES, type CategoryKey, type Highlight } from "@/lib/partners/model";
+import { CATEGORIES, type CategoryKey, type Highlight, type Support } from "@/lib/partners/model";
 
 // to.vigtiger.com — 크리에이터에게 보여 줄 공개 데이터
 // 게시 중(승인) 제품 + 사용 중인 브랜드만, 공개해도 되는 칸만 골라 읽습니다.
@@ -26,8 +26,7 @@ export type PubProduct = {
   name: string;
   feature: string | null;
   section: string | null;
-  sponsor: boolean;
-  rental: boolean;
+  support: Support | null;
   product_url: string | null;
   image_url: string | null;
   note: string | null;
@@ -42,7 +41,7 @@ export type PubProduct = {
 
 const BRAND_COLS = "id,name_ko,name_en,category,highlights,description,notice,sort";
 const PRODUCT_COLS =
-  "id,brand_id,serial,name,feature,section,sponsor,rental,product_url,image_url,note,sort,pick_week,pick_sort,hot_deal,hot_sort,hot_note,hot_until";
+  "id,brand_id,serial,name,feature,section,support,product_url,image_url,note,sort,pick_week,pick_sort,hot_deal,hot_sort,hot_note,hot_until";
 
 async function get<T>(path: string): Promise<T> {
   const { url, headers } = cfg();

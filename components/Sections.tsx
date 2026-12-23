@@ -255,7 +255,7 @@ export function ContactSection({ lang }: { lang: Lang }) {
         </div>
         <div className="contact-family">
           <SiteLink site="to" path="/products" placement="contact" className="contact-family-link">
-            <small>{lang === "ko" ? "크리에이터 · 무료 제품 대여" : "Creators · free try-outs"}</small>
+            <small>{lang === "ko" ? "크리에이터 · 공동구매 제품" : "Creators · group-buy products"}</small>
             <b>
               {lang === "ko" ? "티오 TO 제품 보고 바로 신청" : "Browse TO products (Korean)"}
               <ArrowUpRight />

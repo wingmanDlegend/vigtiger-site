@@ -289,7 +289,7 @@ export default async function Dashboard() {
         <section className="db-group" aria-label="티오(TO)">
           <GroupHead
             title="티오(TO)"
-            desc="브랜드가 올린 대여·협찬 제품과 승인 처리"
+            desc="브랜드가 올린 공동구매 제품과 승인 처리"
             links={[
               { href: "/to", label: "티오 현황" },
               { href: "/to/review", label: "승인 대기" },
@@ -298,7 +298,7 @@ export default async function Dashboard() {
             ]}
           />
           <div className="db-kpis">
-            <Kpi label="승인된 제품" value={`${fmtNum(live.length)}개`} sub={`협찬 ${fmtNum(live.filter((p) => p.sponsor).length)} · 대여 ${fmtNum(live.filter((p) => p.rental).length)}`} href="/to/products?status=approved" />
+            <Kpi label="승인된 제품" value={`${fmtNum(live.length)}개`} sub={`제품 지원 미정 ${fmtNum(live.filter((p) => !p.support).length)}개`} href="/to/products?status=approved" />
             <Kpi label="협업 브랜드" value={`${fmtNum(activeBrands.length)}곳`} sub={`담당자 계정 발급 ${fmtNum(withAccount)}곳`} href="/to/brands" />
             <Kpi
               label="계정 미발급 브랜드"

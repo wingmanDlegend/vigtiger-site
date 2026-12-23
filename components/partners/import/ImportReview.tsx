@@ -3,12 +3,12 @@
 import { useState, useTransition } from "react";
 import { Editor, FieldTag, type Key } from "@/components/partners/FieldEditor";
 import { Thumb } from "@/components/partners/ui";
-import { PRODUCT_FIELDS, fieldLabel, fieldText, type ProductDraft } from "@/lib/partners/model";
+import { SUPPORTS, SUPPORT_LABEL, PRODUCT_FIELDS, fieldLabel, fieldText, type ProductDraft } from "@/lib/partners/model";
 import type { Fail, ImportItem, ImportSaved, PickInput } from "@/lib/partners/proposal/types";
 
 type Mode = "new" | "update";
 type State = { on: boolean; open: boolean; mode: Mode; values: Record<Mode, ProductDraft> };
-const SHOW: Key[] = ["feature", "sponsor", "rental", "list_price", "online_price", "groupbuy_price", "commission_rate", "gift", "extra_note"];
+const SHOW: Key[] = ["feature", "support", "list_price", "online_price", "groupbuy_price", "commission_rate", "gift", "extra_note"];
 
 /** 분석 결과 확인 — 제품마다 고치고, 고른 제품만 한 번에 등록·수정 요청 */
 type Props = {
@@ -38,21 +38,21 @@ export default function ImportReview({ submit: send, back, items, saved, save }:
       setMsg(await send(on.map((i) => ({ key: i.key, mode: st[i.key].mode, values: st[i.key].values[st[i.key].mode] })), visible, later));
     });
 
-  // 제안서에 협찬·대여가 없던 새 제품 — 한 번에 정하기
-  const ask = items.filter((i) => st[i.key].mode === "new" && i.warnings.some((w) => w.field === "sponsor" || w.field === "rental"));
-  const setAll = (k: "sponsor" | "rental", v: boolean) =>
-    setSt((o) => ({ ...o, ...Object.fromEntries(ask.map((i) => [i.key, { ...o[i.key], values: { ...o[i.key].values, new: { ...o[i.key].values.new, [k]: v } } }])) }));
+  // 제안서에 제품 지원 방식이 없던 새 제품 — 한 번에 정하기
+  const ask = items.filter((i) => st[i.key].mode === "new" && i.warnings.some((w) => w.field === "support"));
+  const setAll = (support: ProductDraft["support"]) =>
+    setSt((o) => ({ ...o, ...Object.fromEntries(ask.map((i) => [i.key, { ...o[i.key], values: { ...o[i.key].values, new: { ...o[i.key].values.new, support } } }])) }));
 
   return (
     <>
       {ask.length > 0 && (
         <section className="a-card a-sec">
-          <h2>협찬·대여를 정해 주세요</h2>
-          <p className="a-sub">제안서에 없어 새 제품 {ask.length}개를 &lsquo;불가&rsquo;로 두었어요. 여기서 한 번에 바꾸고, 다른 제품은 아래에서 따로 고칠 수 있어요.</p>
+          <h2>제품 지원 방식을 정해 주세요</h2>
+          <p className="a-sub">제안서에 없어 새 제품 {ask.length}개를 비워 두었어요. 여기서 고르면 한 번에 들어가고, 제품마다 아래에서 따로 고칠 수 있어요.</p>
           <div className="p-avail">
-            {(["sponsor", "rental"] as const).map((k) => (
-              <label className="gb-check" key={k}>
-                <input type="checkbox" checked={ask.every((i) => st[i.key].values.new[k])} onChange={(e) => setAll(k, e.target.checked)} /> 모두 {fieldLabel(k)} 가능
+            {SUPPORTS.map((o) => (
+              <label className="gb-check" key={o}>
+                <input type="radio" name="pi-support" checked={ask.every((i) => st[i.key].values.new.support === o)} onChange={() => setAll(o)} /> {SUPPORT_LABEL[o]}
               </label>
             ))}
           </div>
@@ -62,7 +62,7 @@ export default function ImportReview({ submit: send, back, items, saved, save }:
         {items.map((i) => {
           const s = st[i.key];
           const v = s.values[s.mode];
-          const warns = i.warnings.filter((w) => !(s.mode === "new" && (w.field === "sponsor" || w.field === "rental")));
+          const warns = i.warnings.filter((w) => !(s.mode === "new" && w.field === "support"));
           return (
             <li key={i.key} className={`a-card a-sec ${s.on ? "" : "is-skip"}`}>
               <div className="pi-head">

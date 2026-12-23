@@ -1,4 +1,4 @@
-// 협업 브랜드 (티오 대여 제품 리스트 기준, 2026년 11월)
+// 협업 브랜드 (티오 제품 리스트 기준, 2026년 11월)
 // 로고는 브랜드별 사용 동의를 받은 뒤 추가합니다. 지금은 이름만 표시합니다.
 import type { Lang } from "@/lib/forms";
 
@@ -77,23 +77,23 @@ export const BRAND_TEXT = {
   ko: {
     eyebrow: "PARTNER BRANDS",
     homeTitle: (n: number) => [`${n}개 브랜드가`, "대범한사람들과 함께합니다"],
-    homeLead: "생활가전부터 식품·헬스케어까지, 크리에이터가 직접 써 보고 소개할 수 있는 브랜드가 티오(TO)에 참여하고 있습니다.",
+    homeLead: "생활가전부터 식품·헬스케어까지, 크리에이터가 공동구매로 소개할 수 있는 브랜드가 티오(TO)에 참여하고 있습니다.",
     seeAll: "전체 브랜드 보기",
     dirTitle: "티오 참여 브랜드",
-    dirLead: (n: number) => `${n}개 브랜드의 제품을 무료로 대여해 콘텐츠를 만들고, 마음에 들면 공동구매로 이어 갈 수 있어요.`,
+    dirLead: (n: number) => `${n}개 브랜드의 제품을 골라 공동구매를 열 수 있어요.`,
     all: "전체",
     count: (n: number) => `${n}개`,
-    note: "지금 티오(to.vigtiger.com)에 노출 중인 브랜드 기준 · 브랜드 사정에 따라 대여 가능 제품은 달라질 수 있어요.",
-    productList: "대여 가능 제품 리스트 보기",
+    note: "지금 티오(to.vigtiger.com)에 노출 중인 브랜드 기준 · 브랜드 사정에 따라 공동구매 제품은 달라질 수 있어요.",
+    productList: "공동구매 제품 리스트 보기",
     apply: "티오 신청하기",
   },
   en: {
     eyebrow: "PARTNER BRANDS",
     homeTitle: (n: number) => [`${n} brands`, "work with VIGTIGER"],
-    homeLead: "From home appliances to food and healthcare, brands join TO so creators can try their products and introduce them in their content.",
+    homeLead: "From home appliances to food and healthcare, brands join TO so creators can introduce their products through group-buys.",
     seeAll: "See all brands",
     dirTitle: "Brands in TO",
-    dirLead: (n: number) => `Borrow products from ${n} brands for free to make content, and turn the ones you love into group-buys.`,
+    dirLead: (n: number) => `Pick products from ${n} brands and open a group-buy.`,
     all: "All",
     count: (n: number) => `${n}`,
     note: "Brands currently shown on TO (to.vigtiger.com). Available products may change.",

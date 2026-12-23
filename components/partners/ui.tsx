@@ -1,4 +1,4 @@
-import { PRICE_KEYS, PRODUCT_FIELDS, STAGES, STATUS_LABEL, stageOf, discountPct, fieldText, type ProductDraft, type ProductStatus, type ToProduct } from "@/lib/partners/model";
+import { SUPPORT_LABEL, PRICE_KEYS, PRODUCT_FIELDS, STAGES, STATUS_LABEL, stageOf, discountPct, fieldText, type ProductDraft, type ProductStatus, type ToProduct } from "@/lib/partners/model";
 
 const STATUS_STYLE: Record<ProductStatus, { bg: string; fg: string }> = {
   draft: { bg: "#e8eefc", fg: "#1f3f8f" },
@@ -33,7 +33,7 @@ export function Thumb({ src, size = 56 }: { src: string | null | undefined; size
 }
 
 /** 출력물과 같은 모양의 제품 칸 */
-export function CatalogCell({ p, serial }: { p: Pick<ProductDraft, "name" | "feature" | "sponsor" | "rental" | "product_url" | "image_url" | "note">; serial: string | null }) {
+export function CatalogCell({ p, serial }: { p: Pick<ProductDraft, "name" | "feature" | "product_url" | "image_url" | "note"> & { support: ProductDraft["support"] | null }; serial: string | null }) {
   return (
     <article className="c-cell">
       <header className="c-cell-head">
@@ -54,10 +54,8 @@ export function CatalogCell({ p, serial }: { p: Pick<ProductDraft, "name" | "fea
           <p className="c-serial">티오 일련번호 : {serial ?? "승인 시 부여"}</p>
           {p.feature && <p className="c-feature">특징 : {p.feature}</p>}
           <div className="c-avail">
-            <span className="c-k">협찬</span>
-            <span className="c-v">{p.sponsor ? "가능" : "-"}</span>
-            <span className="c-k">대여</span>
-            <span className="c-v">{p.rental ? "가능" : "-"}</span>
+            <span className="c-k">제품 지원</span>
+            <span className="c-v">{p.support ? SUPPORT_LABEL[p.support] : "상담 시 안내"}</span>
           </div>
         </div>
       </div>

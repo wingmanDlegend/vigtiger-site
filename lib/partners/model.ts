@@ -64,8 +64,8 @@ export type ToProduct = {
   name: string;
   feature: string | null;
   section: string | null;
-  sponsor: boolean;
-  rental: boolean;
+  /** 제품 지원 방식 (크리에이터에게 공개). 아직 정하지 않았으면 null */
+  support: Support | null;
   product_url: string | null;
   image_url: string | null;
   note: string | null;
@@ -135,6 +135,12 @@ export type PromoRequest = {
   decided_at: string | null;
 };
 
+/** 공동구매를 준비하는 크리에이터에게 제품을 어떻게 지원하는지 */
+export type Support = "free" | "conditional" | "paid" | "rental_only";
+export const SUPPORT_LABEL: Record<Support, string> = { free: "무료 제품 지원 가능", conditional: "조건부 제품 지원 가능", paid: "유료 제품 지원", rental_only: "대여만 가능" };
+export const SUPPORTS = Object.keys(SUPPORT_LABEL) as Support[];
+export const asSupport = (v: unknown): Support | "" => SUPPORTS.find((x) => x === v) ?? "";
+
 export type OwnMall = "yes" | "no" | "discuss";
 export const OWN_MALL_LABEL: Record<OwnMall, string> = { yes: "진행해요", no: "진행 안 해요", discuss: "협의 가능" };
 
@@ -143,8 +149,7 @@ export type ProductDraft = {
   name: string;
   feature: string;
   section: string;
-  sponsor: boolean;
-  rental: boolean;
+  support: Support | "";
   product_url: string;
   image_url: string;
   note: string;
@@ -160,8 +165,7 @@ export const PRODUCT_FIELDS: { key: keyof ProductDraft; label: string }[] = [
   { key: "name", label: "제품명" },
   { key: "feature", label: "특징" },
   { key: "section", label: "분류" },
-  { key: "sponsor", label: "협찬" },
-  { key: "rental", label: "대여" },
+  { key: "support", label: "제품 지원" },
   { key: "product_url", label: "상품 링크" },
   { key: "image_url", label: "제품 이미지" },
   { key: "note", label: "비고" },
@@ -205,10 +209,9 @@ export function cleanChecks(raw: unknown): UpdateCheck[] {
     .slice(0, 12);
 }
 
-/** 담당자가 고친 항목의 확인할 점은 뺌 (협찬·대여는 한 묶음) */
+/** 담당자가 고친 항목의 확인할 점은 뺌 */
 export function pruneChecks<T extends { field?: keyof ProductDraft }>(checks: T[], changed: (keyof ProductDraft)[]) {
   const c = new Set<keyof ProductDraft>(changed);
-  if (c.has("sponsor") || c.has("rental")) c.add("sponsor").add("rental");
   return checks.filter((x) => !x.field || !c.has(x.field));
 }
 
@@ -219,6 +222,7 @@ export function fieldText(k: keyof ProductDraft | string, v: unknown): string {
   if (v === null || v === undefined || v === "") return "–";
   if (k === "list_price" || k === "online_price" || k === "groupbuy_price") return typeof v === "number" ? won(v) : String(v);
   if (k === "commission_rate") return `${v}%`;
+  if (k === "support") return SUPPORT_LABEL[v as Support] ?? String(v);
   if (k === "own_mall_groupbuy") return OWN_MALL_LABEL[v as OwnMall] ?? String(v);
   if (typeof v === "boolean") return v ? "가능" : "불가";
   return String(v);
@@ -315,8 +319,7 @@ export function cleanProduct(raw: Record<string, unknown>): { value: ProductDraf
     name: oneLine(raw.name).slice(0, 200),
     feature: str(raw.feature).slice(0, 1000),
     section: oneLine(raw.section).slice(0, 80),
-    sponsor: raw.sponsor === true || raw.sponsor === "true" || raw.sponsor === "on",
-    rental: raw.rental === true || raw.rental === "true" || raw.rental === "on",
+    support: asSupport(raw.support),
     product_url: oneLine(raw.product_url),
     image_url: oneLine(raw.image_url),
     note: oneLine(raw.note).slice(0, 100),
@@ -375,8 +378,7 @@ export function productToDraft(p: ToProduct): ProductDraft {
     name: p.name,
     feature: p.feature ?? "",
     section: p.section ?? "",
-    sponsor: p.sponsor,
-    rental: p.rental,
+    support: p.support ?? "",
     product_url: p.product_url ?? "",
     image_url: p.image_url ?? "",
     note: p.note ?? "",

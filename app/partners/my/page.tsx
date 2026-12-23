@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { requireBrand } from "@/lib/partners/auth";
 import { getBrand, listProducts, listReadyImports } from "@/lib/partners/db";
-import { CATEGORY_LABEL, PRODUCT_FIELDS, STAGES, fieldText, fmtDate, fmtDay, stageOf, type ToProduct } from "@/lib/partners/model";
+import { SUPPORT_LABEL, CATEGORY_LABEL, PRODUCT_FIELDS, STAGES, fieldText, fmtDate, fmtDay, stageOf, type ToProduct } from "@/lib/partners/model";
 import PTop, { PHead } from "../PTop";
 import { RequestTags, StageBar, Thumb } from "@/components/partners/ui";
 import { KEEP_DAYS } from "@/lib/partners/proposal/types";
@@ -123,7 +123,7 @@ export default async function MyProducts({ searchParams }: { searchParams: SP })
                   <th scope="col"><BulkAll /></th>
                   <th scope="col">제품</th>
                   <th scope="col">가격 · 수수료</th>
-                  <th scope="col">협찬·대여</th>
+                  <th scope="col">제품 지원</th>
                   <th scope="col">TO 노출</th>
                   <th scope="col">진행 단계</th>
                   <th scope="col" aria-sort={old ? "ascending" : undefined}>최근 변경</th>
@@ -170,7 +170,7 @@ export default async function MyProducts({ searchParams }: { searchParams: SP })
                         <a className="a-sub" href={`/my/${p.id}`}>가격 입력하기</a>
                       )}
                     </td>
-                    <td className="a-nowrap"><div>협찬 {p.sponsor ? "가능" : "-"}</div><div>대여 {p.rental ? "가능" : "-"}</div></td>
+                    <td>{p.support ? SUPPORT_LABEL[p.support] : <span className="a-sub">미정</span>}</td>
                     <td className="a-nowrap">
                       <VisToggle id={p.id} name={p.name} on={p.to_visible !== false} />
                     </td>

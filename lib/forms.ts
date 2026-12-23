@@ -82,7 +82,7 @@ export const FORMS: Record<
         options: [
           { value: "advirtual", label: { ko: "애드버추얼 (가상 PPL)", en: "Advirtual (virtual product placement)" } },
           { value: "shopping", label: { ko: "쇼핑올인원 (쇼핑몰 운영 대행)", en: "Shopping All-in-One (store operations)" } },
-          { value: "to", label: { ko: "티오 (무료 제품 대여)", en: "TO (free product try-outs)" } },
+          { value: "to", label: { ko: "티오 (공동구매 제품 찾기)", en: "TO (products for group-buys)" } },
           { value: "groupbuy", label: { ko: "공동구매 제안 받기", en: "Group-buy proposals" } },
         ],
       },
@@ -185,7 +185,7 @@ export const FORMS: Record<
         key: "toJoin",
         kind: "radio",
         required: true,
-        label: { ko: "티오(크리에이터 무료 대여) 참여 의향", en: "Join TO (free creator try-outs)?" },
+        label: { ko: "티오(크리에이터 공동구매) 참여 의향", en: "Join TO (creator group-buys)?" },
         options: [
           { value: "yes", label: { ko: "참여하고 싶어요", en: "Yes, I'd like to" } },
           { value: "consult", label: { ko: "상담 후 결정", en: "Let's discuss first" } },
@@ -203,6 +203,17 @@ FORMS.to = {
   nameLabel: { ko: "이름(활동명)", en: "Name (or creator name)" },
   fields: [
     ...FORMS.creator.fields.filter((f) => ["channelName", "channelUrl", "subscribers", "category"].includes(f.key)),
+    {
+      key: "contactMethod",
+      kind: "radio",
+      required: true,
+      label: { ko: "상담 방법", en: "How should we contact you?" },
+      options: [
+        { value: "phone", label: { ko: "전화", en: "Phone call" } },
+        { value: "kakao", label: { ko: "카카오톡", en: "KakaoTalk" } },
+        { value: "sms", label: { ko: "문자", en: "Text message" } },
+      ],
+    },
     { key: "brand1", kind: "text", label: { ko: "참여 희망 브랜드 1", en: "Brand 1" } },
     { key: "product1", kind: "text", label: { ko: "관심 제품 1", en: "Product 1" } },
     { key: "brand2", kind: "text", label: { ko: "참여 희망 브랜드 2", en: "Brand 2" } },

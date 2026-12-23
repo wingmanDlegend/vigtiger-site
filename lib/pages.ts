@@ -15,7 +15,7 @@ const ko = {
       ["회사명", "(주)대범한사람들 (VIGTIGER Inc.)"],
       ["설립", "2020년"],
       ["대표", "심성화"],
-      ["사업 분야", "크리에이터 커머스 · 유튜브 광고 · 크리에이터 제품 체험"],
+      ["사업 분야", "크리에이터 커머스 · 유튜브 광고 · 크리에이터 공동구매"],
       ["소재지", "서울특별시 강남구 논현로115길 71, 604호"],
       ["문의", "02-544-6290 · vigtiger@vigtiger.com"],
     ],
@@ -24,7 +24,7 @@ const ko = {
       title: "왜 크리에이터 커머스인가",
       body: "소셜미디어는 사고 싶은 제품을 발견하는 공간이 되었고, 구독자는 믿고 보는 크리에이터의 추천에 움직입니다. 크리에이터에게 커머스는 1회성 광고보다 오래가는 수익이 되고, 브랜드에게는 진정성 있는 판매 채널이 됩니다.",
       stats: [
-        { value: "70%", label: "크리에이터 수익 중 브랜드 협업(광고·협찬)에서 나오는 비중" },
+        { value: "70%", label: "크리에이터 수익 중 브랜드 협업에서 나오는 비중" },
         { value: "45%", label: "소셜미디어에서 신제품을 발견하고 구매하는 Z세대" },
         { value: "2022.11", label: "한국 유튜브 쇼핑 런칭" },
       ],
@@ -127,7 +127,7 @@ const ko = {
       items: [
         { title: "다수 채널 동시 입점", body: "서비스 가입 한 번으로 여러 유튜버 쇼핑몰에 상품을 입점할 수 있습니다." },
         { title: "주문·정산 통합 관리", body: "채널마다 따로 챙길 필요 없이 주문과 정산을 한 곳에서 관리합니다." },
-        { title: "티오로 먼저 체험", body: "티오(TO)에 참여하면 크리에이터가 제품을 먼저 써 보고 판매를 결정합니다." },
+        { title: "티오로 공동구매 연결", body: "티오(TO)에 참여하면 공동구매할 제품을 찾는 크리에이터에게 제품이 소개됩니다." },
       ],
     },
     flow: {
@@ -145,13 +145,13 @@ const ko = {
   to: {
     meta: {
       title: "티오(TO) — 대범한사람들",
-      description: "크리에이터를 위한 무료 제품 대여 서비스. 먼저 써 보고, 마음에 드는 제품만 자신 있게 추천하세요.",
+      description: "크리에이터가 공동구매할 제품을 찾는 서비스. 마음에 드는 제품을 골라 자신 있게 추천하세요.",
     },
     eyebrow: "서비스 · 티오(TO)",
     title: ["써 보고,", "자신 있게 추천하도록."],
-    lead: "티오(TO)는 크리에이터에게 제품을 무료로 빌려주는 서비스입니다. 구독자에게 소개하고 싶었던 제품을 먼저 써 보고, 추천할지 정하세요.",
+    lead: "티오(TO)는 크리에이터가 공동구매할 제품을 찾는 서비스입니다. 구독자에게 소개하고 싶은 제품을 고르면, 조건 협의부터 공동구매 오픈까지 함께합니다.",
     nameNote: "티오(TO)는 ‘시험 삼아 써 보다’라는 뜻의 Try-Out에서 따온 이름입니다.",
-    ctaPrimary: "티오 대여 신청",
+    ctaPrimary: "공동구매 신청",
     ctaSecondary: "브랜드로 참여하기",
     why: {
       eyebrow: "WHY TO",
@@ -160,7 +160,7 @@ const ko = {
         "좋아하는 크리에이터가 쓰는 제품을 따라 사는 사람이 늘고 있습니다. 구독자는 광고 문구보다 크리에이터가 직접 써 보고 하는 말을 더 믿습니다.",
         "크리에이터에게 커머스는 한 번 받고 끝나는 광고비보다 오래가는 수익입니다. 다만 좋은 상품을 찾고, 써 보고, 판매 조건을 협의하려면 시간과 비용이 들어서 작은 채널일수록 시작하기 어렵습니다.",
       ],
-      stat: { value: "70%", label: "크리에이터 수익 중 브랜드 협업(광고·협찬)에서 나오는 비중", source: "출처: 골드만삭스 리서치, 크리에이터 이코노미 보고서(2023)" },
+      stat: { value: "70%", label: "크리에이터 수익 중 브랜드 협업에서 나오는 비중", source: "출처: 골드만삭스 리서치, 크리에이터 이코노미 보고서(2023)" },
     },
     pillars: {
       eyebrow: "WHAT IT TAKES",
@@ -172,9 +172,9 @@ const ko = {
       eyebrow: "DIFFERENCE",
       title: "티오는 이런 점이 다릅니다",
       items: [
-        { title: "고른 브랜드만", body: "대범한사람들이 시장조사로 고른 브랜드의 제품만 빌려 드립니다." },
-        { title: "조건 없는 대여", body: "빌려 드린 제품에 대해 따로 요구하는 것이 없습니다." },
-        { title: "공동구매까지 함께", body: "써 보고 팔고 싶어지면 브랜드 협의와 콘텐츠 기획을 거쳐 좋은 조건으로 공동구매를 열 수 있게 돕습니다." },
+        { title: "고른 브랜드만", body: "대범한사람들이 시장조사로 고른 브랜드의 제품만 소개합니다." },
+        { title: "제품 지원 방식 안내", body: "제품을 어떻게 지원하는지 제품 카드에 표시하고, 표시가 없는 제품은 상담 때 안내해 드립니다." },
+        { title: "공동구매까지 함께", body: "브랜드 협의와 콘텐츠 기획을 거쳐 좋은 조건으로 공동구매를 열 수 있게 돕습니다." },
       ],
     },
     brands: {
@@ -182,9 +182,9 @@ const ko = {
       unit: "개",
       title: "브랜드가 티오에 참여하고 있어요",
       note: "지금 티오에 노출 중인 브랜드 기준",
-      productList: "대여 가능 제품 리스트 보기",
+      productList: "공동구매 제품 리스트 보기",
       subscribe: "신규 제품 소식 받기",
-      subscribeBody: "MD가 시장조사로 고른 새 제품 소식을 받아보고, 관심 가는 제품은 무료로 대여해 보세요.",
+      subscribeBody: "MD가 시장조사로 고른 새 제품 소식을 받아보고, 관심 가는 제품은 공동구매로 이어 가 보세요.",
     },
     stepsTitle: "이용 방법",
   },
@@ -273,7 +273,7 @@ const en: Pages = {
       ["Company", "VIGTIGER Inc. (대범한사람들)"],
       ["Founded", "2020"],
       ["CEO", "Sungwha Shim"],
-      ["Business", "Creator commerce · YouTube advertising · Creator product try-outs"],
+      ["Business", "Creator commerce · YouTube advertising · Creator group-buys"],
       ["Address", "604, 71 Nonhyeon-ro 115-gil, Gangnam-gu, Seoul, Korea"],
       ["Contact", "+82-2-544-6290 · vigtiger@vigtiger.com"],
     ],
@@ -403,13 +403,13 @@ const en: Pages = {
   to: {
     meta: {
       title: "TO (Try-Out) — VIGTIGER",
-      description: "Free product try-outs for creators. Test products first, then recommend only what you love.",
+      description: "Find products for your group-buys, and recommend only what you love.",
     },
     eyebrow: "Service · TO (Try-Out)",
     title: ["Try it first.", "Recommend it with confidence."],
-    lead: "TO is a free product lending service for creators. Try the products you've wanted to introduce to your subscribers — at no cost — and then decide whether to recommend them.",
+    lead: "TO is where creators find products for their group-buys. Pick what you'd like to introduce to your subscribers, and we'll work with you from terms to launch.",
     nameNote: "TO is short for Try-Out.",
-    ctaPrimary: "Request a try-out",
+    ctaPrimary: "Apply for a group-buy",
     ctaSecondary: "Join as a brand",
     why: {
       eyebrow: "WHY TO",
@@ -430,9 +430,9 @@ const en: Pages = {
       eyebrow: "DIFFERENCE",
       title: "What makes TO different",
       items: [
-        { title: "Only brands on the rise", body: "We lend products only from brands selected through market research." },
-        { title: "No strings attached", body: "We lend you the product with no further requirements." },
-        { title: "Group-buys, end to end", body: "Want to sell after trying? We help with brand negotiation and content planning so you sell on the best terms." },
+        { title: "Only brands on the rise", body: "We feature products only from brands selected through market research." },
+        { title: "Clear product support", body: "Product cards show how each item is supported. If it is not shown yet, we tell you when we talk." },
+        { title: "Group-buys, end to end", body: "We help with brand negotiation and content planning so you sell on the best terms." },
       ],
     },
     brands: {
@@ -442,7 +442,7 @@ const en: Pages = {
       note: "Brands currently shown on TO",
       productList: "See available products",
       subscribe: "Get new product updates",
-      subscribeBody: "Get updates on new products our MDs select through market research — and borrow the ones you like for free.",
+      subscribeBody: "Get updates on new products our MDs select through market research — and start a group-buy with the ones you like.",
     },
     stepsTitle: "How it works",
   },

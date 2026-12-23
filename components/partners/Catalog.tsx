@@ -75,7 +75,7 @@ export function CatalogDoc({ brands, products }: { brands: PartnerBrand[]; produ
         <>
           <section className="cat-page cat-cover">
             <p className="cat-cover-eyebrow">TO · 티오</p>
-            <h1>대여·협찬 제품 리스트</h1>
+            <h1>공동구매 제품 리스트</h1>
             <p className="cat-cover-meta">
               브랜드 {brands.length}곳 · 제품 {products.length}개<br />
               {today} 기준

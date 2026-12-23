@@ -17,7 +17,7 @@ const t = getDict("ko").apply;
 const def = FORMS.to;
 const CHANNEL_KEYS = ["channelName", "channelUrl", "subscribers", "category"];
 
-// to.vigtiger.com 상담 신청서 — 써 보고 싶은 브랜드·제품 최대 2곳 (리스트에 없으면 고르지 않고 메모에만 적어도 됨)
+// to.vigtiger.com 상담 신청서 — 공동구매하고 싶은 브랜드·제품 최대 2곳 (리스트에 없으면 고르지 않고 메모에만 적어도 됨)
 // 고르는 방법 두 가지: ① 제품 리스트에서 찜한 제품 중에서 고르기 ② 드롭다운으로 직접 고르기
 export default function ToApplyForm({
   brands,
@@ -74,7 +74,7 @@ export default function ToApplyForm({
       setError(
         mode === "wish"
           ? "찜한 제품 중에서 골라 주세요. 리스트에 없는 브랜드·제품을 원하시면 메모에 남겨 주세요."
-          : "써 보고 싶은 브랜드를 고르거나, 리스트에 없는 브랜드·제품을 메모에 남겨 주세요.",
+          : "공동구매하고 싶은 브랜드를 고르거나, 리스트에 없는 브랜드·제품을 메모에 남겨 주세요.",
       );
       setStatus("error");
       document.getElementById("f-message")?.focus();
@@ -131,7 +131,7 @@ export default function ToApplyForm({
           <Check />
         </span>
         <h2>상담 신청이 접수되었어요.</h2>
-        <p>담당자가 브랜드와 대여 일정을 확인한 뒤 남겨 주신 연락처로 연락드릴게요. 영업일 기준 2~3일 정도 걸릴 수 있어요.</p>
+        <p>담당자가 브랜드와 공동구매 조건을 확인한 뒤 고르신 상담 방법으로 연락드릴게요. 영업일 기준 2~3일 정도 걸릴 수 있어요.</p>
         <a className="btn btn-dark" href="/products">
           제품 더 둘러보기
         </a>
@@ -216,6 +216,11 @@ export default function ToApplyForm({
           </div>
         </div>
         {def.fields
+          .filter((f) => f.key === "contactMethod")
+          .map((f) => (
+            <FieldInput key={f.key} field={f} req={req} />
+          ))}
+        {def.fields
           .filter((f) => CHANNEL_KEYS.includes(f.key))
           .map((f) => (
             <FieldInput key={f.key} field={f} req={req} />
@@ -223,7 +228,7 @@ export default function ToApplyForm({
       </fieldset>
 
       <fieldset className="to-fieldset">
-        <legend>써 보고 싶은 브랜드·제품 (최대 2곳)</legend>
+        <legend>공동구매하고 싶은 브랜드·제품 (최대 2곳)</legend>
         <div className="to-mode" role="group" aria-label="고르는 방법">
           <button type="button" aria-pressed={mode === "wish"} onClick={() => setMode("wish")}>
             ♥ 찜한 제품에서 고르기{ready && wished.length ? ` (${wished.length})` : ""}
@@ -307,7 +312,7 @@ export default function ToApplyForm({
         <label className="field-label" htmlFor="f-message">
           메모
         </label>
-        <textarea id="f-message" name="message" className="textarea" maxLength={LIMITS.message} placeholder="리스트에 없는 관심 브랜드·제품, 원하는 대여 시기, 촬영 계획, 궁금한 점 등을 자유롭게 적어 주세요." />
+        <textarea id="f-message" name="message" className="textarea" maxLength={LIMITS.message} placeholder="리스트에 없는 관심 브랜드·제품, 원하는 공동구매 시기, 콘텐츠 계획, 궁금한 점 등을 자유롭게 적어 주세요." />
       </div>
 
       {/* 스팸 봇 차단용 숨김 필드 — 사람은 보지 못합니다 */}
@@ -322,7 +327,7 @@ export default function ToApplyForm({
           {t.privacyRows.map(([k, v]) => (
             <div key={k}>
               <dt>{k}</dt>
-              <dd>{k === "수집 항목" ? `${v}, 참여 희망 브랜드·제품` : v}</dd>
+              <dd>{k === "수집 항목" ? `${v}, 상담 방법, 참여 희망 브랜드·제품` : v}</dd>
             </div>
           ))}
         </dl>

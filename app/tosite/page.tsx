@@ -52,7 +52,7 @@ export default async function ToIntro() {
       <ToHeader current="intro" />
       <main>
         <SubHero
-          eyebrow="TO (TRY-OUT) · 크리에이터 무료 제품 대여"
+          eyebrow="TO (TRY-OUT) · 크리에이터 공동구매 제품"
           title={p.title}
           lead={c.lead}
           aside={
@@ -76,7 +76,7 @@ export default async function ToIntro() {
                   })}
                 </ul>
                 <p className="to-shelf-foot">
-                  브랜드 <b>{brandCount}곳</b>의 제품 <b>{data!.products.length}개</b>를 무료로 써 볼 수 있어요
+                  브랜드 <b>{brandCount}곳</b>의 제품 <b>{data!.products.length}개</b>를 공동구매로 소개할 수 있어요
                 </p>
               </div>
             ) : (
@@ -171,7 +171,7 @@ export default async function ToIntro() {
         <section className="container section">
           <div className="split">
             <div className="split-main section-head">
-              <h2 className="h2">이런 제품을 써 볼 수 있어요</h2>
+              <h2 className="h2">이런 제품을 공동구매할 수 있어요</h2>
               <p className="lead">분류를 누르면 그 분류의 제품만 모아서 볼 수 있어요.</p>
               <ul className="to-cats">
                 {CATEGORIES.map((c) => {
@@ -210,23 +210,23 @@ export default async function ToIntro() {
 
 // TO 홈 문구 (크리에이터용이라 해요체). 홈페이지(vigtiger.com)의 티오 소개는 lib/pages.ts에서 합니다체로 따로 관리해요.
 const COPY = {
-  lead: "티오(TO)는 크리에이터에게 제품을 무료로 빌려주는 서비스예요. 구독자에게 소개하고 싶었던 제품을 먼저 써 보고, 추천할지 정하세요.",
+  lead: "티오(TO)는 크리에이터가 공동구매할 제품을 찾는 서비스예요. 구독자에게 소개하고 싶은 제품을 고르면, 조건 협의부터 공동구매 오픈까지 함께해요.",
   nameNote: "티오(TO)는 ‘시험 삼아 써 보다’라는 뜻의 Try-Out에서 따온 이름이에요.",
   whyTitle: "직접 써 본 제품이어야 자신 있게 추천할 수 있어요",
   whyBody: [
     "좋아하는 크리에이터가 쓰는 제품을 따라 사는 사람이 늘고 있어요. 구독자는 광고 문구보다 크리에이터가 직접 써 보고 하는 말을 더 믿어요.",
     "크리에이터에게 커머스는 한 번 받고 끝나는 광고비보다 오래가는 수익이에요. 다만 좋은 상품을 찾고, 써 보고, 판매 조건을 협의하려면 시간과 비용이 들어서 작은 채널일수록 시작하기 어려워요.",
   ],
-  howTitle: "써 보는 것부터 공동구매까지, 티오가 함께해요",
+  howTitle: "제품 고르기부터 공동구매까지, 티오가 함께해요",
   how: [
     { title: "좋은 상품 고르기", body: "대범한사람들이 시장조사로 고른 브랜드의 제품만 올려요." },
-    { title: "직접 써 보기", body: "제품을 무료로 빌려 드리고, 따로 요구하는 건 없어요." },
-    { title: "구매 혜택 준비", body: "써 보고 팔고 싶어지면 브랜드 협의와 콘텐츠 기획을 거쳐 좋은 조건으로 공동구매를 열 수 있게 도와요." },
+    { title: "직접 확인하기", body: "제품을 어떻게 지원하는지 제품 카드에서 확인해요. 표시가 없는 제품은 상담 때 안내해 드려요." },
+    { title: "구매 혜택 준비", body: "브랜드 협의와 콘텐츠 기획을 거쳐 좋은 조건으로 공동구매를 열 수 있게 도와요." },
   ],
   steps: [
-    { title: "대여 신청", desc: "써 보고 싶은 제품을 신청서로 골라요." },
-    { title: "일정 조율", desc: "대범한사람들과 대여 일정을 맞춰요." },
-    { title: "받아서 사용", desc: "받은 제품을 편하게 써 봐요." },
-    { title: "반납·공동구매 제안", desc: "마음에 들면 공동구매 진행을 도와 드려요." },
+    { title: "공동구매 신청", desc: "공동구매하고 싶은 제품을 신청서로 골라요." },
+    { title: "조건·일정 협의", desc: "공동구매 조건과 제품 지원 방식, 일정을 맞춰요." },
+    { title: "제품 확인·콘텐츠 준비", desc: "제품을 확인하고 콘텐츠를 준비해요." },
+    { title: "공동구매 오픈", desc: "판매를 시작하고 운영을 도와 드려요." },
   ],
 };

@@ -1,7 +1,7 @@
 "use client";
 
 import ImageField from "@/components/partners/ImageField";
-import { OWN_MALL_LABEL, PRICE_KEYS, fieldLabel, type OwnMall, type ProductDraft, type UpdateCheck } from "@/lib/partners/model";
+import { OWN_MALL_LABEL, PRICE_KEYS, SUPPORTS, SUPPORT_LABEL, fieldLabel, type OwnMall, type ProductDraft, type UpdateCheck } from "@/lib/partners/model";
 
 // 승인 상세 화면(새 제품·정보 수정)과 제안서 분석 결과 화면이 함께 쓰는 입력 칸·확인할 점
 export type Key = keyof ProductDraft;
@@ -13,11 +13,11 @@ export function Editor({ k, v, onChange, of }: { k: Key; v: unknown; onChange: (
   // of: 한 화면에 여러 제품이 있을 때 구분용 이름
   const label = `${of ? `${of} ` : ""}${fieldLabel(k)} 바꿀 내용`;
   if (k === "image_url") return <ImageField id={of ? `pu-image-${of.replace(/\W+/g, "")}` : "pu-image"} label="제품 이미지" value={String(v ?? "")} onChange={onChange} />;
-  if (k === "sponsor" || k === "rental")
+  if (k === "support")
     return (
-      <select className="a-select" aria-label={label} value={v ? "1" : "0"} onChange={(e) => onChange(e.target.value === "1")}>
-        <option value="1">가능</option>
-        <option value="0">불가</option>
+      <select className="a-select" aria-label={label} value={String(v ?? "")} onChange={(e) => onChange(e.target.value)}>
+        <option value="">미정</option>
+        {SUPPORTS.map((o) => <option key={o} value={o}>{SUPPORT_LABEL[o]}</option>)}
       </select>
     );
   if (k === "own_mall_groupbuy")

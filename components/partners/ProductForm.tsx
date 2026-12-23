@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { ADMIN_STATUSES, OWN_MALL_LABEL, STATUS_LABEL, discountPct, type OwnMall, type ProductDraft, type ProductStatus, type UpdateCheck } from "@/lib/partners/model";
+import { SUPPORTS, SUPPORT_LABEL, ADMIN_STATUSES, OWN_MALL_LABEL, STATUS_LABEL, discountPct, type OwnMall, type ProductDraft, type ProductStatus, type UpdateCheck } from "@/lib/partners/model";
 import ImageField from "./ImageField";
 import ChecksEditor from "./ChecksEditor";
 
@@ -9,7 +9,7 @@ type Result = { ok: boolean; message: string; errors?: string[] } | void;
 type Extra = { brand_id: string; serial: string; status: ProductStatus; sort: string; to_visible: boolean };
 
 const EMPTY: ProductDraft = {
-  name: "", feature: "", section: "", sponsor: true, rental: true, product_url: "", image_url: "", note: "",
+  name: "", feature: "", section: "", support: "", product_url: "", image_url: "", note: "",
   list_price: null, online_price: null, groupbuy_price: null, commission_rate: null, own_mall_groupbuy: "", gift: "", extra_note: "",
 };
 const fmtWon = (n: number | null) => (n === null || n === undefined ? "" : n.toLocaleString("ko-KR"));
@@ -135,9 +135,10 @@ export default function ProductForm({
               <input id="pf-url" className="a-input p-wide" type="url" value={v.product_url} onChange={(e) => set("product_url", e.target.value)} placeholder="https://smartstore.naver.com/…" />
             </div>
             <fieldset className="p-avail">
-              <legend className="a-label">진행 가능 여부</legend>
-              <label className="gb-check"><input type="checkbox" checked={v.sponsor} onChange={(e) => set("sponsor", e.target.checked)} /> 협찬 가능</label>
-              <label className="gb-check"><input type="checkbox" checked={v.rental} onChange={(e) => set("rental", e.target.checked)} /> 대여 가능</label>
+              <legend className="a-label">제품 지원 (공동구매를 준비하는 크리에이터에게 보여요)</legend>
+              {SUPPORTS.map((o) => (
+                <label className="gb-check" key={o}><input type="radio" name="pf-support" checked={v.support === o} onChange={() => set("support", o)} /> {SUPPORT_LABEL[o]}</label>
+              ))}
             </fieldset>
           </div>
           <ImageField id="pf-image" label="제품 이미지" value={v.image_url} onChange={(u) => set("image_url", u)} />

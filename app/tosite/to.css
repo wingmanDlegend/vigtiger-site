@@ -297,11 +297,11 @@
   background: var(--paper-2);
   color: var(--ink-2);
 }
-.tp-chip.is-rental {
+.tp-chip.is-free {
   background: var(--to-ok-bg);
   color: var(--to-ok);
 }
-.tp-chip.is-sponsor {
+.tp-chip.is-conditional {
   background: #d6e6ff;
   color: #163b7a;
 }

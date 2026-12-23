@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { requireAdmin } from "@/lib/partners/auth";
 import { ensureSeeded, listBrands, listProducts } from "@/lib/partners/db";
-import { ADMIN_STATUSES, CATEGORIES, STATUS_LABEL, fieldText } from "@/lib/partners/model";
+import { SUPPORTS, SUPPORT_LABEL, asSupport, ADMIN_STATUSES, CATEGORIES, STATUS_LABEL, fieldText } from "@/lib/partners/model";
 import AdminTop from "@/app/admin/AdminTop";
 import { PageHead as PHead } from "@/app/admin/SubNav";
 import { RequestTags, StatusBadge, Thumb } from "@/components/partners/ui";
@@ -9,7 +9,7 @@ import { RequestTags, StatusBadge, Thumb } from "@/components/partners/ui";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "제품 관리" };
 
-type SP = Promise<{ category?: string; brand?: string; status?: string; q?: string; avail?: string; deleted?: string }>;
+type SP = Promise<{ category?: string; brand?: string; status?: string; q?: string; support?: string; deleted?: string }>;
 
 export default async function AdminProducts({ searchParams }: { searchParams: SP }) {
   const s = await requireAdmin();
@@ -21,7 +21,7 @@ export default async function AdminProducts({ searchParams }: { searchParams: SP
   const brand = brands.find((b) => b.id === sp.brand);
   const status = ADMIN_STATUSES.find((x) => x === sp.status);
   const q = (sp.q ?? "").trim().toLowerCase().slice(0, 60);
-  const avail = sp.avail === "sponsor" || sp.avail === "rental" ? sp.avail : undefined;
+  const support = sp.support === "none" ? "none" : asSupport(sp.support) || undefined;
 
   const scoped = all.filter((p) => {
     const b = bmap.get(p.brand_id);
@@ -31,14 +31,14 @@ export default async function AdminProducts({ searchParams }: { searchParams: SP
     .filter(
       (p) =>
         (!status || p.status === status) &&
-        (!avail || p[avail]) &&
+        (!support || (p.support ?? "none") === support) &&
         (!q || [p.name, p.serial ?? "", p.feature ?? "", bmap.get(p.brand_id)?.name_ko ?? ""].some((x) => x.toLowerCase().includes(q))),
     )
     .sort((a, b) => (bmap.get(a.brand_id)?.sort ?? 0) - (bmap.get(b.brand_id)?.sort ?? 0) || a.sort - b.sort);
 
   const qs = (patch: Record<string, string | undefined>) => {
     const p = new URLSearchParams();
-    const base = { category, brand: brand?.id, status, q: sp.q, avail, ...patch };
+    const base = { category, brand: brand?.id, status, q: sp.q, support, ...patch };
     for (const [k, v] of Object.entries(base)) if (v) p.set(k, v);
     const str = p.toString();
     return `/to/products${str ? `?${str}` : ""}`;
@@ -79,14 +79,14 @@ export default async function AdminProducts({ searchParams }: { searchParams: SP
               <option key={b.id} value={b.id}>{b.name_ko}</option>
             ))}
           </select>
-          <select className="a-select" name="avail" defaultValue={avail ?? ""} aria-label="진행 가능">
-            <option value="">협찬·대여 전체</option>
-            <option value="sponsor">협찬 가능만</option>
-            <option value="rental">대여 가능만</option>
+          <select className="a-select" name="support" defaultValue={support ?? ""} aria-label="제품 지원">
+            <option value="">제품 지원 전체</option>
+            {SUPPORTS.map((o) => <option key={o} value={o}>{SUPPORT_LABEL[o]}</option>)}
+            <option value="none">미정</option>
           </select>
           <input className="a-input" type="search" name="q" defaultValue={sp.q ?? ""} placeholder="제품명·일련번호·특징 검색" aria-label="검색" />
           <button className="a-btn is-ghost" type="submit">적용</button>
-          {(category || brand || q || avail) && <a className="a-sub" href={qs({ category: undefined, brand: undefined, q: undefined, avail: undefined })}>필터 지우기</a>}
+          {(category || brand || q || support) && <a className="a-sub" href={qs({ category: undefined, brand: undefined, q: undefined, support: undefined })}>필터 지우기</a>}
         </form>
 
         <section className="a-card" aria-label="제품 목록">
@@ -98,7 +98,7 @@ export default async function AdminProducts({ searchParams }: { searchParams: SP
                   <th scope="col">브랜드</th>
                   <th scope="col">일련번호</th>
                   <th scope="col">공구가 · 수수료</th>
-                  <th scope="col">협찬·대여</th>
+                  <th scope="col">제품 지원</th>
                   <th scope="col">상태</th>
                 </tr>
               </thead>
@@ -125,7 +125,7 @@ export default async function AdminProducts({ searchParams }: { searchParams: SP
                       <td className="a-nowrap">
                         {p.groupbuy_price !== null || p.commission_rate !== null ? `${fieldText("groupbuy_price", p.groupbuy_price)} · ${fieldText("commission_rate", p.commission_rate)}` : <span className="a-sub">–</span>}
                       </td>
-                      <td className="a-nowrap">협찬 {p.sponsor ? "가능" : "-"} · 대여 {p.rental ? "가능" : "-"}</td>
+                      <td className="a-nowrap">{p.support ? SUPPORT_LABEL[p.support] : <span className="a-sub">미정</span>}</td>
                       <td className="a-nowrap"><StatusBadge status={p.status} /> <RequestTags p={p} /></td>
                     </tr>
                   );

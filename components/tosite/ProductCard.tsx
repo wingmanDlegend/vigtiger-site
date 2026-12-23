@@ -1,4 +1,5 @@
 import type { PubBrand, PubProduct } from "@/lib/tosite/data";
+import { SUPPORT_LABEL } from "@/lib/partners/model";
 import WishButton from "./WishButton";
 
 const md = (d: string) => {
@@ -8,7 +9,7 @@ const md = (d: string) => {
 
 export const applyHref = (p: Pick<PubProduct, "id" | "brand_id">) => `/apply?brand=${p.brand_id}&product=${p.id}`;
 
-// 크리에이터용 제품 카드 — 사진 · 브랜드 · 제품명 · 특징 · 협찬/대여 · 신청 버튼
+// 크리에이터용 제품 카드 — 사진 · 브랜드 · 제품명 · 특징 · 제품 지원 방식 · 신청 버튼
 export default function ProductCard({ p, brand, variant }: { p: PubProduct; brand?: PubBrand; variant?: "pick" | "hot" }) {
   return (
     <li className={`tp-card${variant ? ` is-${variant}` : ""}`}>
@@ -25,8 +26,7 @@ export default function ProductCard({ p, brand, variant }: { p: PubProduct; bran
         <h3 className="tp-name">{p.name}</h3>
         {p.feature && <p className="tp-feature">{p.feature}</p>}
         <div className="tp-chips">
-          {p.rental && <span className="tp-chip is-rental">대여 가능</span>}
-          {p.sponsor && <span className="tp-chip is-sponsor">협찬 가능</span>}
+          {p.support && <span className={`tp-chip is-${p.support}`}>{SUPPORT_LABEL[p.support]}</span>}
           {variant === "hot" && p.hot_until && <span className="tp-chip is-until">~{md(p.hot_until)}까지</span>}
         </div>
         <div className="tp-actions">

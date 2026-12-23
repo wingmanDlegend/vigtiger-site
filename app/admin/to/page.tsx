@@ -61,7 +61,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
           <a className="a-card db-kpi" href="/to/products?status=approved">
             <span className="db-kpi-label">승인된 제품</span>
             <b className="db-kpi-value">{live.length.toLocaleString("ko-KR")}개</b>
-            <span className="db-kpi-sub"><span>협찬 가능 {live.filter((p) => p.sponsor).length} · 대여 가능 {live.filter((p) => p.rental).length}</span></span>
+            <span className="db-kpi-sub"><span>제품 지원 미정 {live.filter((p) => !p.support).length}개</span></span>
           </a>
           <a className="a-card db-kpi" href="/to/brands">
             <span className="db-kpi-label">협업 브랜드</span>
@@ -85,7 +85,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
                     <th scope="col">분류</th>
                     <th scope="col" className="gb-r">브랜드</th>
                     <th scope="col" className="gb-r">승인된 제품</th>
-                    <th scope="col" className="gb-r">대여 가능</th>
+                    <th scope="col" className="gb-r">제품 지원 미정</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -98,7 +98,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
                         <td><a className="a-name" href={`/to/products?category=${c.key}`}>{c.no}. {c.label}</a></td>
                         <td className="gb-r">{bs.length}</td>
                         <td className="gb-r">{ps.length}</td>
-                        <td className="gb-r">{ps.filter((p) => p.rental).length}</td>
+                        <td className="gb-r">{ps.filter((p) => !p.support).length}</td>
                       </tr>
                     );
                   })}

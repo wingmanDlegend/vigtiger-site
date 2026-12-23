@@ -90,7 +90,7 @@ export function ToCta() {
       <div className="container to-cta-inner">
         <div>
           <h2>
-            써 보고 싶은 제품이 있나요?
+            공동구매하고 싶은 제품이 있나요?
             <br />
             ♡로 찜해 두고 한 번에 신청하세요.
           </h2>

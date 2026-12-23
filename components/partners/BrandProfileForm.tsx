@@ -96,8 +96,8 @@ export default function BrandProfileForm({
           <span className="a-sub p-count">{v.description.length}/2000 · 리스트에는 4~5줄(약 300자)이 가장 보기 좋아요</span>
         </div>
         <div className="gb-field">
-          <label className="a-label" htmlFor="bp-notice">꼭 알아두세요 (대여·협찬 조건)</label>
-          <textarea id="bp-notice" className="a-textarea p-short" value={v.notice} maxLength={1000} onChange={(e) => setV({ ...v, notice: e.target.value })} placeholder="예: 대여 신청시 제품 특성상 샘플 제공 방식으로 진행됩니다." />
+          <label className="a-label" htmlFor="bp-notice">꼭 알아두세요 (공동구매·제품 지원 조건)</label>
+          <textarea id="bp-notice" className="a-textarea p-short" value={v.notice} maxLength={1000} onChange={(e) => setV({ ...v, notice: e.target.value })} placeholder="예: 공동구매를 신청하시면 촬영용 제품 1개를 보내 드려요." />
         </div>
         <ImageField id="bp-hero" label="대표 이미지" folder="brands" wide value={v.hero_url} onChange={(u) => setV({ ...v, hero_url: u })} hint="리스트 브랜드 첫 장 오른쪽에 크게 들어가요. 세로로 긴 사진이 잘 어울려요." />
       </section>

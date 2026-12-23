@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import { ToFooter, ToHeader } from "@/components/tosite/Chrome";
 import ToApplyForm from "@/components/tosite/ToApplyForm";
 import { CONTACT } from "@/lib/dictionary";
-import { CATEGORY_LABEL } from "@/lib/partners/model";
+import { CATEGORY_LABEL, SUPPORT_LABEL } from "@/lib/partners/model";
 import { getToCatalog } from "@/lib/tosite/data";
 
 export const metadata: Metadata = {
   title: "상담 신청",
-  description: "티오(TO)로 써 보고 싶은 제품을 찜해 두거나 바로 골라 상담을 신청하세요. 대여 일정과 협찬 조건을 안내해 드립니다.",
+  description: "공동구매하고 싶은 제품을 찜해 두거나 바로 골라 상담을 신청하세요. 공동구매 조건과 일정, 제품 지원 방식을 안내해 드립니다.",
   alternates: { canonical: "/apply" },
 };
 
@@ -28,7 +28,7 @@ export default async function ToApply({ searchParams }: { searchParams: SP }) {
   const products = (data?.products ?? []).map((p) => ({
     id: p.id,
     brandId: p.brand_id,
-    label: `${p.name}${!p.rental && p.sponsor ? " · 협찬만 가능" : ""}`,
+    label: `${p.name}${p.support ? ` · ${SUPPORT_LABEL[p.support]}` : ""}`,
     name: p.name,
     image: p.image_url,
     serial: p.serial,
@@ -45,9 +45,9 @@ export default async function ToApply({ searchParams }: { searchParams: SP }) {
         <section className="to-page-head">
           <div className="container">
             <p className="hero-eyebrow">TO 상담 신청</p>
-            <h1>써 보고 싶은 제품을 골라 주세요</h1>
+            <h1>공동구매하고 싶은 제품을 골라 주세요</h1>
             <p className="hero-body">
-              채널 정보와 써 보고 싶은 브랜드·제품(최대 2곳)을 남겨 주시면, 담당자가 대여 가능 여부와 일정을 확인해 연락드려요. 제품 리스트에서 ♡로 찜해 둔 제품 중에서 고를 수도 있고, 리스트에 없는 제품은 메모에 남겨 주시면 돼요.
+              채널 정보와 공동구매하고 싶은 브랜드·제품(최대 2곳)을 남겨 주시면, 담당자가 진행 조건과 일정을 확인해 연락드려요. 제품 리스트에서 ♡로 찜해 둔 제품 중에서 고를 수도 있고, 리스트에 없는 제품은 메모에 남겨 주시면 돼요.
             </p>
           </div>
         </section>
@@ -74,16 +74,16 @@ export default async function ToApply({ searchParams }: { searchParams: SP }) {
                 <span>채널과 희망 브랜드를 확인해요.</span>
               </li>
               <li>
-                <b>일정 조율</b>
-                <span>브랜드와 대여 가능 일정을 맞춰 연락드려요.</span>
+                <b>조건·일정 협의</b>
+                <span>브랜드와 공동구매 조건, 제품 지원 방식, 일정을 맞춰 연락드려요.</span>
               </li>
               <li>
-                <b>수령 후 사용</b>
-                <span>별도 요구 없이 편하게 써 보세요.</span>
+                <b>제품 확인·콘텐츠 준비</b>
+                <span>제품을 확인하고 콘텐츠를 준비해요.</span>
               </li>
               <li>
-                <b>반납 · 공구 제안</b>
-                <span>마음에 들면 공동구매까지 함께 준비해요.</span>
+                <b>공동구매 오픈</b>
+                <span>판매를 시작하고 운영을 도와 드려요.</span>
               </li>
             </ol>
             <p className="to-side-note">

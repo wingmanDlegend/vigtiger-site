@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { requireAdmin } from "@/lib/partners/auth";
 import { ensureSeeded, listBrands, listProducts } from "@/lib/partners/db";
 import { applyFilter, filterQuery, readFilter } from "@/lib/partners/catalog";
-import { CATEGORIES } from "@/lib/partners/model";
+import { SUPPORTS, SUPPORT_LABEL, CATEGORIES } from "@/lib/partners/model";
 import ProductBoard from "@/components/partners/ProductBoard";
 import AdminTop from "@/app/admin/AdminTop";
 import { PageHead } from "@/app/admin/SubNav";
@@ -20,7 +20,7 @@ export default async function AdminCatalog({ searchParams }: { searchParams: SP 
   const { brands, products } = applyFilter(brandsAll, productsAll, f);
   const activeBrands = brandsAll.filter((b) => b.active && (!f.category || b.category === f.category));
   const catCount = (key?: string) => applyFilter(brandsAll, productsAll, { ...f, category: key as typeof f.category, brand: undefined }).products.length;
-  const filtered = Boolean(f.category || f.brand || f.avail || f.q);
+  const filtered = Boolean(f.category || f.brand || f.support || f.q);
 
   return (
     <>
@@ -29,7 +29,7 @@ export default async function AdminCatalog({ searchParams }: { searchParams: SP 
         <PageHead
           crumb="티오(TO)"
           title="게시 리스트·PDF"
-          desc="지금 승인된 티오 대여·협찬 제품이에요. 크리에이터에게 보낼 리스트는 '인쇄/PDF로 보기'에서 만들어요."
+          desc="지금 승인된 티오 공동구매 제품이에요. 크리에이터에게 보낼 리스트는 '인쇄/PDF로 보기'에서 만들어요."
           actions={<a className="a-btn" href={`/to/catalog/print${filterQuery(f)}`}>인쇄/PDF로 보기</a>}
         />
         <nav className="a-tabs" aria-label="분류">
@@ -50,10 +50,10 @@ export default async function AdminCatalog({ searchParams }: { searchParams: SP 
               <option key={b.id} value={b.id}>{b.name_ko}</option>
             ))}
           </select>
-          <select className="a-select" name="avail" defaultValue={f.avail ?? ""} aria-label="협찬·대여">
-            <option value="">협찬·대여 전체</option>
-            <option value="sponsor">협찬 가능만</option>
-            <option value="rental">대여 가능만</option>
+          <select className="a-select" name="support" defaultValue={f.support ?? ""} aria-label="제품 지원">
+            <option value="">제품 지원 전체</option>
+            {SUPPORTS.map((o) => <option key={o} value={o}>{SUPPORT_LABEL[o]}</option>)}
+            <option value="none">미정</option>
           </select>
           <input className="a-input" type="search" name="q" defaultValue={f.q ?? ""} placeholder="제품명·브랜드·일련번호·특징" aria-label="검색" />
           <button className="a-btn is-ghost" type="submit">적용</button>
