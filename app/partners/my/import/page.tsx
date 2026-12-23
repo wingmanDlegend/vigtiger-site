@@ -4,8 +4,9 @@ import { getBrand, listReadyImports } from "@/lib/partners/db";
 import { fmtDate } from "@/lib/partners/model";
 import PTop, { PHead } from "../../PTop";
 import { KEEP_DAYS } from "@/lib/partners/proposal/types";
-import Discard from "./Discard";
-import UploadBox from "./UploadBox";
+import Discard from "@/components/partners/import/Discard";
+import UploadBox from "@/components/partners/import/UploadBox";
+import { analyzeImportAction, discardImportAction, prepareImportAction } from "./actions";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
@@ -32,13 +33,13 @@ export default async function ImportPage() {
                     </span>
                     <span className="pu-go">이어서 하기 →</span>
                   </a>
-                  <Discard id={i.id} />
+                  <Discard discard={discardImportAction.bind(null, i.id)} />
                 </li>
               ))}
             </ul>
           </section>
         )}
-        <UploadBox />
+        <UploadBox prepare={prepareImportAction} analyze={analyzeImportAction} base="/my/import" direct="/my/new" />
       </main>
     </>
   );

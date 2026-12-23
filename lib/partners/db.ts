@@ -225,15 +225,25 @@ export async function insertImport(row: Record<string, unknown>) {
 }
 export async function getImport(brandId: string, id: string) {
   if (!isUuid(id)) return null;
-  const rows = await rest<ProductImport[]>(`to_product_imports?id=eq.${id}&brand_id=eq.${brandId}&select=*`);
+  const rows = await rest<ProductImport[]>(`to_product_imports?id=eq.${id}&brand_id=eq.${brandId}&by_admin=is.false&select=*`);
   return rows[0] ?? null;
 }
+/** 직원이 올린 제안서 (관리 사이트) */
+export async function getAdminImport(id: string) {
+  if (!isUuid(id)) return null;
+  const rows = await rest<ProductImport[]>(`to_product_imports?id=eq.${id}&by_admin=is.true&select=*`);
+  return rows[0] ?? null;
+}
+export async function listAdminReadyImports(sinceIso: string) {
+  return rest<ProductImport[]>(`to_product_imports?by_admin=is.true&status=eq.ready&created_at=gte.${enc(sinceIso)}&select=*&order=updated_at.desc&limit=100`);
+}
+export const countAdminImports = (sinceIso: string) => countWhere("to_product_imports", `by_admin=is.true&created_at=gte.${enc(sinceIso)}`);
 export async function listImports(brandId: string, sinceIso: string) {
   return rest<ProductImport[]>(`to_product_imports?brand_id=eq.${brandId}&created_at=gte.${enc(sinceIso)}&select=*&order=created_at.desc&limit=50`);
 }
 /** 등록 요청 전인 분석 결과 수 (제품 관리 안내용) */
 export async function listReadyImports(brandId: string, sinceIso: string) {
-  return rest<ProductImport[]>(`to_product_imports?brand_id=eq.${brandId}&status=eq.ready&created_at=gte.${enc(sinceIso)}&select=*&order=updated_at.desc&limit=50`);
+  return rest<ProductImport[]>(`to_product_imports?brand_id=eq.${brandId}&by_admin=is.false&status=eq.ready&created_at=gte.${enc(sinceIso)}&select=*&order=updated_at.desc&limit=50`);
 }
 /** 지금 상태가 from일 때만 바꿈 (두 번 눌러도 한 번만). 아니면 null */
 export async function moveImport(id: string, from: ProductImport["status"], row: Record<string, unknown>) {

@@ -7,7 +7,7 @@ import type { ImportItem, ImportResult, ImportWarning } from "./types";
 
 // 상품 제안서 → 제품별 등록 초안. AI는 값만 뽑고, 등록은 담당자가 확인한 뒤에 함
 
-const MAX_PRODUCTS = 40;
+const MAX_PRODUCTS = 120;
 const S = (description: string) => ({ type: "string", description });
 const ITEM = {
   type: "object",
@@ -82,7 +82,19 @@ const SYSTEM = `당신은 크리에이터 제품 체험·공동구매 서비스 
 const s = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/\r/g, "").trim().slice(0, max) : "");
 const digits = (v: unknown) => s(v, 30).replace(/[^\d]/g, "").slice(0, 10);
 
-export async function analyzeProposal(args: { files: { name: string; bytes: Uint8Array }[]; brandName: string; sections: string[]; products: ToProduct[] }): Promise<ImportResult> {
+/** 나눠 읽은 부분에 같은 제품이 또 나오면 하나로 합침 (먼저 나온 값을 두고 빈칸만 채움) */
+function mergeSame(list: Record<string, unknown>[]) {
+  const by = new Map<string, Record<string, unknown>>();
+  for (const [i, r] of list.entries()) {
+    const key = s(r.name, 120).toLowerCase().replace(/[^\p{L}\p{N}]/gu, "") || `#${i}`;
+    const a = by.get(key);
+    if (!a) { by.set(key, { ...r }); continue; }
+    for (const [k, v] of Object.entries(r)) if (k !== "warnings" && (a[k] === "" || a[k] === "unknown") && v) a[k] = v;
+  }
+  return [...by.values()];
+}
+
+export async function analyzeProposal(args: { files: { name: string; bytes: Uint8Array }[]; brandName: string; sections: string[]; products: ToProduct[]; /** 브랜드가 요청해 둔 수정값은 섞지 않음 (직원이 올릴 때) */ plainBase?: boolean }): Promise<ImportResult> {
   const read = await readFiles(args.files);
   const known = args.products.slice(0, 200);
   const intro: ContentBlock = {
@@ -95,8 +107,19 @@ ${known.map((p, i) => `E${i + 1} | ${p.name} | ${(p.feature ?? "").replace(/\s+/
 
 아래 첨부 자료에서 제품을 모두 뽑아 주세요. 사진은 [사진 M번호]로 구분돼 있어요.`,
   };
-  const { data } = await callClaude(SYSTEM, [intro, ...read.blocks], SCHEMA, 32000, 260_000);
-  const raws = (Array.isArray(data.products) ? data.products : []).slice(0, MAX_PRODUCTS) as Record<string, unknown>[];
+  // 긴 자료는 나눠서 동시에 읽고 합침. 일부만 실패하면 읽은 데까지 보여 줌
+  const parts = read.parts.length ? read.parts : [{ label: "", blocks: [] as ContentBlock[] }];
+  const answers = await Promise.allSettled(
+    parts.map((p, i) =>
+      callClaude(SYSTEM, [intro, ...read.common, ...(parts.length > 1 ? [{ type: "text" as const, text: `자료가 길어 ${parts.length}부분으로 나눴어요. 이번은 ${i + 1}번째 부분(${p.label})이에요. 이 부분에 나온 제품만 뽑아 주세요.` }] : []), ...p.blocks], SCHEMA, 32000, 240_000),
+    ),
+  );
+  const bad = answers.flatMap((a, i) => (a.status === "rejected" ? [{ label: parts[i].label, reason: a.reason as unknown }] : []));
+  for (const b of bad) console.error("[proposal] 부분 분석 실패", b.label, b.reason);
+  if (bad.length === parts.length) throw bad[0].reason;
+  const datas = answers.flatMap((a) => (a.status === "fulfilled" ? [a.value.data] : []));
+  const note = [read.note, bad.length ? `다음 부분은 읽지 못했어요: ${bad.map((b) => b.label).join(", ")}. 그 부분만 다시 올려 주세요.` : "", ...new Set(datas.map((d) => s(d.note, 400)))].filter(Boolean).join(" ").slice(0, 1200);
+  const raws = mergeSame(datas.flatMap((d) => (Array.isArray(d.products) ? (d.products as Record<string, unknown>[]) : []))).slice(0, MAX_PRODUCTS);
 
   const plain = read.text.replace(/[,\s]/g, "");
   const usedExisting = new Set<string>();
@@ -151,7 +174,7 @@ ${known.map((p, i) => `E${i + 1} | ${p.name} | ${(p.feature ?? "").replace(/\s+/
     let existing: ImportItem["existing"] = null;
     if (p && !usedExisting.has(p.id)) {
       usedExisting.add(p.id);
-      const base: ProductDraft = { ...productToDraft(p), ...(p.pending_changes ?? {}) };
+      const base: ProductDraft = { ...productToDraft(p), ...(args.plainBase ? {} : p.pending_changes ?? {}) };
       const merged: ProductDraft = { ...base };
       if (fresh.feature) merged.feature = fresh.feature;
       for (const k of ["list_price", "online_price", "groupbuy_price", "commission_rate"] as const) if (fresh[k] !== null) merged[k] = fresh[k];
@@ -168,5 +191,5 @@ ${known.map((p, i) => `E${i + 1} | ${p.name} | ${(p.feature ?? "").replace(/\s+/
     items.push({ key: `p${i + 1}`, fresh, existing, warnings });
   }
   if (!items.length) throw new FileError("제안서에서 제품을 찾지 못했어요. 제품명과 가격이 있는 자료인지 확인해 주세요.");
-  return { items, note: s(data.note, 400) };
+  return { items, note };
 }

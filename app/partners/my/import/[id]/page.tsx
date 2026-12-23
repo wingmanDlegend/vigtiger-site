@@ -3,7 +3,8 @@ import { notFound, redirect } from "next/navigation";
 import { requireBrand } from "@/lib/partners/auth";
 import { getBrand, getImport } from "@/lib/partners/db";
 import PTop, { PHead } from "../../../PTop";
-import ImportReview from "./ImportReview";
+import ImportReview from "@/components/partners/import/ImportReview";
+import { submitImportAction } from "../actions";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "제안서 분석 결과" };
@@ -25,7 +26,7 @@ export default async function ImportResultPage({ params }: { params: Promise<{ i
           <p>세부 정보가 틀릴 수 있으니 저장하거나 승인을 요청하기 전에 확인해 주세요. 틀린 내용이 있으면 제품마다 있는 <b>내용 고치기</b> 버튼을 눌러 수정하면 돼요.</p>
         </div>
         {imp.result.note && <p className="a-note" role="note">{imp.result.note}</p>}
-        <ImportReview id={imp.id} items={imp.result.items} saved={imp.result.saved} />
+        <ImportReview submit={submitImportAction.bind(null, imp.id)} back="/my" items={imp.result.items} saved={imp.result.saved} />
       </main>
     </>
   );

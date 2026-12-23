@@ -30,6 +30,8 @@ import {
   type UpdateCheck,
 } from "@/lib/partners/model";
 import { TO_SITE_TAG } from "@/lib/tosite/data";
+import { approveBrandAction, approveProductAction, approveVisibilityAction } from "../actions";
+import type { BulkTarget } from "./bulk";
 
 // 우리가 올린 제품 수정안 — 직원이 올리고, 상품 담당자가 값을 확인한 항목만 골라 반영
 export type UpdateResult = { ok: boolean; message: string; errors?: string[]; finished?: boolean };
@@ -231,4 +233,65 @@ export async function saveNewProductAction(
   } catch (e) {
     return fail(e);
   }
+}
+
+/** 승인 대기에서 고른 요청을 한 번에 승인. 화면에서 본 뒤 바뀐 것은 건너뛰고, 확인할 점이 남은 항목은 반영하지 않음 */
+export async function bulkApproveAction(targets: BulkTarget[]): Promise<UpdateResult> {
+  await requireAdmin();
+  if (!Array.isArray(targets) || !targets.length) return { ok: false, message: "승인할 요청을 골라 주세요." };
+  if (targets.length > 100) return { ok: false, message: "한 번에 100개까지 승인할 수 있어요." };
+  let done = 0;
+  let part = 0;
+  let held = 0;
+  const changed: string[] = [];
+  const failed: string[] = [];
+  for (const t of targets) {
+    const name = String(t.name ?? "").slice(0, 80);
+    const id = String(t.id);
+    try {
+      if (t.kind === "product") {
+        const p = await getProduct(id);
+        if (!p || p.updated_at !== t.seen) { changed.push(name); continue; }
+        const r = await approveProductAction(id);
+        if (!r.ok) { failed.push(name); continue; }
+        if (p.status === "pending" && !p.delete_requested) {
+          // 새 제품에 딸린 확인할 점: 다 확인했으면 함께 끝냄, 남았으면 정보 수정에 남김
+          const memo = (await listProductUpdates({ productId: id, status: "pending" }))[0];
+          if (memo?.checks.some((c) => !c.done)) part++;
+          else if (memo) await patchProductUpdateIfSame(memo.id, memo.updated_at, { changes: {}, status: "done", decided_at: new Date().toISOString() });
+        }
+        done++;
+      } else if (t.kind === "update") {
+        const u = await getProductUpdate(id);
+        const p = u && (await getProduct(u.product_id));
+        if (!u || !p || u.status !== "pending" || u.updated_at !== t.seen) { changed.push(name); continue; }
+        const open = u.checks.filter((c) => !c.done);
+        const apply = Object.keys(u.changes).filter((k) => !open.some((c) => c.field === k));
+        if (!apply.length && open.length) { held++; continue; }
+        const r = await saveUpdateAction(id, { values: u.changes, checks: u.checks, apply, seenUpdate: u.updated_at, seenProduct: p.updated_at });
+        if (!r.ok) { failed.push(name); continue; }
+        done++;
+        if (!r.finished) part++;
+      } else {
+        const b = await getBrand(id);
+        const at = t.kind === "visibility" ? b?.visibility_requested_at : b?.change_requested_at;
+        if (!b || at !== t.seen) { changed.push(name); continue; }
+        const r = await (t.kind === "visibility" ? approveVisibilityAction(id) : approveBrandAction(id));
+        if (r.ok) done++; else failed.push(name);
+      }
+    } catch (e) {
+      console.error("[review] bulk", t.kind, id, e);
+      failed.push(name);
+    }
+  }
+  refresh();
+  const few = (l: string[]) => `${l.slice(0, 3).join(", ")}${l.length > 3 ? ` 외 ${l.length - 3}개` : ""}`;
+  const message = [
+    done ? `${done}건을 승인했어요.` : "",
+    part ? `그중 ${part}건은 확인할 점이 남아 정보 수정에 남겨 뒀어요.` : "",
+    held ? `${held}건은 확인할 점을 먼저 봐야 해서 승인하지 않았어요.` : "",
+    changed.length ? `그사이 바뀐 요청은 건너뛰었어요: ${few(changed)}.` : "",
+    failed.length ? `승인하지 못한 요청이 있어요: ${few(failed)}. 확인하기에서 봐 주세요.` : "",
+  ].filter(Boolean).join(" ");
+  return { ok: done > 0, message };
 }

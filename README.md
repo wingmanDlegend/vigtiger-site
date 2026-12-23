@@ -280,3 +280,11 @@ Vercel 프로젝트 → Settings → Domains 에서 `vigtiger.com`, `www.vigtige
 - '저장만 하기'(제안서 결과 화면·직접 등록 화면): 새 제품을 `to_products.status = 'draft'`로 저장. 파트너스 제품 관리의 '저장됨' 단계에 보이고, 제품별 또는 한 번에 승인 요청. `listProducts`는 기본으로 draft를 빼므로 관리 사이트·티오에는 보이지 않음(브랜드 화면만 `drafts: true`). 딸린 확인할 점은 `to_product_updates.status = 'draft'`였다가 요청하면 `pending`.
 - 이미 게시된 제품의 수정은 저장만 하면 분석 결과(`result.saved`)에 남고 '이어서 하기'로 보임.
 - 제품 관리의 진행 단계(`STAGES`·`stageOf`): 저장됨 → 담당자 승인 요청 → 담당자 승인 → TO 서비스 노출. 노출은 승인 + 제품 'TO 노출' 켜짐 + 브랜드 노출일 때. 반려·숨김은 단계 밖.
+
+## 상품 제안서 AI 분석 (파트너스·관리 사이트 공용)
+
+- 처리: `lib/partners/proposal/run.ts`(올리기·분석), 화면: `components/partners/import/`. 관리 사이트는 `/to/updates/import`에서 브랜드를 고르고 올리며, 결과는 승인 대기로 들어감 (`to_product_imports.by_admin = true`, 브랜드 화면에는 안 보임).
+- 큰 파일: 모두 합쳐 20MB가 넘거나 50쪽이 넘는 PDF는 `lib/partners/proposal/shrink.ts`가 브라우저에서 줄여 올림. PDF는 쪽 그림·글·사진을 담은 `.pack`(zip), 오피스 파일은 글과 작은 사진만. 원본은 500MB까지.
+- 긴 PDF는 40쪽씩 나눠 동시에 분석하고 같은 제품은 합침 (앞 120쪽까지).
+- `public/pdfjs`는 `pdfjs-dist`의 legacy 빌드 복사본. 버전을 올리면 함께 다시 복사해야 함 (`pdf.min.mjs`, `pdf.worker.min.mjs`, `cmaps`, `standard_fonts`, `iccs`, `wasm`).
+- 승인 대기 여러 개 승인: `bulkApproveAction` (`app/admin/to/updates/actions.ts`). 화면에서 본 뒤 바뀐 요청은 건너뛰고, 확인할 점이 걸린 항목은 반영하지 않음.

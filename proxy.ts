@@ -13,7 +13,7 @@ const MAIN = /^(www\.)?vigtiger\.(com|co\.kr)$/;
 
 function rewrite(req: NextRequest, base: string, home: string) {
   const { pathname } = req.nextUrl;
-  if (pathname.startsWith("/partners-seed/")) return NextResponse.next();
+  if (pathname.startsWith("/partners-seed/") || pathname.startsWith("/pdfjs/")) return NextResponse.next();
   const url = req.nextUrl.clone();
   url.pathname = pathname === "/" ? home : `${base}${pathname}`;
   return NextResponse.rewrite(url);

@@ -5,7 +5,8 @@ import { CATEGORY_LABEL, PRODUCT_FIELDS, STAGES, fieldText, fmtDate, fmtDay, sta
 import PTop, { PHead } from "../PTop";
 import { RequestTags, StageBar, Thumb } from "@/components/partners/ui";
 import { KEEP_DAYS } from "@/lib/partners/proposal/types";
-import Bulk, { BulkAll, BulkCheck } from "./Bulk";
+import { BulkAll, BulkCheck } from "@/components/partners/BulkSelect";
+import Bulk from "./Bulk";
 import RequestAll from "./RequestAll";
 import RowActions from "./RowActions";
 import VisToggle from "./VisToggle";

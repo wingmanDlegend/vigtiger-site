@@ -4,15 +4,22 @@ import { useState, useTransition } from "react";
 import { Editor, FieldTag, type Key } from "@/components/partners/FieldEditor";
 import { Thumb } from "@/components/partners/ui";
 import { PRODUCT_FIELDS, fieldLabel, fieldText, type ProductDraft } from "@/lib/partners/model";
-import type { ImportItem, ImportSaved } from "@/lib/partners/proposal/types";
-import { submitImportAction } from "../actions";
+import type { Fail, ImportItem, ImportSaved, PickInput } from "@/lib/partners/proposal/types";
 
 type Mode = "new" | "update";
 type State = { on: boolean; open: boolean; mode: Mode; values: Record<Mode, ProductDraft> };
 const SHOW: Key[] = ["feature", "sponsor", "rental", "list_price", "online_price", "groupbuy_price", "commission_rate", "gift", "extra_note"];
 
 /** 분석 결과 확인 — 제품마다 고치고, 고른 제품만 한 번에 등록·수정 요청 */
-export default function ImportReview({ id, items, saved }: { id: string; items: ImportItem[]; saved?: ImportSaved }) {
+type Props = {
+  submit: (picks: PickInput[], visible: boolean, later: boolean) => Promise<Fail>;
+  back: string;
+  items: ImportItem[];
+  saved?: ImportSaved;
+  /** 관리 사이트: 저장은 고르고 고친 상태를 그대로 남김 (제품 목록에는 넣지 않음) */
+  save?: (picks: ImportSaved["picks"], visible: boolean) => Promise<Fail>;
+};
+export default function ImportReview({ submit: send, back, items, saved, save }: Props) {
   const [st, setSt] = useState<Record<string, State>>(() =>
     Object.fromEntries(items.map((i) => [i.key, { on: true, mode: i.existing ? "update" : "new", values: { new: i.fresh, update: i.existing?.merged ?? i.fresh }, ...saved?.picks[i.key], open: false }])),
   );
@@ -27,7 +34,8 @@ export default function ImportReview({ id, items, saved }: { id: string; items: 
   const submit = (later: boolean) =>
     start(async () => {
       setMsg(null);
-      setMsg(await submitImportAction(id, on.map((i) => ({ key: i.key, mode: st[i.key].mode, values: st[i.key].values[st[i.key].mode] })), visible, later));
+      if (later && save) return setMsg(await save(Object.fromEntries(items.map((i) => [i.key, { on: st[i.key].on, mode: st[i.key].mode, values: st[i.key].values }])), visible));
+      setMsg(await send(on.map((i) => ({ key: i.key, mode: st[i.key].mode, values: st[i.key].values[st[i.key].mode] })), visible, later));
     });
 
   // 제안서에 협찬·대여가 없던 새 제품 — 한 번에 정하기
@@ -113,9 +121,9 @@ export default function ImportReview({ id, items, saved }: { id: string; items: 
         </label>
       )}
       <div className="gb-actions pu-bar">
-        <button type="button" className="a-btn" disabled={pending || !on.length} onClick={() => submit(false)}>{pending ? "요청 중…" : on.length ? `${label} 담당자 승인 요청` : "제품을 골라 주세요"}</button>
-        <button type="button" className="a-btn is-ghost" disabled={pending || !on.length} onClick={() => submit(true)}>저장만 하기</button>
-        <a className="a-btn is-ghost" href="/my">저장하지 않고 돌아가기</a>
+        <button type="button" className="a-btn" disabled={pending || !on.length} onClick={() => submit(false)}>{pending ? save ? "올리는 중…" : "요청 중…" : on.length ? save ? `${label} 승인 대기에 올리기` : `${label} 담당자 승인 요청` : "제품을 골라 주세요"}</button>
+        <button type="button" className="a-btn is-ghost" disabled={pending || (!save && !on.length)} onClick={() => submit(true)}>저장만 하기</button>
+        <a className="a-btn is-ghost" href={back}>저장하지 않고 돌아가기</a>
         {msg && (
           <div className="a-error" role="alert">
             {msg.message}
