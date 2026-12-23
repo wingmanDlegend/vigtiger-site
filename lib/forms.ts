@@ -10,7 +10,7 @@ export const FORM_TYPES: SiteFormType[] = ["creator", "advertiser", "partner"];
 export const APP_TYPES: FormType[] = ["creator", "advertiser", "partner", "to"];
 
 type L = Record<Lang, string>;
-export type Option = { value: string; label: L };
+export type Option = { value: string; label: L; /** 신청서에서는 뺐지만 예전 신청 내역에 이름을 보여 주려고 남겨 둠 */ retired?: boolean };
 export type Field = {
   key: string;
   kind: "text" | "url" | "select" | "checkboxes" | "radio";
@@ -227,7 +227,7 @@ FORMS.to = {
         { value: "shorts", label: { ko: "쇼츠·릴스", en: "Shorts / Reels" } },
         { value: "live", label: { ko: "라이브", en: "Live" } },
         { value: "post", label: { ko: "블로그·인스타 게시물", en: "Blog / Instagram post" } },
-        { value: "groupbuy", label: { ko: "공동구매 연계", en: "Group-buy" } },
+        { value: "groupbuy", label: { ko: "공동구매 연계", en: "Group-buy" }, retired: true },
       ],
     },
   ],

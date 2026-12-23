@@ -363,7 +363,7 @@ function FieldInput({ field: f, req }: { field: Field; req: React.ReactNode }) {
           {f.required && req}
         </legend>
         <div className="choices" style={{ marginTop: 8 }}>
-          {f.options!.map((o, i) => (
+          {f.options!.filter((o) => !o.retired).map((o, i) => (
             <label className="choice" key={o.value}>
               <input type={f.kind === "radio" ? "radio" : "checkbox"} name={f.key} value={o.value} required={f.kind === "radio" && f.required && i === 0} />
               {o.label.ko}

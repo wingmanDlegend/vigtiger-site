@@ -270,7 +270,6 @@ export function renderMail(d: MailDoc): string {
 
   <tr><td style="padding:0 20px 28px;font-family:${FONT};font-size:13px;line-height:1.7;color:${C.muted};word-break:keep-all;">
     ${esc(F.company)} · ${esc(F.email)} · ${esc(F.phone)}<br>${esc(F.address)}<br>
-    이 메일은 티오(TO) 서비스 소식 수신에 동의하신 분께 발송됩니다.<br>
     <a href="$%unsubscribe%$" target="_blank" style="color:${C.muted};text-decoration:underline;">수신거부</a>&nbsp;&nbsp;<a href="$%unsubscribe%$" target="_blank" style="color:${C.muted};text-decoration:underline;">Unsubscribe</a>
   </td></tr>
 
