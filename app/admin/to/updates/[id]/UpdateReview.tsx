@@ -75,6 +75,8 @@ export default function UpdateReview({ update, before, productUpdatedAt, serial,
   const after = { ...before, ...Object.fromEntries(apply.map((k) => [k, values[k]])) } as ProductDraft;
   const publicChange = (["name", "feature", "image_url", "product_url", "note", "sponsor", "rental", "section"] as Key[]).some((k) => (after[k] ?? "") !== (before[k] ?? ""));
   const partial = apply.length < rows.length;
+  // 값이나 확인 표시를 고쳤을 때만 저장 버튼을 보여 줌 (승인은 하지 않음)
+  const dirty = JSON.stringify([values, checks]) !== JSON.stringify([update.changes, update.checks]);
 
   const run = (fn: () => Promise<UpdateResult>) =>
     start(async () => {
@@ -172,7 +174,8 @@ export default function UpdateReview({ update, before, productUpdatedAt, serial,
           <>
             <button type="button" className="a-btn" disabled={pending || apply.length === 0} onClick={() => save(apply)}>{pending ? "처리 중…" : partial ? `고른 ${apply.length}개만 승인` : live && publicChange ? "승인 · 새 정보로 노출" : "승인 · 정보 바꾸기"}</button>
             <button type="button" className="a-btn is-ghost" disabled={pending} onClick={() => setClosing(true)}>{update.applied.length ? "나머지 반려" : live ? "반려 · 기존 정보 계속 노출" : "반려 · 기존 정보 유지"}</button>
-            <button type="button" className="p-link" disabled={pending} onClick={() => save([])}>{rows.length === 0 ? "확인 마침" : "승인 없이 저장만"}</button>
+            {dirty && <button type="button" className="a-btn is-ghost" disabled={pending} onClick={() => save([])}>고친 내용 저장</button>}
+            <a className="a-btn is-ghost" href="/to/review">변경 없이 리스트로 돌아가기</a>
           </>
         ) : (
           <div className="p-reject">
