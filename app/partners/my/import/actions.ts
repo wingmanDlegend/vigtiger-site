@@ -10,7 +10,7 @@ import { notifyPartners } from "@/lib/partners/storage";
 import { analyzeProposal } from "@/lib/partners/proposal/analyze";
 import { download, removeFiles, signUpload } from "@/lib/partners/proposal/files";
 import { FileError } from "@/lib/partners/proposal/read";
-import { DAILY_LIMIT, FILE_EXTS, MAX_FILES, MAX_TOTAL_BYTES, fileExt } from "@/lib/partners/proposal/types";
+import { DAILY_LIMIT, FILE_EXTS, MAX_FILES, MAX_TOTAL_BYTES, fileExt, type ImportPick } from "@/lib/partners/proposal/types";
 
 // 상품 제안서로 제품 등록: 1) 올릴 주소 받기 → 2) 분석 → 3) 담당자가 확인한 제품만 등록·수정 요청
 type Fail = { ok: false; message: string; errors?: string[] };
@@ -83,6 +83,43 @@ export async function analyzeImportAction(id: string): Promise<{ ok: true } | Fa
   }
 }
 
+/** 고친 내용을 저장만 하고 등록 요청은 나중에 */
+export async function saveImportAction(id: string, picks: Record<string, ImportPick>, visible: boolean): Promise<Fail> {
+  const s = await session();
+  try {
+    const imp = await getImport(s.brandId, id);
+    if (!imp?.result || imp.status !== "ready") return fail("이미 등록을 요청했거나 지운 제안서예요.");
+    // 아직 덜 채운 값도 저장할 수 있게, 잘못된 값만 비우고 받음
+    const tidy = (raw: unknown) => {
+      const { value } = cleanProduct((raw ?? {}) as Record<string, unknown>);
+      for (const k of ["list_price", "online_price", "groupbuy_price", "commission_rate"] as const) if (Number.isNaN(value[k])) value[k] = null;
+      return value;
+    };
+    const out: Record<string, ImportPick> = {};
+    for (const i of imp.result.items) {
+      const p = picks?.[i.key];
+      if (p) out[i.key] = { on: p.on === true, mode: p.mode === "update" && i.existing ? "update" : "new", values: { new: tidy(p.values?.new), update: tidy(p.values?.update) } };
+    }
+    if (!(await moveImport(id, "ready", { result: { ...imp.result, saved: { at: new Date().toISOString(), visible: visible !== false, picks: out } } }))) return fail("이미 등록을 요청한 제안서예요.");
+  } catch (e) {
+    console.error("[proposal] save", e);
+    return fail("저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.");
+  }
+  refresh();
+  redirect("/my?sent=saved");
+}
+
+export async function discardImportAction(id: string): Promise<{ ok: true } | Fail> {
+  const s = await session();
+  try {
+    if (!(await getImport(s.brandId, id)) || !(await moveImport(id, "ready", { status: "discarded" }))) return fail("이미 처리한 제안서예요.");
+  } catch {
+    return fail("지우지 못했어요. 잠시 뒤 다시 시도해 주세요.");
+  }
+  refresh();
+  return { ok: true };
+}
+
 export async function submitImportAction(
   id: string,
   picks: { key: string; mode: "new" | "update"; values: Record<string, unknown> }[],
@@ -112,10 +149,16 @@ export async function submitImportAction(
         const p = await getProduct(item.existing.id);
         if (!p || p.brand_id !== s.brandId || p.delete_requested) errors.push(`${item.existing.name}: 지금은 수정할 수 없는 제품이에요.`);
         else {
-          const keys = diffKeys(productToDraft(p), value);
+          // 담당자가 이 화면에서 바꾼 항목만 — 저장해 둔 사이 제품이 따로 바뀌었어도 되돌리지 않음
+          const now = diffKeys(productToDraft(p), value);
+          const keys = diffKeys(item.existing.before, value).filter((k) => now.includes(k));
           if (keys.length) edits.push({ p, value, keys });
         }
-      } else news.push({ value, warnings: item.warnings });
+      } else {
+        // 담당자가 이미 고치거나 채운 항목의 확인할 점은 넘기지 않음
+        const touched = (k?: keyof ProductDraft) => !!k && (k === "sponsor" || k === "rental" ? value.sponsor !== item.fresh.sponsor || value.rental !== item.fresh.rental : value[k] !== item.fresh[k]);
+        news.push({ value, warnings: item.warnings.filter((w) => !touched(w.field)) });
+      }
     }
     if (errors.length) return fail("입력 내용을 확인해 주세요.", errors);
     if (!news.length && !edits.length) return fail("지금 정보와 달라진 내용이 없어요.");
@@ -142,7 +185,7 @@ export async function submitImportAction(
     const missed: string[] = [];
     for (const { p, value, keys } of edits) {
       try {
-        if (p.status === "pending" || p.status === "rejected") await patchProduct(p.id, { ...draftToRow(value), status: "pending", reject_reason: null, change_requested_at: now });
+        if (p.status === "pending" || p.status === "rejected") await patchProduct(p.id, { ...draftToRow(Object.fromEntries(keys.map((k) => [k, value[k]]))), status: "pending", reject_reason: null, change_requested_at: now });
         else await patchProduct(p.id, { pending_changes: Object.fromEntries(keys.map((k) => [k, value[k]])), change_requested_at: now, reject_reason: null });
         await logEvent({ ...actorOf(s), action: "change_requested", brand_id: s.brandId, product_id: p.id, detail: { fields: keys, source } });
         edited++;

@@ -2,11 +2,12 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { unzipSync } from "fflate";
 import sharp from "sharp";
+import { extractImages, getDocumentProxy } from "unpdf";
 import type { ContentBlock } from "@/lib/tomail/ai";
 import { fileExt } from "./types";
 
 // 제안서 파일 → AI에게 줄 글·사진
-// - PDF: 그대로 전달 (AI가 글과 그림을 함께 읽음)
+// - PDF: 그대로 전달하고(AI가 글과 그림을 함께 읽음), 안에 든 사진은 따로 꺼내 쪽·높이와 함께 번호를 붙임
 // - 엑셀·PPT·워드: 압축을 풀어 글을 꺼내고, 안에 든 사진은 위치(시트·행, 슬라이드)와 함께 번호를 붙임
 // - 사진 파일: 제품 사진 후보로 번호를 붙임
 
@@ -16,7 +17,8 @@ export class FileError extends Error {}
 export type Picture = { ref: string; where: string; bytes: Uint8Array };
 export type ReadResult = { blocks: ContentBlock[]; pictures: Picture[]; text: string; /** 글자로 다 읽은 자료인지 (값 대조 가능) */ textOnly: boolean };
 
-const MAX_PICTURES = 30;
+const MAX_PICTURES = 40;
+const MAX_PDF_PAGES = 40;
 const MAX_TEXT = 150_000;
 const dec = new TextDecoder();
 const unxml = (s: string) =>
@@ -136,6 +138,42 @@ function readDocx(z: Zip) {
   return { text: unxml(text).replace(/\n(?=\s*\|)/g, "").replace(/\n{3,}/g, "\n\n").trim(), found, media: null, unknown: "" };
 }
 
+/** PDF 안의 사진 (글자를 그림으로 넣은 것·쪽 전체 그림은 뺌). 꺼내지 못해도 분석은 계속함 */
+async function pdfPictures(name: string, bytes: Uint8Array) {
+  const out: { bytes: Uint8Array; where: string; order: number }[] = [];
+  let pdf: Awaited<ReturnType<typeof getDocumentProxy>> | null = null;
+  try {
+    pdf = await getDocumentProxy(bytes.slice()); // 원본 배열은 AI에게도 보내므로 복사본 사용
+    const until = Date.now() + 25_000;
+    for (let n = 1; n <= Math.min(pdf.numPages, MAX_PDF_PAGES) && out.length < MAX_PICTURES && Date.now() < until; n++) {
+      const view = (await pdf.getPage(n)).getViewport({ scale: 1 });
+      for (const im of await extractImages(pdf, n)) {
+        const { width: w, height: h, data: d } = im;
+        if (Math.min(w, h) < 80 || w * h > 40_000_000 || d.length !== w * h * 4) continue;
+        const b = im.bounds;
+        if (b && b.width > view.width * 0.8 && b.height > view.height * 0.6) continue;
+        // 보이는 점이 모두 한 색이면 사진이 아니라 글자·도형
+        let first = -1;
+        let flat = true;
+        for (let i = 0; i < d.length && flat; i += 4) {
+          if (d[i + 3] < 128) continue;
+          const c = (d[i] << 16) | (d[i + 1] << 8) | d[i + 2];
+          if (first < 0) first = c;
+          else if (c !== first) flat = false;
+        }
+        if (flat) continue;
+        const top = b ? Math.max(0, Math.round((1 - (b.y + b.height) / view.height) * 100)) : null;
+        out.push({ bytes: await sharp(d, { raw: { width: w, height: h, channels: 4 } }).png().toBuffer(), where: `${name} · ${n}쪽${top === null ? "" : `, 위에서 ${top}% 높이`}`, order: n });
+      }
+    }
+  } catch (e) {
+    console.error("[proposal] PDF 사진", e);
+  } finally {
+    await pdf?.cleanup().catch(() => null);
+  }
+  return out;
+}
+
 const starts = (b: Uint8Array, ...sig: number[]) => sig.every((x, i) => b[i] === x);
 
 export async function readFiles(files: { name: string; bytes: Uint8Array }[]): Promise<ReadResult> {
@@ -151,6 +189,7 @@ export async function readFiles(files: { name: string; bytes: Uint8Array }[]): P
       if (!dec.decode(b.slice(0, 1024)).includes("%PDF")) throw new FileError(`'${f.name}'은(는) PDF 파일이 아니에요.`);
       pdf = true;
       blocks.push({ type: "text", text: `[첨부 파일: ${f.name}]` }, { type: "document", source: { type: "base64", media_type: "application/pdf", data: Buffer.from(b).toString("base64") } });
+      cands.push(...(await pdfPictures(f.name, b)));
     } else if (["xlsx", "pptx", "docx"].includes(ext)) {
       if (starts(b, 0xd0, 0xcf, 0x11, 0xe0)) throw new FileError(`'${f.name}'에 암호가 걸려 있거나 예전 형식이에요. 암호를 풀고 다시 저장하거나 PDF로 올려 주세요.`);
       if (!starts(b, 0x50, 0x4b)) throw new FileError(`'${f.name}'을(를) 열지 못했어요. PDF로 저장해 올려 주세요.`);

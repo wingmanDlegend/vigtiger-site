@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { requireBrand } from "@/lib/partners/auth";
-import { getBrand, listProducts } from "@/lib/partners/db";
+import { getBrand, listProducts, listReadyImports } from "@/lib/partners/db";
 import { CATEGORY_LABEL, PRODUCT_FIELDS, fieldText, fmtDate, type ProductStatus } from "@/lib/partners/model";
 import PTop, { PHead } from "../PTop";
 import { RequestTags, StatusBadge, Thumb } from "@/components/partners/ui";
+import { KEEP_DAYS } from "@/lib/partners/proposal/types";
 import RowActions from "./RowActions";
 import VisToggle from "./VisToggle";
 
@@ -23,7 +24,11 @@ const FILTERS: { key: string; label: string; test: (p: { status: ProductStatus; 
 export default async function MyProducts({ searchParams }: { searchParams: SP }) {
   const s = await requireBrand();
   const sp = await searchParams;
-  const [brand, all] = await Promise.all([getBrand(s.brandId), listProducts({ brandId: s.brandId })]);
+  const [brand, all, drafts] = await Promise.all([
+    getBrand(s.brandId),
+    listProducts({ brandId: s.brandId }),
+    listReadyImports(s.brandId, new Date(Date.now() - KEEP_DAYS * 86400_000).toISOString()).catch(() => []),
+  ]);
   const f = FILTERS.find((x) => x.key === (sp.status ?? "")) ?? FILTERS[0];
   const rows = all.filter(f.test);
   const waiting = all.filter(FILTERS[1].test).length;
@@ -57,6 +62,12 @@ export default async function MyProducts({ searchParams }: { searchParams: SP })
           </p>
         )}
         {sp.sent === "edit" && <p className="a-saved" role="status">수정을 요청했어요. 승인 전까지는 지금 게시된 내용이 그대로 보여요.</p>}
+        {sp.sent === "saved" && <p className="a-saved" role="status">저장했어요. 아직 등록을 요청하지 않았어요.</p>}
+        {drafts.length > 0 && (
+          <p className="a-note" role="note">
+            등록 요청 전인 상품 제안서가 {drafts.length}건 있어요. <a href={drafts.length === 1 ? `/my/import/${drafts[0].id}` : "/my/import"}>이어서 하기</a>
+          </p>
+        )}
         {rejected > 0 && (
           <p className="a-note" role="note">
             반려된 제품이 {rejected}개 있어요. 반려 사유를 확인하고 고쳐서 다시 요청해 주세요.

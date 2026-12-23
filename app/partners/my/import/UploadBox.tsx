@@ -91,7 +91,7 @@ export default function UploadBox() {
           ))}
         </ul>
       )}
-      <p className="a-sub">PDF 안의 제품 사진은 자동으로 가져오지 못해요. 제품 사진 파일을 함께 올리면 AI가 제품에 맞춰 넣어요. 올린 파일은 AI(클로드) 분석에만 쓰고, 분석이 끝나면 지워요.</p>
+      <p className="a-sub">제안서 안의 제품 사진도 자동으로 가져와요. 더 큰 제품 사진이 있으면 함께 올려 주세요. AI가 제품에 맞춰 넣어요. 올린 파일은 AI(클로드) 분석에만 쓰고, 분석이 끝나면 지워요.</p>
       <div className="gb-actions">
         <button type="button" className="a-btn" disabled={!files.length} onClick={run}>AI로 분석하기</button>
         <a className="a-btn is-ghost" href="/my/new">직접 등록하기</a>

@@ -192,6 +192,10 @@ export async function getImport(brandId: string, id: string) {
 export async function listImports(brandId: string, sinceIso: string) {
   return rest<ProductImport[]>(`to_product_imports?brand_id=eq.${brandId}&created_at=gte.${enc(sinceIso)}&select=*&order=created_at.desc&limit=50`);
 }
+/** 등록 요청 전인 분석 결과 수 (제품 관리 안내용) */
+export async function listReadyImports(brandId: string, sinceIso: string) {
+  return rest<ProductImport[]>(`to_product_imports?brand_id=eq.${brandId}&status=eq.ready&created_at=gte.${enc(sinceIso)}&select=*&order=updated_at.desc&limit=50`);
+}
 /** 지금 상태가 from일 때만 바꿈 (두 번 눌러도 한 번만). 아니면 null */
 export async function moveImport(id: string, from: ProductImport["status"], row: Record<string, unknown>) {
   if (!isUuid(id)) throw new Error("잘못된 ID");

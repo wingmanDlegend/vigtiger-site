@@ -311,3 +311,10 @@
 .pi-sum dt { font-size: 13px; font-weight: 700; color: #666; }
 .pi-sum dt .p-tag { margin-left: 6px; }
 .pi-sum dd { margin: 2px 0 0; overflow-wrap: anywhere; }
+.pi-open { display: flex; flex-wrap: wrap; align-items: center; }
+.pi-open > a { flex: 1 1 260px; }
+.pi-discard { padding: 8px 16px; }
+.pi-discard summary { cursor: pointer; }
+.pi-discard .a-btn { margin-top: 8px; }
+.pi-guide { background: #fff4ef; border: 1px solid #ffd2bd; border-radius: 14px; padding: 16px 20px; word-break: keep-all; }
+.pi-guide p { margin: 4px 0 0; }
