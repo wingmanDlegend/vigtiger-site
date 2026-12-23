@@ -46,8 +46,8 @@ export default async function SystemSettings() {
     { name: "스티비 주소록", use: "티오픽 수신자 추가·수신거부 반영", state: stibee ? "ok" : "need", how: <>{stibeeWhy ? <b className="a-error">{stibeeWhy}</b> : null}{stibeeWhy ? " · " : ""}아래 ‘스티비 연결’ 참고</> },
     { name: "스티비 웹훅", use: "스티비에서 생긴 수신거부를 바로 가져오기", state: webhook ? "ok" : stibee ? "need" : "optional", how: <>아래 ‘스티비 연결’ 3번</> },
     { name: "스티비 성과 조회", use: "티오픽 발송 성공·오픈·클릭 수 자동으로 가져오기", state: statsOk ? "ok" : "optional", how: <>스티비 <b>프로 요금제</b>부터 돼요. 안 되면 티오픽 메일 › 성과에서 숫자를 직접 넣어요.{lastStats?.error ? <> 마지막 조회: {lastStats.error}</> : null}</> },
-    { name: "클로드 API", use: "티오픽 메일 AI 초안·성과 분석", state: has("ANTHROPIC_API_KEY") ? "ok" : "need", how: <><code>ANTHROPIC_API_KEY</code></> },
-    { name: "슬랙 알림", use: "새 신청·티오픽 초안 알림", state: has("SLACK_WEBHOOK_URL") ? "ok" : "optional", how: <><code>SLACK_WEBHOOK_URL</code></> },
+    { name: "클로드 API", use: "티오픽 메일 AI 초안·성과 분석, 파트너스 상품 제안서 분석", state: has("ANTHROPIC_API_KEY") ? "ok" : "need", how: <><code>ANTHROPIC_API_KEY</code></> },
+    { name: "슬랙 알림", use: "새 신청·티오픽 초안·파트너스 승인 요청 알림", state: has("SLACK_WEBHOOK_URL") ? "ok" : "optional", how: <><code>SLACK_WEBHOOK_URL</code></> },
     { name: "자동 실행 보호", use: "자동 실행 주소를 외부에서 부르지 못하게", state: has("CRON_SECRET") ? "ok" : "optional", how: <><code>CRON_SECRET</code> (없으면 버셀 예약 실행인지 확인하는 방식으로 막음)</> },
   ];
 
