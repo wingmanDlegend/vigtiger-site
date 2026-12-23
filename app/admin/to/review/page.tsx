@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { requireAdmin } from "@/lib/partners/auth";
-import { listBrandChangeRequests, listBrands, listProducts, listReviewQueue } from "@/lib/partners/db";
+import { listBrandChangeRequests, listBrands, listProductUpdates, listProducts, listReviewQueue } from "@/lib/partners/db";
 import { PriceTerms } from "@/components/partners/ui";
-import { BRAND_FIELDS, PRODUCT_FIELDS, PRICE_KEYS, fieldText, brandToProfile, fmtDate, productToDraft, type BrandProfile, type ProductDraft } from "@/lib/partners/model";
+import { BRAND_FIELDS, PRODUCT_FIELDS, PRICE_KEYS, UPDATE_STATUS_LABEL, fieldLabel, fieldText, brandToProfile, fmtDate, productToDraft, type BrandProfile, type ProductDraft } from "@/lib/partners/model";
 import AdminTop from "@/app/admin/AdminTop";
 import { PageHead as PHead } from "@/app/admin/SubNav";
-import { CatalogCell } from "@/components/partners/ui";
+import { CatalogCell, Thumb } from "@/components/partners/ui";
 import ReviewActions from "./ReviewActions";
 
 export const dynamic = "force-dynamic";
@@ -37,19 +37,33 @@ function Value({ k, v }: { k: string; v: unknown }) {
   return <span className="p-pre">{show(v)}</span>;
 }
 
-export default async function ReviewPage({ searchParams }: { searchParams: Promise<{ done?: string }> }) {
+export default async function ReviewPage({ searchParams }: { searchParams: Promise<{ done?: string; tab?: string }> }) {
   const s = await requireAdmin();
-  const done = (await searchParams).done?.slice(0, 200);
-  const [queue, brandReq, brands] = await Promise.all([listReviewQueue(), listBrandChangeRequests(), listBrands()]);
+  const sp = await searchParams;
+  const done = sp.done?.slice(0, 200);
+  const tab = (["new", "edit", "etc", "done"] as const).find((t) => t === sp.tab) ?? "all";
+  const [queueAll, brandReqAll, brands, updatesAll, closed, products] = await Promise.all([
+    listReviewQueue(),
+    listBrandChangeRequests(),
+    listBrands(),
+    listProductUpdates({ status: "pending" }),
+    tab === "done" ? listProductUpdates({ status: "done,dismissed", limit: 100 }) : Promise.resolve([]),
+    listProducts(),
+  ]);
+  const kind = (p: (typeof queueAll)[number]) => (p.delete_requested ? "delete" : p.status === "pending" ? "new" : "edit");
+  const queue = queueAll.filter((p) => tab === "all" || (tab === "etc" ? kind(p) === "delete" : kind(p) === tab));
+  const brandReq = tab === "all" || tab === "etc" ? brandReqAll : [];
+  const updates = tab === "done" ? closed : tab === "all" || tab === "edit" ? updatesAll : [];
+  const pmap = new Map(products.map((p) => [p.id, p]));
+  const n = { new: queueAll.filter((p) => kind(p) === "new").length, edit: queueAll.filter((p) => kind(p) === "edit").length + updatesAll.length, etc: queueAll.filter((p) => kind(p) === "delete").length + brandReqAll.length };
+  const TABS = [["all", "전체", n.new + n.edit + n.etc], ["new", "새 제품", n.new], ["edit", "정보 수정", n.edit], ["etc", "삭제·브랜드", n.etc], ["done", "처리한 수정안", null]] as const;
   const bmap = new Map(brands.map((b) => [b.id, b]));
   const visBrands = brandReq.filter((b) => b.visibility_request).map((b) => b.id);
   const liveCount = new Map<string, number>();
   if (visBrands.length) {
-    const ps = await listProducts({ status: "approved" });
-    for (const p of ps) if (p.to_visible !== false && visBrands.includes(p.brand_id)) liveCount.set(p.brand_id, (liveCount.get(p.brand_id) ?? 0) + 1);
+    for (const p of products) if (p.status === "approved" && p.to_visible !== false && visBrands.includes(p.brand_id)) liveCount.set(p.brand_id, (liveCount.get(p.brand_id) ?? 0) + 1);
   }
-  const kind = (p: (typeof queue)[number]) => (p.delete_requested ? "delete" : p.status === "pending" ? "new" : "edit");
-  const KIND = { new: { label: "새 제품", cls: "is-new" }, edit: { label: "수정 요청", cls: "is-edit" }, delete: { label: "삭제 요청", cls: "is-del" } } as const;
+  const KIND = { new: { label: "새 제품", cls: "is-new" }, edit: { label: "정보 수정", cls: "is-edit" }, delete: { label: "삭제 요청", cls: "is-del" } } as const;
 
   return (
     <>
@@ -58,15 +72,64 @@ export default async function ReviewPage({ searchParams }: { searchParams: Promi
         <PHead
           crumb="티오(TO)"
           title="승인 대기"
-          desc="오래된 요청부터 보여요. 승인하면 바로 제품 리스트에 반영되고, 반려하면 사유가 브랜드 담당자 화면에 보여요."
+          actions={<a className="a-btn" href="/to/updates/new">+ 제품 정보 올리기</a>}
+          tabs={
+            <nav className="a-tabs" aria-label="종류">
+              {TABS.map(([k, label, c]) => (
+                <a key={k} className="a-tab" href={k === "all" ? "/to/review" : `/to/review?tab=${k}`} aria-current={tab === k ? "page" : undefined}>{label}{c === null ? "" : <> <b>{c}</b></>}</a>
+              ))}
+            </nav>
+          }
         />
         {done && <p className="a-saved" role="status">{done}</p>}
-        {queue.length + brandReq.length === 0 && <section className="a-card a-sec"><p className="a-empty">처리할 요청이 없어요. 👍</p></section>}
+        {queue.length + brandReq.length + updates.length === 0 && <section className="a-card a-sec"><p className="a-empty">{tab === "done" ? "처리한 수정안이 없어요." : "처리할 요청이 없어요. 👍"}</p></section>}
+
+        {updates.length > 0 && (
+          <section className="a-card" aria-label="우리가 올린 수정안">
+            <ul className="pu-list">
+              {updates.map((u) => {
+                const p = pmap.get(u.product_id);
+                const open = u.checks.filter((c) => !c.done).length;
+                const names = Object.keys(tab === "done" ? Object.assign({}, ...u.applied.map((a) => a.fields)) : u.changes).map(fieldLabel);
+                return (
+                  <li key={u.id}>
+                    <a href={`/to/updates/${u.id}`}>
+                      <Thumb src={p?.image_url} />
+                      <span className="pu-main">
+                        <span><span className="p-tag is-edit">정보 수정</span> <b>{bmap.get(u.brand_id)?.name_ko}</b> · {p?.name} <span className="a-sub">{p?.serial}</span></span>
+                        <span>{names.join(", ") || (tab === "done" ? "바뀐 항목 없음" : "확인할 점만 남음")}</span>
+                        <span className="a-sub">{[u.source, u.created_label, fmtDate(u.created_at)].filter(Boolean).join(" · ")}</span>
+                      </span>
+                      <span className="pu-tags">
+                        {tab === "done" ? (
+                          <span className={`p-tag ${u.status === "done" ? "is-ok" : "is-off"}`}>{UPDATE_STATUS_LABEL[u.status]}</span>
+                        ) : (
+                          <>
+                            {open > 0 && <span className="p-tag is-new">확인할 점 {open}</span>}
+                            {u.applied.length > 0 && <span className="p-tag is-ok">일부 승인</span>}
+                            <span className="pu-go">확인하기 →</span>
+                          </>
+                        )}
+                      </span>
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
 
         {queue.map((p) => {
           const k = kind(p);
           const b = bmap.get(p.brand_id);
           const before = productToDraft(p);
+          const shown = p.to_visible !== false && b?.active !== false;
+          const live = shown && p.status === "approved";
+          const act = {
+            new: { ok: shown ? "승인 · 노출 시작" : "승인 (노출은 꺼져 있음)", no: "반려 · 노출 안 함" },
+            edit: { ok: live ? "승인 · 새 정보로 노출" : "승인 · 정보 바꾸기", no: live ? "반려 · 기존 정보 계속 노출" : "반려 · 기존 정보 유지" },
+            delete: { ok: "삭제 승인", no: live ? "반려 · 계속 노출" : "반려 · 제품 유지" },
+          }[k];
           const after = { ...before, ...(p.pending_changes ?? {}) } as ProductDraft;
           const keys = PRODUCT_FIELDS.filter((f) => p.pending_changes && f.key in p.pending_changes);
           return (
@@ -107,7 +170,7 @@ export default async function ReviewPage({ searchParams }: { searchParams: Promi
                   {p.to_visible === false && <p className="a-sub">브랜드가 TO 노출을 꺼 두었어요 (승인해도 크리에이터 리스트에는 안 보여요).</p>}
                 </div>
               )}
-              <ReviewActions id={p.id} target="product" approveLabel={k === "delete" ? "삭제 승인" : "승인"} />
+              <ReviewActions id={p.id} target="product" approveLabel={act.ok} rejectLabel={act.no} />
             </section>
           );
         })}
@@ -133,7 +196,7 @@ export default async function ReviewPage({ searchParams }: { searchParams: Promi
                       : `지금 보이는 제품 ${n}개가 to.vigtiger.com·제품 리스트·인쇄에서 빠져요. 추천·핫딜에 올라 있던 제품도 함께 안 보여요.`}
                   </span>
                 </p>
-                <ReviewActions id={b.id} target="visibility" approveLabel={show ? "노출 시작" : "노출 중지"} />
+                <ReviewActions id={b.id} target="visibility" approveLabel={show ? "승인 · 노출 시작" : "승인 · 노출 중지"} rejectLabel={show ? "반려 · 노출 안 함" : "반려 · 계속 노출"} />
               </section>
             );
           })}
@@ -170,7 +233,7 @@ export default async function ReviewPage({ searchParams }: { searchParams: Promi
                   </tbody>
                 </table>
               </div>
-              <ReviewActions id={b.id} target="brand" approveLabel="승인" />
+              <ReviewActions id={b.id} target="brand" approveLabel="승인 · 새 정보로 바꾸기" rejectLabel="반려 · 기존 정보 유지" />
             </section>
           );
         })}

@@ -1,0 +1,185 @@
+"use server";
+
+import { revalidatePath, revalidateTag } from "next/cache";
+import { redirect } from "next/navigation";
+import { actorOf, requireAdmin } from "@/lib/partners/auth";
+import {
+  getProduct,
+  getProductUpdate,
+  insertProductUpdate,
+  listProductUpdates,
+  logEvent,
+  patchProductIfSame,
+  patchProductUpdateIfSame,
+  restoreProductUpdate,
+} from "@/lib/partners/db";
+import {
+  cleanChecks,
+  cleanProduct,
+  diffKeys,
+  draftToRow,
+  fieldLabel,
+  fieldText,
+  isProductField,
+  productToDraft,
+  type ProductDraft,
+  type ToProduct,
+  type UpdateCheck,
+} from "@/lib/partners/model";
+import { TO_SITE_TAG } from "@/lib/tosite/data";
+
+// 우리가 올린 제품 수정안 — 직원이 올리고, 상품 담당자가 값을 확인한 항목만 골라 반영
+export type UpdateResult = { ok: boolean; message: string; errors?: string[] };
+type Key = keyof ProductDraft;
+
+const STALE = "그사이 내용이 바뀌었어요. 화면을 새로 고친 뒤 다시 확인해 주세요.";
+const fail = (e: unknown): UpdateResult => ({ ok: false, message: e instanceof Error ? e.message : "처리하지 못했어요." });
+
+function refresh() {
+  for (const p of ["/admin/to", "/admin/to/review", "/admin/to/products", "/admin/to/catalog", "/admin/to/promo", "/admin/dashboard", "/partners/my", "/partners/catalog"]) revalidatePath(p);
+  revalidateTag(TO_SITE_TAG, { expire: 0 });
+}
+
+/** 지금 제품 값 위에 바꿀 값만 얹어, 제품 저장과 같은 규칙으로 검사 */
+function check(p: ToProduct, raw: Record<string, unknown>, keys: Key[]) {
+  const picked = Object.fromEntries(keys.map((k) => [k, raw[k]]));
+  const { value, errors } = cleanProduct({ ...productToDraft(p), ...picked });
+  return { value: Object.fromEntries(keys.map((k) => [k, value[k]])) as Partial<ProductDraft>, errors };
+}
+const short = (s: string) => (s.length > 40 ? `${s.slice(0, 40)}…` : s);
+
+export async function proposeUpdateAction(productId: string, raw: Record<string, unknown>): Promise<UpdateResult> {
+  const s = await requireAdmin();
+  let newId = "";
+  try {
+    const p = await getProduct(productId);
+    if (!p) throw new Error("제품을 찾을 수 없어요.");
+    const { value, errors } = cleanProduct(raw);
+    if (errors.length) return { ok: false, message: "입력 내용을 확인해 주세요.", errors };
+    const before = productToDraft(p);
+    const keys = diffKeys(before, value);
+    const checks = cleanChecks(raw.checks).map((c) => ({ ...c, done: false }));
+    if (!keys.length && !checks.length) return { ok: false, message: "바뀐 내용이 없어요. 고칠 항목이나 확인할 점을 적어 주세요." };
+    if ((await listProductUpdates({ productId, status: "pending" })).length) return { ok: false, message: "이 제품에는 이미 승인 대기 중인 수정안이 있어요. 그 수정안에서 고쳐 주세요." };
+    const u = await insertProductUpdate({
+      product_id: p.id,
+      brand_id: p.brand_id,
+      changes: Object.fromEntries(keys.map((k) => [k, value[k]])),
+      checks,
+      source: String(raw.source ?? "").trim().replace(/\s+/g, " ").slice(0, 200) || null,
+      status: "pending",
+      created_by: s.userId,
+      created_label: actorOf(s).actor_label,
+    });
+    newId = u.id;
+    await logEvent({ ...actorOf(s), action: "update_proposed", brand_id: p.brand_id, product_id: p.id, detail: { name: p.name, serial: p.serial, fields: keys.map(fieldLabel) } });
+  } catch (e) {
+    return fail(e);
+  }
+  refresh();
+  redirect(`/to/updates/${newId}`);
+}
+
+/**
+ * 수정안 저장 + 고른 항목 반영.
+ * apply가 비어 있으면 값·확인 표시만 저장. 남은 항목과 확인할 점이 모두 끝나면 '승인'으로 끝남
+ */
+export async function saveUpdateAction(
+  id: string,
+  input: { values: Record<string, unknown>; checks: UpdateCheck[]; apply: string[]; seenUpdate: string; seenProduct: string },
+): Promise<UpdateResult> {
+  const s = await requireAdmin();
+  const by = actorOf(s).actor_label;
+  try {
+    const u = await getProductUpdate(id);
+    if (!u) throw new Error("수정안을 찾을 수 없어요.");
+    if (u.status !== "pending") return { ok: false, message: "이미 처리된 수정안이에요." };
+    const p = await getProduct(u.product_id);
+    if (!p) throw new Error("제품을 찾을 수 없어요.");
+    if (u.updated_at !== input.seenUpdate) return { ok: false, message: STALE };
+
+    const keys = Object.keys(input.values ?? {}).filter(isProductField);
+    const { value, errors } = check(p, input.values, keys);
+    if (errors.length) return { ok: false, message: "입력 내용을 확인해 주세요.", errors };
+    const checks = cleanChecks(input.checks);
+    const apply = keys.filter((k) => (input.apply ?? []).includes(k));
+    const blocked = apply.filter((k) => checks.some((c) => c.field === k && !c.done));
+    if (blocked.length) return { ok: false, message: `${blocked.map(fieldLabel).join(", ")}: 확인할 점을 먼저 확인해 주세요.` };
+    if (apply.length && p.updated_at !== input.seenProduct) return { ok: false, message: STALE };
+
+    const before = productToDraft(p);
+    const fields = Object.fromEntries(apply.map((k) => [k, { from: before[k], to: value[k] }]));
+    const rest = Object.fromEntries(keys.filter((k) => !apply.includes(k)).map((k) => [k, value[k]]));
+    const done = Object.keys(rest).length === 0 && checks.every((c) => c.done);
+    const now = new Date().toISOString();
+    // 수정안을 먼저 잡아 두고(동시에 두 번 처리되지 않게) 제품을 고침. 제품 저장이 안 되면 되돌림
+    const claimed = await patchProductUpdateIfSame(id, u.updated_at, {
+      changes: rest,
+      checks,
+      applied: apply.length ? [...u.applied, { at: now, by, fields }] : u.applied,
+      ...(done ? { status: "done", decided_at: now, decided_label: by } : {}),
+    });
+    if (!claimed) return { ok: false, message: STALE };
+    if (apply.length) {
+      let saved: ToProduct | null = null;
+      try {
+        saved = await patchProductIfSame(p.id, p.updated_at, draftToRow(Object.fromEntries(apply.map((k) => [k, value[k]]))));
+      } catch (e) {
+        await restoreProductUpdate(u);
+        throw e;
+      }
+      if (!saved) {
+        await restoreProductUpdate(u);
+        return { ok: false, message: STALE };
+      }
+      const summary = apply.map((k) => `${fieldLabel(k)} ${short(fieldText(k, before[k]))} → ${short(fieldText(k, value[k]))}`).join(" / ");
+      await logEvent({ ...actorOf(s), action: "update_applied", brand_id: p.brand_id, product_id: p.id, detail: { name: p.name, serial: p.serial, fields: apply.map(fieldLabel), summary } });
+    } else if (done) {
+      await logEvent({ ...actorOf(s), action: "update_closed", brand_id: p.brand_id, product_id: p.id, detail: { name: p.name, serial: p.serial } });
+    }
+    refresh();
+    revalidatePath(`/admin/to/updates/${id}`);
+    const left = Object.keys(rest).length;
+    if (!apply.length) return { ok: true, message: done ? "확인을 마쳤어요." : "저장했어요. 아직 승인 전이라 기존 정보가 그대로 보여요." };
+    return { ok: true, message: left ? `${apply.map(fieldLabel).join(", ")} 승인했어요. 남은 ${left}개 항목은 승인 대기에 있어요.` : done ? "승인했어요. 새 정보로 바뀌었어요." : "승인했어요. 확인할 점이 아직 남아 있어요." };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+export async function dismissUpdateAction(id: string, reason: string, seenUpdate: string): Promise<UpdateResult> {
+  const s = await requireAdmin();
+  const r = String(reason ?? "").trim().replace(/\s+/g, " ").slice(0, 300);
+  if (!r) return { ok: false, message: "반려 사유를 적어 주세요." };
+  try {
+    const u = await getProductUpdate(id);
+    if (!u) throw new Error("수정안을 찾을 수 없어요.");
+    const p = await getProduct(u.product_id);
+    const ok = await patchProductUpdateIfSame(id, seenUpdate, { status: "dismissed", dismiss_reason: r, decided_at: new Date().toISOString(), decided_label: actorOf(s).actor_label });
+    if (!ok) return { ok: false, message: STALE };
+    await logEvent({ ...actorOf(s), action: "update_dismissed", brand_id: u.brand_id, product_id: u.product_id, detail: { name: p?.name, serial: p?.serial, reason: r } });
+  } catch (e) {
+    return fail(e);
+  }
+  refresh();
+  revalidatePath(`/admin/to/updates/${id}`);
+  return { ok: true, message: "반려했어요. 기존 정보가 그대로 유지돼요." };
+}
+
+/** 반려한 수정안을 고쳐서 다시 올리기 */
+export async function reopenUpdateAction(id: string): Promise<UpdateResult> {
+  const s = await requireAdmin();
+  try {
+    const u = await getProductUpdate(id);
+    if (!u || u.status !== "dismissed") return { ok: false, message: "반려한 수정안만 다시 올릴 수 있어요." };
+    if ((await listProductUpdates({ productId: u.product_id, status: "pending" })).length) return { ok: false, message: "이 제품에는 이미 승인 대기 중인 수정안이 있어요." };
+    await restoreProductUpdate({ ...u, status: "pending", decided_at: null, decided_label: null });
+    const p = await getProduct(u.product_id);
+    await logEvent({ ...actorOf(s), action: "update_reopened", brand_id: u.brand_id, product_id: u.product_id, detail: { name: p?.name, serial: p?.serial } });
+  } catch (e) {
+    return fail(e);
+  }
+  refresh();
+  revalidatePath(`/admin/to/updates/${id}`);
+  return { ok: true, message: "다시 승인 대기로 올렸어요." };
+}

@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { OWN_MALL_LABEL, STATUS_LABEL, discountPct, type OwnMall, type ProductDraft, type ProductStatus } from "@/lib/partners/model";
+import { OWN_MALL_LABEL, STATUS_LABEL, discountPct, type OwnMall, type ProductDraft, type ProductStatus, type UpdateCheck } from "@/lib/partners/model";
 import ImageField from "./ImageField";
+import ChecksEditor from "./ChecksEditor";
 
 type Result = { ok: boolean; message: string; errors?: string[] } | void;
 type Extra = { brand_id: string; serial: string; status: ProductStatus; sort: string; to_visible: boolean };
@@ -25,6 +26,7 @@ export default function ProductForm({
   cancelHref,
   admin,
   visibility,
+  proposal,
 }: {
   initial?: ProductDraft;
   submit: (raw: Record<string, unknown>) => Promise<Result>;
@@ -35,11 +37,15 @@ export default function ProductForm({
   admin?: { extra: Extra; brands: { id: string; label: string }[]; serialHint?: string };
   /** 새 제품 등록(브랜드)에서만: TO 서비스 노출 처음 값 */
   visibility?: boolean;
+  /** 관리자가 바로 저장하지 않고 상품 담당자 확인용 수정안으로 올릴 때 */
+  proposal?: boolean;
 }) {
   const [v, setV] = useState<ProductDraft>(initial ?? EMPTY);
   const [x, setX] = useState<Extra | undefined>(admin?.extra);
   const [msg, setMsg] = useState<{ ok: boolean; message: string; errors?: string[] } | null>(null);
   const [pending, start] = useTransition();
+  const [source, setSource] = useState("");
+  const [checks, setChecks] = useState<UpdateCheck[]>([]);
   const [toVisible, setToVisible] = useState(visibility ?? true);
   const [rate, setRate] = useState(initial?.commission_rate === null || initial?.commission_rate === undefined ? "" : String(initial.commission_rate));
   const set = <K extends keyof ProductDraft>(k: K, val: ProductDraft[K]) => setV((p) => ({ ...p, [k]: val }));
@@ -52,7 +58,7 @@ export default function ProductForm({
     }
     setMsg(null);
     start(async () => {
-      const r = await submit({ ...v, commission_rate: rate, ...(x ?? {}), ...(visibility !== undefined ? { to_visible: toVisible } : {}) });
+      const r = await submit({ ...v, commission_rate: rate, ...(x ?? {}), ...(visibility !== undefined ? { to_visible: toVisible } : {}), ...(proposal ? { source, checks } : {}) });
       if (r) setMsg(r);
     });
   }
@@ -187,6 +193,17 @@ export default function ProductForm({
             <input type="checkbox" checked={toVisible} onChange={(e) => setToVisible(e.target.checked)} /> 승인되면 크리에이터용 TO 제품 리스트(to.vigtiger.com)에 보여 주기
           </label>
           <p className="a-sub">나중에 &lsquo;제품 관리&rsquo; 목록에서 언제든 켜고 끌 수 있어요. 켜고 끄는 건 승인 없이 바로 반영돼요.</p>
+        </section>
+      )}
+
+      {proposal && (
+        <section className="a-card a-sec">
+          <h2>확인 요청</h2>
+          <div className="gb-field">
+            <label className="a-label" htmlFor="pf-source">근거 자료</label>
+            <input id="pf-source" className="a-input p-wide" value={source} maxLength={200} onChange={(e) => setSource(e.target.value)} placeholder="예: 브랜드가 보낸 상품제안서 (12월 23일)" />
+          </div>
+          <ChecksEditor checks={checks} onChange={setChecks} />
         </section>
       )}
 

@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { approveBrandAction, approveProductAction, approveVisibilityAction, rejectBrandAction, rejectProductAction, rejectVisibilityAction } from "../actions";
 
-export default function ReviewActions({ id, target, approveLabel }: { id: string; target: "product" | "brand" | "visibility"; approveLabel: string }) {
+export default function ReviewActions({ id, target, approveLabel, rejectLabel = "반려" }: { id: string; target: "product" | "brand" | "visibility"; approveLabel: string; rejectLabel?: string }) {
   const [rejecting, setRejecting] = useState(false);
   const [reason, setReason] = useState("");
   const [msg, setMsg] = useState<{ ok: boolean; message: string } | null>(null);
@@ -25,7 +25,7 @@ export default function ReviewActions({ id, target, approveLabel }: { id: string
           <button type="button" className="a-btn" disabled={pending} onClick={() => run(() => (target === "product" ? approveProductAction(id) : target === "visibility" ? approveVisibilityAction(id) : approveBrandAction(id)))}>
             {pending ? "처리 중…" : approveLabel}
           </button>
-          <button type="button" className="a-btn is-ghost" disabled={pending} onClick={() => setRejecting(true)}>반려</button>
+          <button type="button" className="a-btn is-ghost" disabled={pending} onClick={() => setRejecting(true)}>{rejectLabel}</button>
         </>
       ) : (
         <div className="p-reject">

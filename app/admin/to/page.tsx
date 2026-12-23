@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { requireAdmin } from "@/lib/partners/auth";
-import { ensureSeeded, listBrandChangeRequests, listBrands, listEvents, listProducts, listReviewQueue, listUsers } from "@/lib/partners/db";
+import { ensureSeeded, listBrandChangeRequests, listBrands, listEvents, listProductUpdates, listProducts, listReviewQueue, listUsers } from "@/lib/partners/db";
 import { CATEGORIES, fmtDate } from "@/lib/partners/model";
 import AdminTop from "@/app/admin/AdminTop";
 import { PageHead as PHead } from "@/app/admin/SubNav";
@@ -19,17 +19,18 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
   } catch (e) {
     error = e instanceof Error ? e.message : "초기 데이터를 넣지 못했어요.";
   }
-  const [brands, products, queue, brandReq, users, events] = await Promise.all([
+  const [brands, products, queue, brandReq, users, events, updates] = await Promise.all([
     listBrands(),
     listProducts(),
     listReviewQueue(),
     listBrandChangeRequests(),
     listUsers(),
     listEvents({ limit: 12 }),
+    listProductUpdates({ status: "pending" }),
   ]);
   const live = products.filter((p) => p.status === "approved");
   const newReq = queue.filter((p) => p.status === "pending").length;
-  const editReq = queue.filter((p) => p.status !== "pending" && p.pending_changes && !p.delete_requested).length;
+  const editReq = queue.filter((p) => p.status !== "pending" && p.pending_changes && !p.delete_requested).length + updates.length;
   const delReq = queue.filter((p) => p.delete_requested).length;
   const brandUsers = new Set(users.filter((u) => u.role === "brand" && u.active).map((u) => u.brand_id));
   const activeBrands = brands.filter((b) => b.active);
@@ -48,9 +49,9 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
         {error && <p className="a-error" role="alert">{error}</p>}
 
         <section className="db-kpis" aria-label="요약">
-          <a className={`a-card db-kpi ${queue.length + brandInfoReq + brandVisReq ? "is-warn" : ""}`} href="/to/review">
+          <a className={`a-card db-kpi ${queue.length + updates.length + brandInfoReq + brandVisReq ? "is-warn" : ""}`} href="/to/review">
             <span className="db-kpi-label">승인 대기</span>
-            <b className="db-kpi-value">{queue.length + brandInfoReq + brandVisReq}건</b>
+            <b className="db-kpi-value">{queue.length + updates.length + brandInfoReq + brandVisReq}건</b>
             <span className="db-kpi-sub">
               <span>새 제품 {newReq} · 수정 {editReq} · 삭제 {delReq} · 브랜드 정보 {brandInfoReq} · 노출 신청 {brandVisReq}</span>
             </span>

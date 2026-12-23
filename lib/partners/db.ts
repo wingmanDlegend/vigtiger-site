@@ -1,6 +1,6 @@
 import "server-only";
 import { cfg, isUuid } from "@/lib/admin/db";
-import type { PartnerBrand, PartnerUser, PromoRequest, ToProduct } from "./model";
+import type { PartnerBrand, PartnerUser, ProductUpdate, PromoRequest, ToProduct } from "./model";
 import seed from "@/data/partners-seed.json";
 
 // partners 사이트 — Supabase(PostgREST)를 비밀 키로 호출 (서버 전용)
@@ -130,6 +130,49 @@ export async function patchProduct(id: string, row: Record<string, unknown>) {
   if (!rows[0]) throw new Error("제품을 찾을 수 없어요.");
   return rows[0];
 }
+/** 화면에서 본 뒤 제품이 바뀌지 않았을 때만 고침. 그사이 바뀌었으면 null */
+export async function patchProductIfSame(id: string, seenUpdatedAt: string, row: Record<string, unknown>) {
+  if (!isUuid(id)) throw new Error("잘못된 ID");
+  const rows = await rest<ToProduct[]>(`to_products?id=eq.${id}&updated_at=eq.${enc(seenUpdatedAt)}`, {
+    method: "PATCH",
+    body: JSON.stringify({ ...row, updated_at: new Date().toISOString() }),
+    prefer: "return=representation",
+  });
+  return rows[0] ?? null;
+}
+
+// ---------- 우리가 올린 제품 수정안 (상품 담당자 확인) ----------
+export async function listProductUpdates(q: { status?: string; productId?: string; limit?: number } = {}) {
+  const p = new URLSearchParams({ select: "*", order: q.status === "pending" ? "created_at.asc" : "updated_at.desc", limit: String(q.limit ?? 200) });
+  if (q.status) p.set("status", q.status.includes(",") ? `in.(${q.status})` : `eq.${q.status}`);
+  if (q.productId) p.set("product_id", `eq.${q.productId}`);
+  return rest<ProductUpdate[]>(`to_product_updates?${p}`);
+}
+export async function getProductUpdate(id: string) {
+  if (!isUuid(id)) return null;
+  const rows = await rest<ProductUpdate[]>(`to_product_updates?id=eq.${id}&select=*`);
+  return rows[0] ?? null;
+}
+export async function insertProductUpdate(row: Record<string, unknown>) {
+  const rows = await rest<ProductUpdate[]>(`to_product_updates`, { method: "POST", body: JSON.stringify(row), prefer: "return=representation" });
+  return rows[0];
+}
+/** 화면에서 본 상태 그대로일 때만 저장 (두 사람이 같이 처리해도 한 번만). 그사이 바뀌었으면 null */
+export async function patchProductUpdateIfSame(id: string, seenUpdatedAt: string, row: Record<string, unknown>) {
+  if (!isUuid(id)) throw new Error("잘못된 ID");
+  const rows = await rest<ProductUpdate[]>(`to_product_updates?id=eq.${id}&status=eq.pending&updated_at=eq.${enc(seenUpdatedAt)}`, {
+    method: "PATCH",
+    body: JSON.stringify({ ...row, updated_at: new Date().toISOString() }),
+    prefer: "return=representation",
+  });
+  return rows[0] ?? null;
+}
+/** 제품 저장에 실패했을 때 수정안을 원래대로 되돌림 */
+export async function restoreProductUpdate(u: ProductUpdate) {
+  const { id, changes, checks, applied, status, decided_at, decided_label } = u;
+  await rest(`to_product_updates?id=eq.${id}`, { method: "PATCH", body: JSON.stringify({ changes, checks, applied, status, decided_at, decided_label, updated_at: new Date().toISOString() }) });
+}
+
 // ---------- 추천·핫딜 신청 (브랜드 → 관리자) ----------
 export async function listPromoRequests(q: { brandId?: string; status?: string; limit?: number } = {}) {
   const p = new URLSearchParams({ select: "*", order: "created_at.desc", limit: String(q.limit ?? 200) });

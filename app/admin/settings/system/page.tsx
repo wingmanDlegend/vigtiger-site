@@ -165,6 +165,17 @@ export default async function SystemSettings() {
           <p className="a-sub sys-note">모두 한국 시간 기준이에요. 티오픽 메일은 업무 시스템에서 만든 HTML을 스티비에서 직접 발송해요.</p>
         </section>
 
+        <section className="a-card a-sec" aria-label="티오 제품 승인 방식">
+          <h2>티오 제품 승인 방식</h2>
+          <ul className="sys-steps">
+            <li><b>새 제품</b>: 등록 → 승인하면 노출 시작, 반려하면 노출하지 않아요.</li>
+            <li><b>기존 제품</b>: 정보 수정 → 승인하면 새 정보로 노출, 반려하면 기존 정보가 계속 노출돼요. 승인 전까지도 기존 정보가 그대로 보여요.</li>
+            <li><b>올리는 사람</b>: 계정이 있는 브랜드는 담당자가 파트너스에서 직접, 계정이 없는 브랜드는 우리 직원이 <b>승인 대기 › 제품 정보 올리기</b>에서 올려요. 처리는 모두 <b>승인 대기</b>에서 해요.</li>
+            <li><b>항목별 승인</b>: 직원이 올린 수정안은 고른 항목만 먼저 승인할 수 있고, 나머지는 승인 대기에 남아요. ‘확인할 점’이 걸린 항목은 확인 표시를 해야 승인할 수 있어요.</li>
+            <li><b>권한</b>: 직원 계정이면 누구나 올리고 승인할 수 있고, 작업 기록에 남아요. <b>제품 관리</b>에서 직접 고치면 승인 없이 바로 바뀌어요.</li>
+          </ul>
+        </section>
+
         <section className="a-card a-sec" aria-label="티오픽 성과 측정 방식">
           <h2>티오픽 성과 측정 방식</h2>
           <ul className="sys-steps">

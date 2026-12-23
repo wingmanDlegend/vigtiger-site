@@ -155,6 +155,37 @@ export const PRODUCT_FIELDS: { key: keyof ProductDraft; label: string }[] = [
   { key: "extra_note", label: "기타 사항" },
 ];
 
+/** 우리가 올린 수정안의 '확인할 점' — field가 있으면 확인 표시 전에는 그 항목을 반영할 수 없음 */
+export type UpdateCheck = { text: string; field?: keyof ProductDraft; done: boolean };
+export type UpdateStatus = "pending" | "done" | "dismissed";
+export const UPDATE_STATUS_LABEL: Record<UpdateStatus, string> = { pending: "승인 대기", done: "승인", dismissed: "반려" };
+export type ProductUpdate = {
+  id: string;
+  product_id: string;
+  brand_id: string;
+  changes: Partial<ProductDraft>;
+  checks: UpdateCheck[];
+  applied: { at: string; by: string; fields: Record<string, { from: unknown; to: unknown }> }[];
+  source: string | null;
+  status: UpdateStatus;
+  dismiss_reason: string | null;
+  created_by: string | null;
+  created_label: string | null;
+  decided_label: string | null;
+  decided_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+export const isProductField = (k: unknown): k is keyof ProductDraft => PRODUCT_FIELDS.some((f) => f.key === k);
+export const fieldLabel = (k: string) => PRODUCT_FIELDS.find((f) => f.key === k)?.label ?? k;
+export function cleanChecks(raw: unknown): UpdateCheck[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .map((c) => ({ text: String(c?.text ?? "").trim().replace(/\s+/g, " ").slice(0, 300), ...(isProductField(c?.field) ? { field: c.field } : {}), done: c?.done === true }))
+    .filter((c) => c.text)
+    .slice(0, 12);
+}
+
 export const PRICE_KEYS: string[] = ["list_price", "online_price", "groupbuy_price", "commission_rate", "own_mall_groupbuy", "gift", "extra_note"];
 const won = (n: number) => `${n.toLocaleString("ko-KR")}원`;
 /** 승인 화면·목록에서 값 보여 주기 */

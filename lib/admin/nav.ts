@@ -22,7 +22,7 @@ export const ADMIN_NAV: { group?: string; items: { key: NavKey; label: string; h
     group: "티오(TO)",
     items: [
       { key: "to-home", label: "현황", href: "/to", hint: "티오 제품·브랜드 숫자와 최근 요청" },
-      { key: "to-review", label: "승인 대기", href: "/to/review", hint: "브랜드가 올린 제품 등록·수정·삭제 요청 승인" },
+      { key: "to-review", label: "승인 대기", href: "/to/review", hint: "새 제품 등록, 기존 제품 정보 수정, 삭제 요청 승인·반려" },
       { key: "to-products", label: "제품 관리", href: "/to/products", hint: "모든 제품 보기, 관리자가 바로 고치기" },
       { key: "to-brands", label: "브랜드·담당자", href: "/to/brands", hint: "브랜드 정보와 파트너스 담당자 계정" },
       { key: "to-promo", label: "추천·핫딜", href: "/to/promo", hint: "to.vigtiger.com 맨 위 이번 주 추천·핫딜" },
@@ -69,7 +69,7 @@ export async function navBadges(): Promise<Partial<Record<NavKey, number>>> {
     };
     // 시스템 점검은 다른 숫자와 동시에 (메뉴가 늦게 뜨지 않게)
     const systemP = systemIssues().catch(() => []);
-    const [applications, groupbuys, trends, hot, toProducts, toBrands, toVis, toPromo, tomail] = await Promise.all([
+    const [applications, groupbuys, trends, hot, toProducts, toBrands, toVis, toPromo, tomail, toUpdates] = await Promise.all([
       count("applications?select=id&status=eq.new"),
       count("groupbuys?select=id&status=eq.done&settled=is.false"),
       count("insight_posts?select=id&status=eq.draft&kind=eq.trends"),
@@ -79,9 +79,10 @@ export async function navBadges(): Promise<Partial<Record<NavKey, number>>> {
       count("partner_brands?select=id&visibility_request=not.is.null"),
       count("to_promo_requests?select=id&status=eq.pending"),
       count("to_mails?select=id&status=eq.draft"),
+      count("to_product_updates?select=id&status=eq.pending"),
     ]);
     const system = (await systemP).length;
-    return { applications, groupbuys, trends, hot, "to-review": toProducts + toBrands + toVis, "to-promo": toPromo, tomail, system };
+    return { applications, groupbuys, trends, hot, "to-review": toProducts + toBrands + toVis + toUpdates, "to-promo": toPromo, tomail, system };
   } catch {
     return {};
   }
