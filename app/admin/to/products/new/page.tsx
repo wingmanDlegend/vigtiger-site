@@ -26,6 +26,7 @@ export default async function AdminNewProduct({ searchParams }: { searchParams: 
           <p className="a-note">먼저 브랜드를 추가해 주세요.</p>
         ) : (
           <ProductForm
+            proposal={request}
             submit={adminSaveProductAction.bind(null, null)}
             sections={sections}
             submitLabel={request ? "승인 요청" : "추가"}

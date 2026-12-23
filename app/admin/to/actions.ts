@@ -12,6 +12,9 @@ import {
   getUserById,
   insertBrand,
   insertProduct,
+  insertProductUpdate,
+  listProductUpdates,
+  patchProductUpdateIfSame,
   insertUser,
   listBrands,
   listProducts,
@@ -27,6 +30,7 @@ import {
   CATEGORIES,
   brandDuplicates,
   cleanBrandProfile,
+  cleanChecks,
   cleanProduct,
   draftToRow,
   profileToRow,
@@ -87,8 +91,11 @@ export async function rejectProductAction(id: string, reason: string): Promise<A
   try {
     const p = await getProduct(id);
     if (!p) throw new Error("제품을 찾을 수 없어요.");
-    if (p.status === "pending") await patchProduct(id, { status: "rejected", reject_reason: r });
-    else await patchProduct(id, { pending_changes: null, delete_requested: false, change_requested_at: null, reject_reason: r });
+    if (p.status === "pending") {
+      await patchProduct(id, { status: "rejected", reject_reason: r });
+      // 새 제품에 딸린 확인할 점도 함께 닫음
+      for (const u of await listProductUpdates({ productId: id, status: "pending" })) await patchProductUpdateIfSame(u.id, u.updated_at, { status: "dismissed", dismiss_reason: r, decided_at: new Date().toISOString(), decided_label: actorOf(s).actor_label });
+    } else await patchProduct(id, { pending_changes: null, delete_requested: false, change_requested_at: null, reject_reason: r });
     await logEvent({ ...actorOf(s), action: "rejected", brand_id: p.brand_id, product_id: id, detail: { reason: r, kind: p.status === "pending" ? "new" : p.delete_requested ? "delete" : "edit" } });
   } catch (e) {
     return err(e);
@@ -191,6 +198,9 @@ export async function adminSaveProductAction(id: string | null, raw: Record<stri
     } else {
       const p = await insertProduct({ ...row, created_by: s.userId });
       newId = p.id;
+      const source = String(raw.source ?? "").trim().replace(/\s+/g, " ").slice(0, 200) || null;
+      const checks = cleanChecks(raw.checks).map((c) => ({ ...c, done: false }));
+      if (status === "pending" && (source || checks.length)) await insertProductUpdate({ product_id: p.id, brand_id: brand.id, changes: {}, checks, source, status: "pending", created_by: s.userId, created_label: actorOf(s).actor_label });
       await logEvent({ ...actorOf(s), action: "admin_created", brand_id: brand.id, product_id: p.id, detail: { serial, name: value.name } });
     }
   } catch (e) {

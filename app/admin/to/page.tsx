@@ -19,7 +19,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
   } catch (e) {
     error = e instanceof Error ? e.message : "초기 데이터를 넣지 못했어요.";
   }
-  const [brands, products, queue, brandReq, users, events, updates] = await Promise.all([
+  const [brands, products, queue, brandReq, users, events, updatesAll] = await Promise.all([
     listBrands(),
     listProducts(),
     listReviewQueue(),
@@ -28,6 +28,8 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
     listEvents({ limit: 12 }),
     listProductUpdates({ status: "pending" }),
   ]);
+  const newIds = new Set(products.filter((p) => p.status === "pending").map((p) => p.id));
+  const updates = updatesAll.filter((u) => !newIds.has(u.product_id)); // 새 제품에 딸린 확인할 점은 제품 건수로만 셈
   const live = products.filter((p) => p.status === "approved");
   const newReq = queue.filter((p) => p.status === "pending").length;
   const editReq = queue.filter((p) => p.status !== "pending" && p.pending_changes && !p.delete_requested).length + updates.length;

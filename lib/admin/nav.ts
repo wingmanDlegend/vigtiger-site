@@ -79,7 +79,7 @@ export async function navBadges(): Promise<Partial<Record<NavKey, number>>> {
       count("partner_brands?select=id&visibility_request=not.is.null"),
       count("to_promo_requests?select=id&status=eq.pending"),
       count("to_mails?select=id&status=eq.draft"),
-      count("to_product_updates?select=id&status=eq.pending"),
+      count("to_product_updates?select=id,to_products!inner(status)&status=eq.pending&to_products.status=neq.pending"),
     ]);
     const system = (await systemP).length;
     return { applications, groupbuys, trends, hot, "to-review": toProducts + toBrands + toVis + toUpdates, "to-promo": toPromo, tomail, system };

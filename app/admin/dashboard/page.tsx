@@ -50,7 +50,7 @@ function GroupHead({ title, desc, links }: { title: string; desc: string; links:
 
 export default async function Dashboard() {
   if (!(await isAuthed())) redirect("/login");
-  const [[apps, e1], [gbs, e2], [posts, e3], [toQueue, e4], [toBrandReq], [brands], [products], [users], [events], [promoReqs], [mails], [updates]] = await Promise.all([
+  const [[apps, e1], [gbs, e2], [posts, e3], [toQueue, e4], [toBrandReq], [brands], [products], [users], [events], [promoReqs], [mails], [updatesAll]] = await Promise.all([
     safe<ApplicationLite[]>(listAllApplicationsLite(), []),
     safe<GroupBuy[]>(listGroupbuys(), []),
     safe<InsightPost[]>(listInsights(), []),
@@ -84,6 +84,8 @@ export default async function Dashboard() {
   const revTrend = months.map((m) => ({ label: monthLabel(m), values: { v: sumRev(gbIn(m)) } }));
 
   // ---------- 티오 파트너스 ----------
+  const newIds = new Set(products.filter((p) => p.status === "pending").map((p) => p.id));
+  const updates = updatesAll.filter((u) => !newIds.has(u.product_id)); // 새 제품에 딸린 확인할 점은 제품 건수로만 셈
   const toBrandInfo = toBrandReq.filter((b) => b.pending_changes).length;
   const toBrandVis = toBrandReq.filter((b) => b.visibility_request).length;
   const toWaiting = toQueue.length + updates.length + toBrandInfo + toBrandVis;
