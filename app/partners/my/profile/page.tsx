@@ -23,19 +23,19 @@ export default async function BrandProfilePage() {
         <PHead
           crumb={`${CATEGORY_LABEL[b.category]} · 브랜드 코드 ${b.code}`}
           title={`${b.name_ko} 브랜드 정보`}
-          desc="제품 리스트의 브랜드 첫 장에 들어가는 내용이에요. 고치면 관리자 승인 후 반영돼요. (브랜드 이름·분류·코드는 담당자에게 요청해 주세요.)"
+          desc="제품 리스트의 브랜드 첫 장에 들어가는 내용이에요. 고친 내용은 담당자가 승인하면 반영돼요. 브랜드 이름·분류·코드를 바꾸려면 cs@vigtiger.com으로 알려 주세요."
         />
         <VisibilityRequest active={b.active} request={b.visibility_request ?? null} requestedAt={b.visibility_requested_at ?? null} rejectReason={b.visibility_reject_reason ?? null} />
         {b.pending_changes && (
           <p className="a-note" role="note">
-            {fmtDate(b.change_requested_at)}에 수정을 요청했어요 ({asked.join(", ")}). 승인 전까지는 지금 내용이 그대로 보여요.
+            {fmtDate(b.change_requested_at)}에 수정 승인을 요청했어요 ({asked.join(", ")}). 승인 전까지는 지금 내용이 그대로 보여요.
           </p>
         )}
         {b.reject_reason && !b.pending_changes && <p className="a-error" role="note">지난 수정 요청이 반려됐어요: {b.reject_reason}</p>}
         <BrandProfileForm
           initial={initial}
           submit={updateProfileAction}
-          submitLabel="수정 요청"
+          submitLabel="수정 승인 요청"
           cancel={b.pending_changes ? { label: "수정 요청 취소", action: cancelProfileRequestAction } : undefined}
         />
       </main>

@@ -36,7 +36,7 @@ export default async function PromoPage({ searchParams }: { searchParams: SP }) 
   /** 사이트에 실제로 보이는지 + 안 보이면 이유 */
   const why = (p: ToProduct, hot = false): string | null => {
     const b = bmap.get(p.brand_id);
-    if (p.status !== "approved") return "게시 중이 아니라 사이트에 안 보여요";
+    if (p.status !== "approved") return "승인된 상태가 아니라 사이트에 안 보여요";
     if (p.to_visible === false) return "브랜드가 TO 노출을 꺼서 안 보여요";
     if (!b?.active) return "브랜드가 리스트 비노출이라 안 보여요";
     if (hot && p.hot_until && p.hot_until < today) return "마감일이 지나 자동으로 내려갔어요";
@@ -144,7 +144,7 @@ export default async function PromoPage({ searchParams }: { searchParams: SP }) 
           </form>
           {q && (
             <ul className="pr-list">
-              {found.length === 0 && <li className="a-sub">&lsquo;{q}&rsquo;에 맞는 게시 중 제품이 없어요.</li>}
+              {found.length === 0 && <li className="a-sub">&lsquo;{q}&rsquo;에 맞는 승인된 제품이 없어요.</li>}
               {found.map((p) => (
                 <li key={p.id} className="pr-row">
                   <ProdCell p={p} b={bmap.get(p.brand_id)} />

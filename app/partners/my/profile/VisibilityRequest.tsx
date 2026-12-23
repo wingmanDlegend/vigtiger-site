@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { cancelVisibilityRequestAction, requestVisibilityAction } from "../actions";
 
-const GUIDE = "노출 여부는 브랜드에서 신청하는 것이기 때문에, 신청하면 담당자가 확인 후 진행하겠습니다.";
+const GUIDE = "신청하면 담당자가 확인하고 진행해요.";
 
 // 브랜드 정보 > TO 서비스 노출: 지금 상태에 따라 '노출 신청' 또는 '노출 중지 신청'
 export default function VisibilityRequest({
@@ -46,7 +46,7 @@ export default function VisibilityRequest({
       {request ? (
         <div className="a-note" role="status">
           {requestedAt ? `${new Date(requestedAt).toLocaleDateString("ko-KR", { timeZone: "Asia/Seoul" })}에 ` : ""}
-          <b>{request === "show" ? "노출 신청" : "노출 중지 신청"}</b>을 했어요. 담당자가 확인 후 진행하겠습니다.
+          <b>{request === "show" ? "노출 신청" : "노출 중지 신청"}</b>을 했어요. 담당자가 확인하고 있어요.
           <div className="a-row" style={{ marginTop: 8 }}>
             <button type="button" className="a-btn is-ghost p-sm" disabled={pending} onClick={() => run(cancelVisibilityRequestAction)}>
               신청 취소

@@ -97,10 +97,12 @@ export async function deleteBrand(id: string) {
 }
 
 // ---------- 제품 ----------
-export async function listProducts(q: { brandId?: string; status?: string; ids?: string[] } = {}) {
+/** drafts: 저장만 한 제품까지 (브랜드 화면용). 기본은 뺌 — 관리 사이트에는 보이지 않게 */
+export async function listProducts(q: { brandId?: string; status?: string; ids?: string[]; drafts?: boolean } = {}) {
   const p = new URLSearchParams({ select: "*", order: "sort.asc,created_at.asc", limit: "5000" });
   if (q.brandId) p.set("brand_id", `eq.${q.brandId}`);
   if (q.status) p.set("status", `eq.${q.status}`);
+  else if (!q.drafts) p.set("status", "neq.draft");
   return rest<ToProduct[]>(`to_products?${p}`);
 }
 /** 승인 대기: 새 제품 + 수정 요청 + 삭제 요청 */
@@ -145,6 +147,43 @@ export async function patchProductIfSame(id: string, seenUpdatedAt: string, row:
     prefer: "return=representation",
   });
   return rows[0] ?? null;
+}
+
+const idList = (ids: string[]) => `in.(${ids.filter(isUuid).join(",")})`;
+/** 승인 전(저장됨·승인 요청 중·반려) 제품만 지움. 그사이 승인됐으면 지우지 않음. 지운 제품을 돌려줌 */
+export async function deleteUnapproved(brandId: string, ids: string[]) {
+  if (!ids.some(isUuid)) return [];
+  return rest<ToProduct[]>(`to_products?id=${idList(ids)}&brand_id=eq.${brandId}&status=in.(draft,pending,rejected)`, { method: "DELETE", prefer: "return=representation" });
+}
+/** 승인된 제품에 삭제 승인 요청 표시. 이미 요청한 제품은 건너뜀 */
+export async function requestDeletes(brandId: string, ids: string[]) {
+  if (!ids.some(isUuid)) return [];
+  const now = new Date().toISOString();
+  return rest<ToProduct[]>(`to_products?id=${idList(ids)}&brand_id=eq.${brandId}&status=in.(approved,hidden)&delete_requested=is.false`, {
+    method: "PATCH",
+    body: JSON.stringify({ delete_requested: true, change_requested_at: now, updated_at: now, reject_reason: null }),
+    prefer: "return=representation",
+  });
+}
+
+/** 저장만 한 제품을 승인 대기로 올림. 이미 올렸거나 이 브랜드 것이 아니면 null */
+export async function requestDraft(brandId: string, id: string, row: Record<string, unknown> = {}) {
+  if (!isUuid(id)) throw new Error("잘못된 ID");
+  const now = new Date().toISOString();
+  const rows = await rest<ToProduct[]>(`to_products?id=eq.${id}&brand_id=eq.${brandId}&status=eq.draft`, {
+    method: "PATCH",
+    body: JSON.stringify({ ...row, status: "pending", reject_reason: null, change_requested_at: now, updated_at: now }),
+    prefer: "return=representation",
+  });
+  if (rows[0]) await rest(`to_product_updates?product_id=eq.${id}&status=eq.draft`, { method: "PATCH", body: JSON.stringify({ status: "pending", updated_at: now }) });
+  return rows[0] ?? null;
+}
+/** 저장만 한 제품에 딸린 확인할 점 */
+export async function getDraftMemo(productId: string) {
+  return (await listProductUpdates({ productId, status: "draft" }))[0] ?? null;
+}
+export async function patchDraftMemo(id: string, checks: ProductUpdate["checks"]) {
+  await rest(`to_product_updates?id=eq.${id}&status=eq.draft`, { method: "PATCH", body: JSON.stringify({ checks, updated_at: new Date().toISOString() }) });
 }
 
 // ---------- 우리가 올린 제품 수정안 (상품 담당자 확인) ----------

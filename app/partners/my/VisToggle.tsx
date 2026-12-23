@@ -30,7 +30,7 @@ export default function VisToggle({ id, name, on, withText = false }: { id: stri
           }}
         />
         <span className="p-vis-track" aria-hidden="true" />
-        <span>{value ? "노출" : "숨김"}{withText ? (value ? " — 크리에이터에게 보여요" : " — 크리에이터에게 안 보여요") : ""}</span>
+        <span>{value ? "켜짐" : "꺼짐"}{withText ? (value ? " — 크리에이터에게 보여요" : " — 크리에이터에게 안 보여요") : ""}</span>
       </label>
       {msg && <span className="a-error" role="alert">{msg}</span>}
     </span>

@@ -41,12 +41,12 @@ export async function requestPromoAction(raw: Record<string, unknown>): Promise<
   try {
     const p = await getProduct(productId);
     if (!p || p.brand_id !== brandId) return { ok: false, message: "우리 브랜드 제품을 골라 주세요." };
-    if (p.status !== "approved") return { ok: false, message: "게시 중(승인된) 제품만 신청할 수 있어요." };
+    if (p.status !== "approved") return { ok: false, message: "승인된 제품만 신청할 수 있어요." };
     if (kind === "pick" && p.pick_week) return { ok: false, message: "이미 이번 주 추천에 올라 있는 제품이에요." };
     if (kind === "hot" && p.hot_deal) return { ok: false, message: "이미 핫딜에 올라 있는 제품이에요." };
     const mine = await listPromoRequests({ brandId, status: "pending" });
     if (mine.some((r) => r.product_id === p.id && r.kind === kind)) {
-      return { ok: false, message: `이 제품은 이미 ${PROMO_KIND_LABEL[kind!]} 신청이 들어가 있어요. 담당자가 확인 후 진행하겠습니다.` };
+      return { ok: false, message: `이 제품은 이미 ${PROMO_KIND_LABEL[kind!]} 신청이 들어가 있어요. 담당자가 확인하고 있어요.` };
     }
     await insertPromoRequest({
       brand_id: brandId,
@@ -66,7 +66,7 @@ export async function requestPromoAction(raw: Record<string, unknown>): Promise<
     return { ok: false, message: e instanceof Error ? e.message : "신청하지 못했어요." };
   }
   refresh();
-  return { ok: true, message: "신청했어요. 담당자가 확인 후 진행하겠습니다." };
+  return { ok: true, message: "신청했어요. 담당자가 확인하고 진행해요." };
 }
 
 export async function cancelPromoRequestAction(id: string): Promise<PromoResult> {

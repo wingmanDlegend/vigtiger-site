@@ -22,7 +22,7 @@ export default async function ImportResultPage({ params }: { params: Promise<{ i
         <PHead crumb="제품 관리 · 상품 제안서로 등록" title={`제품 ${imp.result.items.length}개를 찾았어요`} desc={imp.files.map((f) => f.name).join(", ")} />
         <div className="pi-guide" role="note">
           <b>AI가 상품 제안서를 분석해서 채운 내용이에요.</b>
-          <p>세부 정보가 틀릴 수 있으니 등록을 요청하기 전에 확인해 주세요. 틀린 내용이 있으면 제품마다 있는 <b>내용 고치기</b> 버튼을 눌러 수정하면 돼요.</p>
+          <p>세부 정보가 틀릴 수 있으니 저장하거나 승인을 요청하기 전에 확인해 주세요. 틀린 내용이 있으면 제품마다 있는 <b>내용 고치기</b> 버튼을 눌러 수정하면 돼요.</p>
         </div>
         {imp.result.note && <p className="a-note" role="note">{imp.result.note}</p>}
         <ImportReview id={imp.id} items={imp.result.items} saved={imp.result.saved} />

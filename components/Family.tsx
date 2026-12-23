@@ -31,7 +31,7 @@ const T = {
     pTitle: "크리에이터가 먼저 찾는 브랜드, 여기서 시작됩니다",
     pLead: "TO 파트너스에서 브랜드 담당자가 직접 제품을 올리고, 크리에이터에게 보일 제품을 정합니다.",
     pPoints: [
-      { k: "제품 등록과 수정", v: "담당자가 직접 올리고 고칩니다" },
+      { k: "제품 등록과 수정", v: "직접 올리거나, 상품 제안서로 한 번에 채웁니다" },
       { k: "노출 관리", v: "제품마다 크리에이터에게 보일지 정합니다" },
       { k: "추천·핫딜 신청", v: "선정되면 제품 리스트 맨 위에 올라갑니다" },
     ],
@@ -62,7 +62,7 @@ const T = {
     pTitle: "Become the brand creators look for first",
     pLead: "On TO Partners, brand managers upload their own products and choose which ones creators see.",
     pPoints: [
-      { k: "Add and edit products", v: "Your team uploads and updates them directly" },
+      { k: "Add and edit products", v: "Upload them yourself or fill them in from a product proposal" },
       { k: "Control visibility", v: "Choose which products creators can see" },
       { k: "Apply for picks and hot deals", v: "Selected products go to the top of the list" },
     ],
@@ -250,7 +250,7 @@ const TO_INTRO = {
     body: "브랜드가 제품을 올리면 크리에이터가 골라서 무료로 써 봐요. 직접 써 보고 마음에 들면 추천이나 공동구매로 이어질 수 있어요.",
     count: (b: number, p: number) => `지금 브랜드 ${b}곳의 제품 ${p}개가 올라와 있어요.`,
     steps: [
-      { k: "제품 올리기", v: "TO 파트너스에서 제품을 등록하고, 대여·협찬 여부를 제품마다 정해요" },
+      { k: "제품 올리기", v: "TO 파트너스에서 제품을 올리고 승인을 요청해요. 승인된 제품을 티오에 노출해요" },
       { k: "크리에이터가 체험", v: "제품 리스트를 본 크리에이터가 써 보고 싶은 제품을 신청해요" },
       { k: "추천·공동구매", v: "판매하고 싶어 하면 대범한사람들이 조건 협의를 도와요" },
     ],
@@ -264,7 +264,7 @@ const TO_INTRO = {
     body: "Brands list their products, and creators pick the ones they want to try for free. If they like a product, it can lead to a recommendation or a group sale.",
     count: (b: number, p: number) => `${p} products from ${b} brands are listed now.`,
     steps: [
-      { k: "List your products", v: "Add products on TO Partners and choose lending or sponsorship for each one" },
+      { k: "List your products", v: "Add products on TO Partners and request approval. Approved products appear on TO" },
       { k: "Creators try them", v: "Creators browse the list and request the products they want to try" },
       { k: "Recommend and sell", v: "If a creator wants to sell it, VIGTIGER helps arrange the terms" },
     ],

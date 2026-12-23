@@ -27,7 +27,7 @@ export default async function AdminBrand({ params, searchParams }: { params: Pro
         <PHead
           crumb="티오(TO) · 브랜드·담당자"
           title={b.name_ko}
-          desc={`제품 ${products.length}개 · 게시 중 ${products.filter((p) => p.status === "approved").length}개`}
+          desc={`제품 ${products.length}개 · 승인됨 ${products.filter((p) => p.status === "approved").length}개`}
           actions={
             <span className="p-actions">
               <a className="a-btn is-ghost" href={`/to/products?brand=${b.id}`}>제품 보기</a>

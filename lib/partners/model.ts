@@ -30,13 +30,32 @@ export type PartnerBrand = {
   updated_at: string;
 };
 
-export type ProductStatus = "pending" | "approved" | "rejected" | "hidden";
+/** draft = 저장만 하고 아직 등록을 요청하지 않음 (브랜드 화면에만 보임) */
+export type ProductStatus = "draft" | "pending" | "approved" | "rejected" | "hidden";
 export const STATUS_LABEL: Record<ProductStatus, string> = {
+  draft: "저장됨",
   pending: "승인 대기",
-  approved: "게시 중",
+  approved: "승인됨",
   rejected: "반려",
   hidden: "숨김",
 };
+
+/** 브랜드 화면의 진행 단계: 저장됨 → 담당자 승인 요청 → 담당자 승인 → TO 서비스 노출 (반려·숨김은 단계 밖) */
+export const STAGES = [
+  { no: 1, key: "draft", label: "저장됨", sub: "아직 요청 전" },
+  { no: 2, key: "waiting", label: "담당자 승인 요청", sub: "확인을 기다리는 중" },
+  { no: 3, key: "approved", label: "담당자 승인", sub: "승인됐고 노출 전" },
+  { no: 4, key: "live", label: "TO 서비스 노출", sub: "크리에이터에게 보임" },
+] as const;
+export function stageOf(p: { status: ProductStatus; to_visible: boolean }, brandActive: boolean): 0 | 1 | 2 | 3 | 4 {
+  if (p.status === "draft") return 1;
+  if (p.status === "pending") return 2;
+  if (p.status === "approved") return brandActive && p.to_visible !== false ? 4 : 3;
+  return 0;
+}
+
+/** 관리 사이트에서 다루는 상태 (저장만 한 제품은 보이지 않음) */
+export const ADMIN_STATUSES: ProductStatus[] = ["pending", "approved", "rejected", "hidden"];
 
 export type ToProduct = {
   id: string;
@@ -157,8 +176,8 @@ export const PRODUCT_FIELDS: { key: keyof ProductDraft; label: string }[] = [
 
 /** 우리가 올린 수정안의 '확인할 점' — field가 있으면 확인 표시 전에는 그 항목을 반영할 수 없음 */
 export type UpdateCheck = { text: string; field?: keyof ProductDraft; done: boolean };
-export type UpdateStatus = "pending" | "done" | "dismissed";
-export const UPDATE_STATUS_LABEL: Record<UpdateStatus, string> = { pending: "승인 대기", done: "승인", dismissed: "반려" };
+export type UpdateStatus = "draft" | "pending" | "done" | "dismissed";
+export const UPDATE_STATUS_LABEL: Record<UpdateStatus, string> = { draft: "요청 전", pending: "승인 대기", done: "승인", dismissed: "반려" };
 export type ProductUpdate = {
   id: string;
   product_id: string;
@@ -184,6 +203,13 @@ export function cleanChecks(raw: unknown): UpdateCheck[] {
     .map((c) => ({ text: String(c?.text ?? "").trim().replace(/\s+/g, " ").slice(0, 300), ...(isProductField(c?.field) ? { field: c.field } : {}), done: c?.done === true }))
     .filter((c) => c.text)
     .slice(0, 12);
+}
+
+/** 담당자가 고친 항목의 확인할 점은 뺌 (협찬·대여는 한 묶음) */
+export function pruneChecks<T extends { field?: keyof ProductDraft }>(checks: T[], changed: (keyof ProductDraft)[]) {
+  const c = new Set<keyof ProductDraft>(changed);
+  if (c.has("sponsor") || c.has("rental")) c.add("sponsor").add("rental");
+  return checks.filter((x) => !x.field || !c.has(x.field));
 }
 
 export const PRICE_KEYS: string[] = ["list_price", "online_price", "groupbuy_price", "commission_rate", "own_mall_groupbuy", "gift", "extra_note"];

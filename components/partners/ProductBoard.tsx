@@ -17,7 +17,7 @@ export default function ProductBoard({
   const byBrand = new Map<string, ToProduct[]>();
   for (const p of products) byBrand.set(p.brand_id, [...(byBrand.get(p.brand_id) ?? []), p]);
   const shown = brands.filter((b) => byBrand.has(b.id));
-  if (shown.length === 0) return <p className="a-card a-empty">조건에 맞는 게시 중 제품이 없어요.</p>;
+  if (shown.length === 0) return <p className="a-card a-empty">보여 줄 제품이 없어요.</p>;
 
   return (
     <div className="pb-board">

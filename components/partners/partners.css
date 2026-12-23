@@ -318,3 +318,37 @@
 .pi-discard .a-btn { margin-top: 8px; }
 .pi-guide { background: #fff4ef; border: 1px solid #ffd2bd; border-radius: 14px; padding: 16px 20px; word-break: keep-all; }
 .pi-guide p { margin: 4px 0 0; }
+.pi-saved { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 14px 18px; }
+
+/* 진행 단계: 저장 → TO 등록 요청 → 담당자 승인 → TO 서비스 노출 */
+.pi-bulk { position: sticky; bottom: 12px; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 0; padding: 12px 18px; background: #111; color: #fff; border-radius: 14px; word-break: keep-all; }
+.pi-bulk .a-btn.is-ghost { background: transparent; color: #fff; border-color: #777; }
+.pi-bulk .a-btn:not(.is-ghost):not(.is-danger) { background: #fff; color: #111; }
+.pi-check { display: grid; place-items: center; width: 32px; min-height: 40px; cursor: pointer; }
+.pi-check input { width: 18px; height: 18px; accent-color: #111; }
+.pi-block { display: block; }
+.p-table .p-actions { flex-wrap: nowrap; }
+.pi-list th, .pi-list td { padding-left: 10px; padding-right: 10px; }
+.pi-tags { margin-top: 6px; }
+.pi-sort { margin-left: auto; align-self: center; white-space: nowrap; font-weight: 600; font-size: 12.5px; }
+.pi-stages ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; }
+.pi-stages li { position: relative; }
+.pi-stages li + li::before { content: "→"; position: absolute; left: -18px; top: 50%; transform: translateY(-50%); color: #8b857c; font-weight: 700; }
+.pi-stages a { display: flex; align-items: center; gap: 10px; height: 100%; padding: 14px; background: #fff; border: 1px solid var(--line); border-radius: 14px; color: inherit; text-decoration: none; }
+.pi-stages a:hover { border-color: #111; }
+.pi-stages a[aria-current="page"] { border-color: #111; box-shadow: inset 0 0 0 1px #111; }
+.pi-stage-no { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #111; color: #fff; font-size: 13px; font-weight: 800; }
+.pi-stage-t { flex: 1; min-width: 0; display: flex; flex-direction: column; word-break: keep-all; line-height: 1.35; }
+.pi-stage-t small { color: #666; font-size: 12.5px; }
+.pi-stages strong { font-size: 22px; }
+.pi-bar { display: inline-flex; flex-direction: column; gap: 3px; vertical-align: middle; font-size: 13.5px; }
+.pi-bar small { color: #8a4b12; font-size: 12px; }
+.pi-dots { display: flex; gap: 3px; }
+.pi-dots i { width: 20px; height: 5px; border-radius: 3px; background: #e3dfd8; }
+.pi-dots i.is-on { background: #ff6a1f; }
+.pi-bar[data-no="4"] .pi-dots i { background: #1f8a4c; }
+@media (max-width: 960px) {
+  .pi-stages ol { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .pi-stages li + li::before { content: none; }
+}
+@media (max-width: 480px) { .pi-stages ol { grid-template-columns: minmax(0, 1fr); gap: 8px; } }

@@ -1,6 +1,7 @@
-import { PRICE_KEYS, PRODUCT_FIELDS, STATUS_LABEL, discountPct, fieldText, type ProductDraft, type ProductStatus, type ToProduct } from "@/lib/partners/model";
+import { PRICE_KEYS, PRODUCT_FIELDS, STAGES, STATUS_LABEL, stageOf, discountPct, fieldText, type ProductDraft, type ProductStatus, type ToProduct } from "@/lib/partners/model";
 
 const STATUS_STYLE: Record<ProductStatus, { bg: string; fg: string }> = {
+  draft: { bg: "#e8eefc", fg: "#1f3f8f" },
   pending: { bg: "#fff1e6", fg: "#9a3412" },
   approved: { bg: "#e9f7ee", fg: "#11552a" },
   rejected: { bg: "#fde8e8", fg: "#9b1c1c" },
@@ -16,8 +17,8 @@ export function StatusBadge({ status }: { status: ProductStatus }) {
 export function RequestTags({ p }: { p: ToProduct }) {
   return (
     <>
-      {p.pending_changes && <span className="p-tag is-edit">수정 요청 중</span>}
-      {p.delete_requested && <span className="p-tag is-del">삭제 요청 중</span>}
+      {p.pending_changes && <span className="p-tag is-edit">수정 승인 요청 중</span>}
+      {p.delete_requested && <span className="p-tag is-del">삭제 승인 요청 중</span>}
     </>
   );
 }
@@ -80,5 +81,20 @@ export function PriceTerms({ d }: { d: ProductDraft }) {
         </div>
       ))}
     </dl>
+  );
+}
+
+/** 제품이 지금 어느 단계인지 — 저장됨 → 담당자 승인 요청 → 담당자 승인 → TO 서비스 노출 */
+export function StageBar({ p, active }: { p: Pick<ToProduct, "status" | "to_visible">; active: boolean }) {
+  const no = stageOf(p, active);
+  if (!no) return p.status === "hidden" ? <span className="p-tag is-off">담당자가 내림</span> : <StatusBadge status={p.status} />;
+  const s = STAGES[no - 1];
+  return (
+    <span className="pi-bar" data-no={no}>
+      <span className="pi-dots" aria-hidden="true">{STAGES.map((x) => <i key={x.no} className={x.no <= no ? "is-on" : ""} />)}</span>
+      <b>{s.label}</b>
+      <span className="sr-only">4단계 중 {no}단계</span>
+      {no === 3 && <small>{active ? "TO 노출이 꺼져 있음" : "브랜드 노출 신청 필요"}</small>}
+    </span>
   );
 }

@@ -5,7 +5,7 @@ import { Editor, FieldTag, type Key } from "@/components/partners/FieldEditor";
 import { Thumb } from "@/components/partners/ui";
 import { PRODUCT_FIELDS, fieldLabel, fieldText, type ProductDraft } from "@/lib/partners/model";
 import type { ImportItem, ImportSaved } from "@/lib/partners/proposal/types";
-import { saveImportAction, submitImportAction } from "../actions";
+import { submitImportAction } from "../actions";
 
 type Mode = "new" | "update";
 type State = { on: boolean; open: boolean; mode: Mode; values: Record<Mode, ProductDraft> };
@@ -22,24 +22,18 @@ export default function ImportReview({ id, items, saved }: { id: string; items: 
   const set = (k: string, v: Partial<State>) => setSt((o) => ({ ...o, [k]: { ...o[k], ...v } }));
   const on = items.filter((i) => st[i.key].on);
   const nNew = on.filter((i) => st[i.key].mode === "new").length;
-  const label = [nNew ? `새 제품 ${nNew}개 등록` : "", on.length - nNew ? `정보 수정 ${on.length - nNew}개` : ""].filter(Boolean).join(" · ");
+  const label = [nNew ? `새 제품 ${nNew}개` : "", on.length - nNew ? `정보 수정 ${on.length - nNew}개` : ""].filter(Boolean).join(" · ");
 
-  const submit = () =>
+  const submit = (later: boolean) =>
     start(async () => {
       setMsg(null);
-      setMsg(await submitImportAction(id, on.map((i) => ({ key: i.key, mode: st[i.key].mode, values: st[i.key].values[st[i.key].mode] })), visible));
+      setMsg(await submitImportAction(id, on.map((i) => ({ key: i.key, mode: st[i.key].mode, values: st[i.key].values[st[i.key].mode] })), visible, later));
     });
 
   // 제안서에 협찬·대여가 없던 새 제품 — 한 번에 정하기
   const ask = items.filter((i) => st[i.key].mode === "new" && i.warnings.some((w) => w.field === "sponsor" || w.field === "rental"));
   const setAll = (k: "sponsor" | "rental", v: boolean) =>
     setSt((o) => ({ ...o, ...Object.fromEntries(ask.map((i) => [i.key, { ...o[i.key], values: { ...o[i.key].values, new: { ...o[i.key].values.new, [k]: v } } }])) }));
-
-  const later = () =>
-    start(async () => {
-      setMsg(null);
-      setMsg(await saveImportAction(id, Object.fromEntries(items.map((i) => [i.key, { on: st[i.key].on, mode: st[i.key].mode, values: st[i.key].values }])), visible));
-    });
 
   return (
     <>
@@ -74,7 +68,7 @@ export default function ImportReview({ id, items, saved }: { id: string; items: 
                     <span className="pi-mode">
                       <span className="p-tag is-edit">이미 등록된 제품</span> {i.existing.serial}
                       <select className="a-select" aria-label={`${v.name} 처리 방법`} value={s.mode} onChange={(e) => set(i.key, { mode: e.target.value as Mode })}>
-                        <option value="update">정보 수정 요청</option>
+                        <option value="update">정보 수정</option>
                         <option value="new">새 제품으로 등록</option>
                       </select>
                     </span>
@@ -119,8 +113,8 @@ export default function ImportReview({ id, items, saved }: { id: string; items: 
         </label>
       )}
       <div className="gb-actions pu-bar">
-        <button type="button" className="a-btn" disabled={pending || !on.length} onClick={submit}>{pending ? "요청 중…" : on.length ? `${label} 요청` : "등록할 제품을 골라 주세요"}</button>
-        <button type="button" className="a-btn is-ghost" disabled={pending} onClick={later}>저장하고 나중에 요청</button>
+        <button type="button" className="a-btn" disabled={pending || !on.length} onClick={() => submit(false)}>{pending ? "요청 중…" : on.length ? `${label} 담당자 승인 요청` : "제품을 골라 주세요"}</button>
+        <button type="button" className="a-btn is-ghost" disabled={pending || !on.length} onClick={() => submit(true)}>저장만 하기</button>
         <a className="a-btn is-ghost" href="/my">저장하지 않고 돌아가기</a>
         {msg && (
           <div className="a-error" role="alert">

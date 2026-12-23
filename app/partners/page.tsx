@@ -24,14 +24,16 @@ export default async function PartnersHome({ searchParams }: { searchParams: Pro
   const s = await requireBrand();
   const sp = await searchParams;
 
-  const [brand, products, promos, events] = await Promise.all([
+  const [brand, everything, promos, events] = await Promise.all([
     getBrand(s.brandId),
-    listProducts({ brandId: s.brandId }),
+    listProducts({ brandId: s.brandId, drafts: true }),
     listPromoRequests({ brandId: s.brandId, limit: 100 }),
     listEvents({ brandId: s.brandId, limit: 40 }).catch(() => [] as PartnerEvent[]),
   ]);
   if (!brand) redirect("/login");
 
+  const products = everything.filter((p) => p.status !== "draft");
+  const saved = everything.length - products.length;
   const now = Date.now();
   const nameOf = new Map(products.map((p) => [p.id, p.name]));
   const live = products.filter((p) => p.status === "approved");
@@ -51,7 +53,8 @@ export default async function PartnersHome({ searchParams }: { searchParams: Pro
   const promoRejected = promos.filter((r) => r.status === "rejected" && now - Date.parse(r.decided_at ?? r.created_at) < 14 * DAY);
 
   const todos: Todo[] = [];
-  if (products.length === 0) todos.push({ href: "/my/new", title: "첫 제품을 등록해 주세요", sub: "담당자가 확인하고 승인하면 크리에이터용 제품 리스트에 올라가요.", warn: true });
+  if (saved) todos.push({ href: "/my?status=draft", title: `승인을 요청하지 않은 제품 ${saved}개`, sub: "저장만 된 상태예요. 내용을 확인하고 담당자 승인을 요청해 주세요.", warn: true });
+  if (everything.length === 0) todos.push({ href: "/my/new", title: "첫 제품을 등록해 주세요", sub: "상품 제안서가 있으면 AI가 내용을 채워 드려요. 직접 입력할 수도 있어요.", warn: true });
   if (!brand.active && !brand.visibility_request)
     todos.push({
       href: "/my/profile",
@@ -71,11 +74,11 @@ export default async function PartnersHome({ searchParams }: { searchParams: Pro
 
   const status = brand.active
     ? brand.visibility_request === "hide"
-      ? { tone: "is-wait", label: "노출 중 · 중지 신청 확인 중", text: "담당자가 확인 후 진행하겠습니다. 그 전까지는 크리에이터에게 계속 보여요." }
+      ? { tone: "is-wait", label: "노출 중 · 중지 신청 확인 중", text: "담당자가 확인할 때까지는 크리에이터에게 계속 보여요." }
       : { tone: "is-on", label: "크리에이터에게 노출 중", text: `to.vigtiger.com 제품 리스트에 우리 제품 ${fmtNum(visible.length)}개가 보이고 있어요.` }
     : brand.visibility_request === "show"
-      ? { tone: "is-wait", label: "노출 신청 확인 중", text: "신청하면 담당자가 확인 후 진행하겠습니다." }
-      : { tone: "is-off", label: "노출되지 않는 브랜드", text: "제품 등록·수정 요청은 그대로 할 수 있어요. 노출을 원하시면 브랜드 정보에서 노출 신청을 해 주세요." };
+      ? { tone: "is-wait", label: "노출 신청 확인 중", text: "담당자가 확인하고 있어요. 확인이 끝나면 노출을 시작해요." }
+      : { tone: "is-off", label: "아직 노출되지 않는 브랜드", text: "제품이 승인돼도 아직 크리에이터에게 보이지 않아요. 브랜드 정보에서 노출을 신청해 주세요." };
 
   return (
     <>
@@ -128,8 +131,8 @@ export default async function PartnersHome({ searchParams }: { searchParams: Pro
         </section>
 
         <div className="db-kpis ph-kpis">
-          <Kpi label="크리에이터에게 보이는 제품" value={`${fmtNum(visible.length)}개`} sub={brand.active ? `게시 중 ${fmtNum(live.length)}개 중 TO 노출 켠 제품` : "브랜드 노출 전이에요"} href="/catalog" />
-          <Kpi label="승인 기다리는 요청" value={`${fmtNum(waitingAll)}건`} sub={waitingAll ? "보통 영업일 1~2일 안에 확인해요" : "기다리는 요청이 없어요"} href={waitingProducts ? "/my?status=waiting" : promoPending ? "/promo" : "/my"} />
+          <Kpi label="크리에이터에게 보이는 제품" value={`${fmtNum(visible.length)}개`} sub={brand.active ? `승인된 제품 ${fmtNum(live.length)}개 중` : "브랜드 노출 전이에요"} href="/catalog" />
+          <Kpi label="담당자 확인을 기다리는 요청" value={`${fmtNum(waitingAll)}건`} sub={waitingAll ? "보통 영업일 1~2일 안에 확인해요" : "기다리는 요청이 없어요"} href={waitingProducts ? "/my?status=waiting" : promoPending ? "/promo" : "/my"} />
           <Kpi label="추천·핫딜 진행 중" value={`${fmtNum(onNow.length)}개`} sub={promoPending ? `확인 중인 신청 ${promoPending}건` : "이번 주 추천·핫딜에 오른 제품"} href="/promo" />
         </div>
 
@@ -148,7 +151,7 @@ export default async function PartnersHome({ searchParams }: { searchParams: Pro
               ))}
             </ul>
           ) : (
-            <p className="a-sub">아직 진행된 일이 없어요. 제품을 등록하면 승인 소식이 여기에 쌓여요.</p>
+            <p className="a-sub">아직 진행된 일이 없어요. 승인을 요청하면 결과가 여기에 쌓여요.</p>
           )}
         </section>
 
@@ -159,22 +162,23 @@ export default async function PartnersHome({ searchParams }: { searchParams: Pro
           </summary>
           <ol className="ph-steps">
             <li>
-              <b>제품 등록</b>
-              <span>제품 정보·사진·가격을 올려요. 수정·삭제도 요청으로 해요.</span>
+              <b>저장됨</b>
+              <span>제품 정보·사진·가격을 넣고 저장해요. 상품 제안서를 올리면 AI가 채워 드려요.</span>
             </li>
             <li>
-              <b>담당자 확인</b>
-              <span>대범한사람들 담당자가 확인하고 승인해요. 보통 영업일 1~2일.</span>
+              <b>담당자 승인 요청</b>
+              <span>내용이 맞으면 승인을 요청해요. 요청해야 대범한사람들 담당자에게 보여요.</span>
             </li>
             <li>
-              <b>크리에이터에게 노출</b>
-              <span>to.vigtiger.com 제품 리스트에 올라가요. 추천·핫딜에 뽑히면 맨 위에 보여요.</span>
+              <b>담당자 승인</b>
+              <span>대범한사람들 담당자가 확인하고 승인해요. 보통 영업일 1~2일 걸려요.</span>
             </li>
             <li>
-              <b>상담·진행</b>
-              <span>크리에이터가 신청하면 담당자가 확인해 협찬·대여를 연결해요.</span>
+              <b>TO 서비스 노출</b>
+              <span>to.vigtiger.com에서 크리에이터에게 보여요. 크리에이터가 신청하면 협찬·대여를 연결해 드려요.</span>
             </li>
           </ol>
+          <p className="a-sub">승인된 제품을 고치거나 삭제할 때도 담당자 승인이 필요해요.</p>
           <p className="a-sub">
             궁금한 점은 <a href="mailto:cs@vigtiger.com">cs@vigtiger.com</a>으로 보내 주세요.
           </p>
@@ -193,18 +197,19 @@ function eventText(e: PartnerEvent, nameOf: Map<string, string>): Feed | null {
   const kind = PROMO_KIND_LABEL[d.kind as PromoKind] ?? "추천·핫딜";
   switch (e.action) {
     case "product_submitted":
-      return { text: `${name} 등록을 요청했어요` };
+      return { text: `${name} 승인을 요청했어요` };
     case "product_resubmitted":
-      return { text: `${name} 다시 요청했어요` };
+      return { text: `${name} 다시 승인을 요청했어요` };
     case "change_requested":
-      return { text: `${name} 수정을 요청했어요` };
+      return { text: `${name} 수정 승인을 요청했어요` };
     case "delete_requested":
-      return { text: `${name} 삭제를 요청했어요` };
+      return { text: `${name} 삭제 승인을 요청했어요` };
     case "product_withdrawn":
+      return { text: `${name} 승인 요청을 취소하고 삭제했어요` };
     case "request_canceled":
       return { text: `${name} 요청을 취소했어요` };
     case "product_approved":
-      return { text: `${name} 등록이 승인됐어요`, sub: d.serial ? `일련번호 ${d.serial}` : undefined, tone: "good" };
+      return { text: `${name} 승인됐어요`, sub: d.serial ? `일련번호 ${d.serial}` : undefined, tone: "good" };
     case "change_approved":
       return { text: `${name} 수정이 반영됐어요`, tone: "good" };
     case "delete_approved":

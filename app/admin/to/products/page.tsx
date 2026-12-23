@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { requireAdmin } from "@/lib/partners/auth";
 import { ensureSeeded, listBrands, listProducts } from "@/lib/partners/db";
-import { CATEGORIES, STATUS_LABEL, fieldText, type ProductStatus } from "@/lib/partners/model";
+import { ADMIN_STATUSES, CATEGORIES, STATUS_LABEL, fieldText } from "@/lib/partners/model";
 import AdminTop from "@/app/admin/AdminTop";
 import { PageHead as PHead } from "@/app/admin/SubNav";
 import { RequestTags, StatusBadge, Thumb } from "@/components/partners/ui";
@@ -19,7 +19,7 @@ export default async function AdminProducts({ searchParams }: { searchParams: SP
   const bmap = new Map(brands.map((b) => [b.id, b]));
   const category = CATEGORIES.find((c) => c.key === sp.category)?.key;
   const brand = brands.find((b) => b.id === sp.brand);
-  const status = (Object.keys(STATUS_LABEL) as ProductStatus[]).find((x) => x === sp.status);
+  const status = ADMIN_STATUSES.find((x) => x === sp.status);
   const q = (sp.q ?? "").trim().toLowerCase().slice(0, 60);
   const avail = sp.avail === "sponsor" || sp.avail === "rental" ? sp.avail : undefined;
 
@@ -58,7 +58,7 @@ export default async function AdminProducts({ searchParams }: { searchParams: SP
 
         <nav className="a-tabs" aria-label="상태">
           <a className="a-tab" href={qs({ status: undefined })} aria-current={!status ? "page" : undefined}>전체 <b>{scoped.length}</b></a>
-          {(Object.keys(STATUS_LABEL) as ProductStatus[]).map((x) => (
+          {ADMIN_STATUSES.map((x) => (
             <a key={x} className="a-tab" href={qs({ status: x })} aria-current={status === x ? "page" : undefined}>
               {STATUS_LABEL[x]} <b>{scoped.filter((p) => p.status === x).length}</b>
             </a>

@@ -37,7 +37,7 @@ export async function promoAddAction(fd: FormData) {
   const kind = kindOf(fd.get("kind"));
   const p = await getProduct(String(fd.get("id") ?? ""));
   if (!kind || !p) fail(fd, "제품을 찾을 수 없어요.");
-  if (p.status !== "approved") fail(fd, "게시 중(승인)인 제품만 올릴 수 있어요.");
+  if (p.status !== "approved") fail(fd, "승인된 제품만 올릴 수 있어요.");
   const list = await listed(kind);
   const nextSort = list.length ? Math.max(...list.map((x) => x[SORT[kind]])) + 1 : 1;
   await patchProduct(p.id, { [FLAG[kind]]: true, [SORT[kind]]: nextSort });
@@ -99,7 +99,7 @@ export async function promoRequestApproveAction(fd: FormData) {
   if (!r || r.status !== "pending") fail(fd, "이미 처리된 신청이에요.");
   const p = await getProduct(r.product_id);
   if (!p) fail(fd, "제품을 찾을 수 없어요 (삭제된 제품).");
-  if (p.status !== "approved") fail(fd, "게시 중(승인)인 제품이 아니라 올릴 수 없어요.");
+  if (p.status !== "approved") fail(fd, "승인된 제품이 아니라 올릴 수 없어요.");
   const kind = r.kind;
   const list = await listed(kind);
   const nextSort = list.length ? Math.max(...list.map((x) => x[SORT[kind]])) + 1 : 1;

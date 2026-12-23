@@ -18,10 +18,10 @@ export default async function ImportPage() {
     <>
       <PTop s={s} current="products" brandName={brand?.name_ko} />
       <main className="a-wrap">
-        <PHead crumb="제품 관리 · 제품 등록" title="상품 제안서를 AI가 분석해 제품 등록하기" desc="제안서를 올리면 AI가 제품명, 특징, 가격, 조건을 찾아 등록란을 채워요. 내용을 확인한 뒤 한 번에 등록을 요청할 수 있어요." />
+        <PHead crumb="제품 관리 · 제품 등록" title="상품 제안서를 AI가 분석해 제품 등록하기" desc="제안서를 올리면 AI가 제품명, 특징, 가격, 조건을 찾아 등록란을 채워요. 내용을 확인한 뒤 저장하거나 담당자 승인을 요청할 수 있어요." />
         {open.length > 0 && (
           <section className="a-card a-sec">
-            <h2>등록 요청 전인 제안서</h2>
+            <h2>확인을 마치지 않은 제안서</h2>
             <ul className="pu-list">
               {open.map((i) => (
                 <li key={i.id} className="pi-open">

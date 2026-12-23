@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { OWN_MALL_LABEL, STATUS_LABEL, discountPct, type OwnMall, type ProductDraft, type ProductStatus, type UpdateCheck } from "@/lib/partners/model";
+import { ADMIN_STATUSES, OWN_MALL_LABEL, STATUS_LABEL, discountPct, type OwnMall, type ProductDraft, type ProductStatus, type UpdateCheck } from "@/lib/partners/model";
 import ImageField from "./ImageField";
 import ChecksEditor from "./ChecksEditor";
 
@@ -27,6 +27,7 @@ export default function ProductForm({
   admin,
   visibility,
   proposal,
+  saveOnly,
 }: {
   initial?: ProductDraft;
   submit: (raw: Record<string, unknown>) => Promise<Result>;
@@ -39,6 +40,8 @@ export default function ProductForm({
   visibility?: boolean;
   /** 관리자가 바로 저장하지 않고 상품 담당자 확인용 수정안으로 올릴 때 */
   proposal?: boolean;
+  /** 등록 요청 없이 저장만 하는 버튼 이름 (브랜드의 새 제품·저장만 한 제품) */
+  saveOnly?: string;
 }) {
   const [v, setV] = useState<ProductDraft>(initial ?? EMPTY);
   const [x, setX] = useState<Extra | undefined>(admin?.extra);
@@ -50,21 +53,20 @@ export default function ProductForm({
   const [rate, setRate] = useState(initial?.commission_rate === null || initial?.commission_rate === undefined ? "" : String(initial.commission_rate));
   const set = <K extends keyof ProductDraft>(k: K, val: ProductDraft[K]) => setV((p) => ({ ...p, [k]: val }));
 
-  function onSubmit(e: React.FormEvent) {
-    e.preventDefault();
+  function send(only = false) {
     if (!v.name.trim()) {
       setMsg({ ok: false, message: "제품명을 입력해 주세요." });
       return;
     }
     setMsg(null);
     start(async () => {
-      const r = await submit({ ...v, commission_rate: rate, ...(x ?? {}), ...(visibility !== undefined ? { to_visible: toVisible } : {}), ...(proposal ? { source, checks } : {}) });
+      const r = await submit({ ...v, commission_rate: rate, ...(x ?? {}), ...(visibility !== undefined ? { to_visible: toVisible } : {}), ...(proposal ? { source, checks } : {}), ...(only ? { save_only: true } : {}) });
       if (r) setMsg(r);
     });
   }
 
   return (
-    <form onSubmit={onSubmit} className="p-pform" noValidate>
+    <form onSubmit={(e) => { e.preventDefault(); send(); }} className="p-pform" noValidate>
       {admin && x && (
         <section className="a-card a-sec">
           <h2>관리 항목</h2>
@@ -84,7 +86,7 @@ export default function ProductForm({
             <div className="gb-field">
               <label className="a-label" htmlFor="pf-status">상태</label>
               <select id="pf-status" className="a-select" value={x.status} onChange={(e) => setX({ ...x, status: e.target.value as ProductStatus })}>
-                {(Object.keys(STATUS_LABEL) as ProductStatus[]).map((s) => (
+                {ADMIN_STATUSES.map((s) => (
                   <option key={s} value={s}>{STATUS_LABEL[s]}</option>
                 ))}
               </select>
@@ -144,7 +146,7 @@ export default function ProductForm({
 
       <section className="a-card a-sec">
         <h2>가격 · 판매 조건</h2>
-        <p className="a-sub">대범한사람들 담당자만 보는 정보예요. 크리에이터용 제품 리스트(to.vigtiger.com·인쇄)에는 보이지 않아요. 모르는 칸은 비워 두셔도 돼요.</p>
+        <p className="a-sub">대범한사람들 담당자만 보는 정보예요. 크리에이터에게는 보이지 않아요. 모르는 칸은 비워 두셔도 돼요.</p>
         <div className="p-price-grid">
           <div className="gb-field">
             <label className="a-label" htmlFor="pf-list">정가</label>
@@ -209,6 +211,7 @@ export default function ProductForm({
 
       <div className="gb-actions">
         <button type="submit" className="a-btn" disabled={pending}>{pending ? "저장 중…" : submitLabel}</button>
+        {saveOnly && <button type="button" className="a-btn is-ghost" disabled={pending} onClick={() => send(true)}>{saveOnly}</button>}
         <a className="a-btn is-ghost" href={cancelHref}>취소</a>
         {msg && (
           <div className={msg.ok ? "a-saved" : "a-error"} role="status">

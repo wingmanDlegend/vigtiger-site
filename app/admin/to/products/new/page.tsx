@@ -21,7 +21,7 @@ export default async function AdminNewProduct({ searchParams }: { searchParams: 
     <>
       <AdminTop current={request ? "to-review" : "to-products"} />
       <main className="a-wrap">
-        <PHead crumb="티오 파트너스 · 제품" title="제품 추가" desc={request ? undefined : "관리자가 추가한 제품은 바로 게시돼요. 일련번호를 비워 두면 브랜드 코드 다음 번호가 자동으로 붙어요."} />
+        <PHead crumb="티오 파트너스 · 제품" title="제품 추가" desc={request ? undefined : "관리자가 추가한 제품은 바로 승인된 상태가 돼요. 일련번호를 비워 두면 브랜드 코드 다음 번호가 자동으로 붙어요."} />
         {brands.length === 0 ? (
           <p className="a-note">먼저 브랜드를 추가해 주세요.</p>
         ) : (

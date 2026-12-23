@@ -47,7 +47,7 @@ export default async function AdminBrands({ searchParams }: { searchParams: SP }
         (!account || (account === "issued" ? issued(b.id) : !issued(b.id))) &&
         (!q || [b.name_ko, b.name_en ?? "", b.code].some((x) => x.toLowerCase().includes(q))),
     )
-    // 미발급: 게시 중 제품이 많은(발급이 급한) 브랜드부터 / 발급: 최근 로그인 순
+    // 미발급: 승인된 제품이 많은(발급이 급한) 브랜드부터 / 발급: 최근 로그인 순
     .sort((a, b) =>
       account === "none"
         ? (stats.get(b.id)?.live ?? 0) - (stats.get(a.id)?.live ?? 0)
@@ -122,7 +122,7 @@ export default async function AdminBrands({ searchParams }: { searchParams: SP }
                   <th scope="col">브랜드</th>
                   <th scope="col">코드</th>
                   <th scope="col">분류</th>
-                  <th scope="col" className="gb-r">게시 중 제품</th>
+                  <th scope="col" className="gb-r">승인된 제품</th>
                   <th scope="col" className="gb-r">승인 대기</th>
                   <th scope="col">담당자 계정</th>
                 </tr>

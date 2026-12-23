@@ -298,7 +298,7 @@ export default async function Dashboard() {
             ]}
           />
           <div className="db-kpis">
-            <Kpi label="게시 중 제품" value={`${fmtNum(live.length)}개`} sub={`협찬 ${fmtNum(live.filter((p) => p.sponsor).length)} · 대여 ${fmtNum(live.filter((p) => p.rental).length)}`} href="/to/products?status=approved" />
+            <Kpi label="승인된 제품" value={`${fmtNum(live.length)}개`} sub={`협찬 ${fmtNum(live.filter((p) => p.sponsor).length)} · 대여 ${fmtNum(live.filter((p) => p.rental).length)}`} href="/to/products?status=approved" />
             <Kpi label="협업 브랜드" value={`${fmtNum(activeBrands.length)}곳`} sub={`담당자 계정 발급 ${fmtNum(withAccount)}곳`} href="/to/brands" />
             <Kpi
               label="계정 미발급 브랜드"
@@ -318,7 +318,7 @@ export default async function Dashboard() {
             />
           </div>
           <div className="db-grid">
-            <ChartCard title="분류별 게시 중 제품" table={{ head: ["분류", "제품"], rows: byCategory.map((r) => [r.label, r.value]) }}>
+            <ChartCard title="분류별 승인된 제품" table={{ head: ["분류", "제품"], rows: byCategory.map((r) => [r.label, r.value]) }}>
               <HBars rows={byCategory} color={C.aqua} format={(n) => `${fmtNum(n)}개`} />
             </ChartCard>
             <section className="a-card a-sec">

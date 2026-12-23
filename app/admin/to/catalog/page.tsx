@@ -29,7 +29,7 @@ export default async function AdminCatalog({ searchParams }: { searchParams: SP 
         <PageHead
           crumb="티오(TO)"
           title="게시 리스트·PDF"
-          desc="지금 게시 중인 티오 대여·협찬 제품이에요. 크리에이터에게 보낼 리스트는 '인쇄/PDF로 보기'에서 만들어요."
+          desc="지금 승인된 티오 대여·협찬 제품이에요. 크리에이터에게 보낼 리스트는 '인쇄/PDF로 보기'에서 만들어요."
           actions={<a className="a-btn" href={`/to/catalog/print${filterQuery(f)}`}>인쇄/PDF로 보기</a>}
         />
         <nav className="a-tabs" aria-label="분류">

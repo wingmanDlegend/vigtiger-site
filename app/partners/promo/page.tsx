@@ -28,11 +28,11 @@ export default async function PromoRequestPage({ searchParams }: { searchParams:
         <PHead
           crumb="제품 관리"
           title="추천·핫딜 신청"
-          desc="크리에이터용 TO 제품 리스트(to.vigtiger.com) 맨 위 '이번 주 추천'과 '핫딜' 묶음에 우리 제품을 올려 달라고 신청해요. 신청하면 담당자가 확인 후 진행하겠습니다."
+          desc="크리에이터용 TO 제품 리스트(to.vigtiger.com) 맨 위 '이번 주 추천'과 '핫딜' 묶음에 우리 제품을 올려 달라고 신청해요. 담당자가 확인하고 진행해요."
         />
         {brand && !brand.active && (
           <p className="a-note" role="note">
-            지금 우리 브랜드는 TO 서비스에 노출되지 않고 있어요. 추천·핫딜로 진행되어도 크리에이터에게 보이려면 <a href="/my/profile">브랜드 정보</a> 메뉴에서 노출 신청을 함께 해 주세요.
+            아직 TO 서비스에 노출되지 않는 브랜드예요. 추천·핫딜에 올라도 보이지 않으니 <a href="/my/profile">브랜드 정보</a>에서 노출을 함께 신청해 주세요.
           </p>
         )}
 
@@ -96,7 +96,7 @@ export default async function PromoRequestPage({ searchParams }: { searchParams:
                       </td>
                       <td>
                         <span className={`p-tag ${r.status === "pending" ? "is-edit" : r.status === "approved" ? "is-new" : r.status === "rejected" ? "is-del" : "is-off"}`}>{PROMO_STATUS_LABEL[r.status]}</span>
-                        {r.status === "pending" && <div className="a-sub">담당자가 확인 후 진행하겠습니다.</div>}
+                        {r.status === "pending" && <div className="a-sub">담당자가 확인하고 있어요.</div>}
                         {r.status === "rejected" && r.reject_reason && <div className="p-reason">{r.reject_reason}</div>}
                       </td>
                       <td className="a-nowrap">{r.status === "pending" && <CancelPromo id={r.id} />}</td>

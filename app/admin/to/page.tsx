@@ -59,7 +59,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
             </span>
           </a>
           <a className="a-card db-kpi" href="/to/products?status=approved">
-            <span className="db-kpi-label">게시 중 제품</span>
+            <span className="db-kpi-label">승인된 제품</span>
             <b className="db-kpi-value">{live.length.toLocaleString("ko-KR")}개</b>
             <span className="db-kpi-sub"><span>협찬 가능 {live.filter((p) => p.sponsor).length} · 대여 가능 {live.filter((p) => p.rental).length}</span></span>
           </a>
@@ -84,7 +84,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
                   <tr>
                     <th scope="col">분류</th>
                     <th scope="col" className="gb-r">브랜드</th>
-                    <th scope="col" className="gb-r">게시 중 제품</th>
+                    <th scope="col" className="gb-r">승인된 제품</th>
                     <th scope="col" className="gb-r">대여 가능</th>
                   </tr>
                 </thead>

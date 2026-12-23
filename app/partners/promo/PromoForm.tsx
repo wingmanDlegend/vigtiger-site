@@ -21,7 +21,7 @@ export default function PromoForm({ products, initialProduct }: { products: Opt[
   const already = sel && ((kind === "pick" && sel.pick) || (kind === "hot" && sel.hot));
 
   if (products.length === 0) {
-    return <p className="a-card a-empty">게시 중인 제품이 없어요. 제품이 승인되어 게시되면 신청할 수 있어요.</p>;
+    return <p className="a-card a-empty">승인된 제품이 없어요. 제품이 승인되면 신청할 수 있어요.</p>;
   }
 
   return (
@@ -66,7 +66,7 @@ export default function PromoForm({ products, initialProduct }: { products: Opt[
           제품 <span className="gb-req">*</span>
         </label>
         <select id="pr-product" className="a-select p-wide" value={productId} onChange={(e) => setProductId(e.target.value)}>
-          <option value="">게시 중인 제품 중에서 골라 주세요</option>
+          <option value="">승인된 제품 중에서 골라 주세요</option>
           {products.map((p) => (
             <option key={p.id} value={p.id}>
               {p.label}
@@ -105,7 +105,7 @@ export default function PromoForm({ products, initialProduct }: { products: Opt[
         />
       </div>
       <p className="a-note" role="note">
-        추천·핫딜 노출은 브랜드에서 신청하는 것이기 때문에, 신청하면 담당자가 확인 후 진행하겠습니다.
+        신청하면 담당자가 확인하고 진행 여부를 알려 드려요. 결과는 신청 내역에서 볼 수 있어요.
       </p>
       <div className="gb-actions">
         <button type="submit" className="a-btn" disabled={pending || !productId || !!already}>

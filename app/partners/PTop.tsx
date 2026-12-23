@@ -12,7 +12,7 @@ const NAV: { group?: string; items: { key: PNavKey; label: string; href: string 
       { key: "b-profile", label: "브랜드 정보", href: "/my/profile" },
       { key: "products", label: "제품 관리", href: "/my" },
       { key: "promo", label: "추천·핫딜 신청", href: "/promo" },
-      { key: "catalog", label: "제품 리스트", href: "/catalog" },
+      { key: "catalog", label: "크리에이터 화면 보기", href: "/catalog" },
     ],
   },
   { group: "계정", items: [{ key: "password", label: "비밀번호 변경", href: "/password" }] },
