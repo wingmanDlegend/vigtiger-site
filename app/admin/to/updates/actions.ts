@@ -173,7 +173,7 @@ export async function reopenUpdateAction(id: string): Promise<UpdateResult> {
     const u = await getProductUpdate(id);
     if (!u || u.status !== "dismissed") return { ok: false, message: "반려한 수정안만 다시 올릴 수 있어요." };
     if ((await listProductUpdates({ productId: u.product_id, status: "pending" })).length) return { ok: false, message: "이 제품에는 이미 승인 대기 중인 수정안이 있어요." };
-    await restoreProductUpdate({ ...u, status: "pending", decided_at: null, decided_label: null });
+    await restoreProductUpdate({ ...u, status: "pending", dismiss_reason: null, decided_at: null, decided_label: null });
     const p = await getProduct(u.product_id);
     await logEvent({ ...actorOf(s), action: "update_reopened", brand_id: u.brand_id, product_id: u.product_id, detail: { name: p?.name, serial: p?.serial } });
   } catch (e) {

@@ -42,7 +42,7 @@ export default async function UpdateDetail({ params }: { params: Promise<{ id: s
           </section>
         )}
         {u.applied.length > 0 && (
-          <section className="a-card a-sec">
+          <section className="a-card a-sec p-req">
             <h2>승인한 내용</h2>
             {u.applied.map((a, i) => (
               <div key={i}>

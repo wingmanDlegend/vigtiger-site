@@ -169,8 +169,8 @@ export async function patchProductUpdateIfSame(id: string, seenUpdatedAt: string
 }
 /** 제품 저장에 실패했을 때 수정안을 원래대로 되돌림 */
 export async function restoreProductUpdate(u: ProductUpdate) {
-  const { id, changes, checks, applied, status, decided_at, decided_label } = u;
-  await rest(`to_product_updates?id=eq.${id}`, { method: "PATCH", body: JSON.stringify({ changes, checks, applied, status, decided_at, decided_label, updated_at: new Date().toISOString() }) });
+  const { id, changes, checks, applied, status, dismiss_reason, decided_at, decided_label } = u;
+  await rest(`to_product_updates?id=eq.${id}`, { method: "PATCH", body: JSON.stringify({ changes, checks, applied, status, dismiss_reason, decided_at, decided_label, updated_at: new Date().toISOString() }) });
 }
 
 // ---------- 추천·핫딜 신청 (브랜드 → 관리자) ----------
