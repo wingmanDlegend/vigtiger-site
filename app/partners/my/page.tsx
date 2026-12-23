@@ -10,7 +10,7 @@ import VisToggle from "./VisToggle";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "제품 관리" };
 
-type SP = Promise<{ sent?: string; status?: string; pw?: string }>;
+type SP = Promise<{ sent?: string; status?: string; pw?: string; n?: string; e?: string }>;
 
 const FILTERS: { key: string; label: string; test: (p: { status: ProductStatus; pending_changes: unknown; delete_requested: boolean }) => boolean }[] = [
   { key: "", label: "전체", test: () => true },
@@ -37,7 +37,12 @@ export default async function MyProducts({ searchParams }: { searchParams: SP })
           crumb={brand ? `${brand.name_ko} · ${CATEGORY_LABEL[brand.category]}` : undefined}
           title="제품 관리"
           desc="제품 등록·정보 수정·삭제는 대범한사람들 담당자가 확인하고 승인하면 반영돼요. 'TO 노출'은 승인 없이 바로 켜고 끌 수 있어요."
-          actions={<a className="a-btn" href="/my/new">+ 제품 등록</a>}
+          actions={
+            <>
+              <a className="a-btn is-ghost" href="/my/import">상품 제안서를 AI가 분석해 제품 등록하기</a>
+              <a className="a-btn" href="/my/new">+ 제품 등록</a>
+            </>
+          }
         />
         {brand && !brand.active && (
           <p className="a-note" role="note">
@@ -46,6 +51,11 @@ export default async function MyProducts({ searchParams }: { searchParams: SP })
         )}
         {sp.pw && <p className="a-saved" role="status">비밀번호를 바꿨어요.</p>}
         {sp.sent === "new" && <p className="a-saved" role="status">등록을 요청했어요. 승인되면 일련번호가 붙고 리스트에 올라가요.</p>}
+        {sp.sent === "import" && (
+          <p className="a-saved" role="status">
+            요청했어요: {[Number(sp.n) ? `새 제품 ${Number(sp.n)}개 등록` : "", Number(sp.e) ? `정보 수정 ${Number(sp.e)}개` : ""].filter(Boolean).join(", ")}. 담당자가 승인하면 리스트에 반영돼요.
+          </p>
+        )}
         {sp.sent === "edit" && <p className="a-saved" role="status">수정을 요청했어요. 승인 전까지는 지금 게시된 내용이 그대로 보여요.</p>}
         {rejected > 0 && (
           <p className="a-note" role="note">

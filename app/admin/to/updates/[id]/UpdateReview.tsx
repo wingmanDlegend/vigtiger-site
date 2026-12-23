@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { CatalogCell } from "@/components/partners/ui";
 import { PRODUCT_FIELDS, fieldText, type ProductDraft, type ProductUpdate, type UpdateCheck } from "@/lib/partners/model";
-import { ChecksBox, Editor, FieldTag, type Key } from "../../review/FieldEditor";
+import { ChecksBox, Editor, FieldTag, type Key } from "@/components/partners/FieldEditor";
 import { dismissUpdateAction, saveUpdateAction, type UpdateResult } from "../actions";
 
 export default function UpdateReview({ update, before, productUpdatedAt, serial, live }: { update: ProductUpdate; before: ProductDraft; productUpdatedAt: string; serial: string | null; live: boolean }) {

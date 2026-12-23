@@ -3,15 +3,16 @@
 import ImageField from "@/components/partners/ImageField";
 import { OWN_MALL_LABEL, PRICE_KEYS, fieldLabel, type OwnMall, type ProductDraft, type UpdateCheck } from "@/lib/partners/model";
 
-// 승인 상세 화면(새 제품·정보 수정)이 함께 쓰는 입력 칸·확인할 점
+// 승인 상세 화면(새 제품·정보 수정)과 제안서 분석 결과 화면이 함께 쓰는 입력 칸·확인할 점
 export type Key = keyof ProductDraft;
 const MONEY: string[] = ["list_price", "online_price", "groupbuy_price"];
 const LONG: Partial<Record<Key, number>> = { feature: 500, extra_note: 1000 };
 const MAX: Partial<Record<Key, number>> = { name: 120, section: 40, note: 60, gift: 200, commission_rate: 6 };
 
-export function Editor({ k, v, onChange }: { k: Key; v: unknown; onChange: (v: unknown) => void }) {
-  const label = `${fieldLabel(k)} 바꿀 내용`;
-  if (k === "image_url") return <ImageField id="pu-image" label="제품 이미지" value={String(v ?? "")} onChange={onChange} />;
+export function Editor({ k, v, onChange, of }: { k: Key; v: unknown; onChange: (v: unknown) => void; of?: string }) {
+  // of: 한 화면에 여러 제품이 있을 때 구분용 이름
+  const label = `${of ? `${of} ` : ""}${fieldLabel(k)} 바꿀 내용`;
+  if (k === "image_url") return <ImageField id={of ? `pu-image-${of.replace(/\W+/g, "")}` : "pu-image"} label="제품 이미지" value={String(v ?? "")} onChange={onChange} />;
   if (k === "sponsor" || k === "rental")
     return (
       <select className="a-select" aria-label={label} value={v ? "1" : "0"} onChange={(e) => onChange(e.target.value === "1")}>

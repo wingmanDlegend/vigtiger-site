@@ -153,9 +153,15 @@ async function fail(res: Response): Promise<never> {
  * 1) 구조화 출력(output_config.format)으로 요청 → 항상 올바른 JSON
  * 2) 그 요청 방식이 거절되면(400) 일반 요청으로 다시 받고, 깨진 JSON은 고쳐서 읽음
  */
+/** 사용자 메시지에 글 말고 PDF·사진을 함께 넣을 때 */
+export type ContentBlock =
+  | { type: "text"; text: string }
+  | { type: "image"; source: { type: "base64"; media_type: string; data: string } }
+  | { type: "document"; source: { type: "base64"; media_type: "application/pdf"; data: string }; title?: string };
+
 export async function callClaude(
   system: string,
-  user: string,
+  user: string | ContentBlock[],
   schema: Record<string, unknown>,
   maxTokens = 32000,
   timeoutMs?: number,

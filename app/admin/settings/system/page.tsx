@@ -165,6 +165,16 @@ export default async function SystemSettings() {
           <p className="a-sub sys-note">모두 한국 시간 기준이에요. 티오픽 메일은 업무 시스템에서 만든 HTML을 스티비에서 직접 발송해요.</p>
         </section>
 
+        <section className="a-card a-sec" aria-label="파트너스 상품 제안서 분석 방식">
+          <h2>파트너스 상품 제안서 분석 방식</h2>
+          <ul className="sys-steps">
+            <li><b>쓰는 곳</b>: 브랜드 담당자가 파트너스 › 제품 관리에서 제안서(PDF·엑셀·PPT·워드·사진)를 올리면 클로드 API가 제품별 등록란을 채워요. 담당자가 확인하고 요청하면 <b>승인 대기</b>에 올라와요.</li>
+            <li><b>공급가·마진율</b>: 등록란에 넣지 않고 ‘확인할 점’으로만 알려요. 판매 수수료는 자료에 분명히 적힌 값만 넣어요.</li>
+            <li><b>파일 보관</b>: 원본은 비공개 저장소에 잠깐 두고 분석이 끝나면 지워요. 브랜드마다 하루 20번까지 쓸 수 있어요.</li>
+            <li><b>실패했을 때</b>: 브랜드에는 다시 시도하라는 안내만 보이고, 자세한 이유는 위 ‘확인이 필요한 것’에 나와요.</li>
+          </ul>
+        </section>
+
         <section className="a-card a-sec" aria-label="티오 제품 승인 방식">
           <h2>티오 제품 승인 방식</h2>
           <ul className="sys-steps">

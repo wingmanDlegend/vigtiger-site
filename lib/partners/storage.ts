@@ -18,7 +18,10 @@ function sniff(b: Uint8Array) {
 export async function uploadImage(file: File, folder: "products" | "brands") {
   if (!(file instanceof File) || file.size === 0) throw new Error("이미지 파일을 골라 주세요.");
   if (file.size > MAX_IMAGE_BYTES) throw new Error("이미지는 3MB 이하로 올려 주세요.");
-  const buf = new Uint8Array(await file.arrayBuffer());
+  return uploadImageBytes(new Uint8Array(await file.arrayBuffer()), folder);
+}
+
+export async function uploadImageBytes(buf: Uint8Array<ArrayBuffer>, folder: "products" | "brands") {
   const type = sniff(buf);
   if (!type) throw new Error("JPG, PNG, WEBP 이미지만 올릴 수 있어요.");
   const { url, headers } = cfg();

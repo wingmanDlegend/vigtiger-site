@@ -44,6 +44,7 @@ const LABEL: Record<string, string> = {
   update_closed: "제품 정보 수정안 확인 마침",
   update_dismissed: "제품 정보 수정안 반려",
   update_reopened: "제품 정보 수정안 다시 올림",
+  proposal_analyzed: "상품 제안서 AI 분석",
   promo_requested: "추천·핫딜 신청",
   promo_request_canceled: "추천·핫딜 신청 취소",
   promo_request_approved: "추천·핫딜 신청 진행",

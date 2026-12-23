@@ -1,5 +1,6 @@
 import "server-only";
 import { cfg, isUuid } from "@/lib/admin/db";
+import type { ProductImport } from "./proposal/types";
 import type { PartnerBrand, PartnerUser, ProductUpdate, PromoRequest, ToProduct } from "./model";
 import seed from "@/data/partners-seed.json";
 
@@ -120,6 +121,11 @@ export async function insertProduct(row: Record<string, unknown>) {
   const rows = await rest<ToProduct[]>(`to_products`, { method: "POST", body: JSON.stringify(row), prefer: "return=representation" });
   return rows[0];
 }
+/** 여러 제품을 한 번에 추가 (모두 들어가거나 모두 안 들어감) */
+export async function insertProducts(rows: Record<string, unknown>[]) {
+  if (!rows.length) return [];
+  return rest<ToProduct[]>(`to_products`, { method: "POST", body: JSON.stringify(rows), prefer: "return=representation" });
+}
 export async function patchProduct(id: string, row: Record<string, unknown>) {
   if (!isUuid(id)) throw new Error("잘못된 ID");
   const rows = await rest<ToProduct[]>(`to_products?id=eq.${id}`, {
@@ -171,6 +177,30 @@ export async function patchProductUpdateIfSame(id: string, seenUpdatedAt: string
 export async function restoreProductUpdate(u: ProductUpdate) {
   const { id, changes, checks, applied, status, dismiss_reason, decided_at, decided_label } = u;
   await rest(`to_product_updates?id=eq.${id}`, { method: "PATCH", body: JSON.stringify({ changes, checks, applied, status, dismiss_reason, decided_at, decided_label, updated_at: new Date().toISOString() }) });
+}
+
+// ---------- 상품 제안서 AI 분석 ----------
+export async function insertImport(row: Record<string, unknown>) {
+  const rows = await rest<ProductImport[]>(`to_product_imports`, { method: "POST", body: JSON.stringify(row), prefer: "return=representation" });
+  return rows[0];
+}
+export async function getImport(brandId: string, id: string) {
+  if (!isUuid(id)) return null;
+  const rows = await rest<ProductImport[]>(`to_product_imports?id=eq.${id}&brand_id=eq.${brandId}&select=*`);
+  return rows[0] ?? null;
+}
+export async function listImports(brandId: string, sinceIso: string) {
+  return rest<ProductImport[]>(`to_product_imports?brand_id=eq.${brandId}&created_at=gte.${enc(sinceIso)}&select=*&order=created_at.desc&limit=50`);
+}
+/** 지금 상태가 from일 때만 바꿈 (두 번 눌러도 한 번만). 아니면 null */
+export async function moveImport(id: string, from: ProductImport["status"], row: Record<string, unknown>) {
+  if (!isUuid(id)) throw new Error("잘못된 ID");
+  const rows = await rest<ProductImport[]>(`to_product_imports?id=eq.${id}&status=eq.${from}`, {
+    method: "PATCH",
+    body: JSON.stringify({ ...row, updated_at: new Date().toISOString() }),
+    prefer: "return=representation",
+  });
+  return rows[0] ?? null;
 }
 
 // ---------- 추천·핫딜 신청 (브랜드 → 관리자) ----------

@@ -1,0 +1,198 @@
+import "server-only";
+import { createHash } from "node:crypto";
+import { unzipSync } from "fflate";
+import sharp from "sharp";
+import type { ContentBlock } from "@/lib/tomail/ai";
+import { fileExt } from "./types";
+
+// 제안서 파일 → AI에게 줄 글·사진
+// - PDF: 그대로 전달 (AI가 글과 그림을 함께 읽음)
+// - 엑셀·PPT·워드: 압축을 풀어 글을 꺼내고, 안에 든 사진은 위치(시트·행, 슬라이드)와 함께 번호를 붙임
+// - 사진 파일: 제품 사진 후보로 번호를 붙임
+
+/** 담당자가 고칠 수 있는 문제 — 화면에 그대로 보여 줌 */
+export class FileError extends Error {}
+
+export type Picture = { ref: string; where: string; bytes: Uint8Array };
+export type ReadResult = { blocks: ContentBlock[]; pictures: Picture[]; text: string; /** 글자로 다 읽은 자료인지 (값 대조 가능) */ textOnly: boolean };
+
+const MAX_PICTURES = 30;
+const MAX_TEXT = 150_000;
+const dec = new TextDecoder();
+const unxml = (s: string) =>
+  s.replace(/&#(x?)([0-9a-f]+);/gi, (_, x, n) => { const c = parseInt(n, x ? 16 : 10); return c > 0 && c < 0x110000 ? String.fromCodePoint(c) : ""; })
+    .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, "&");
+const attr = (tag: string, name: string) => unxml(new RegExp(`\\s${name}="([^"]*)"`).exec(tag)?.[1] ?? "");
+const texts = (xml: string, tag: string) => [...xml.matchAll(new RegExp(`<${tag}(?:\\s[^>]*)?>([\\s\\S]*?)</${tag}>`, "g"))].map((m) => unxml(m[1])).join("");
+
+type Zip = Record<string, Uint8Array>;
+function unzip(bytes: Uint8Array): Zip {
+  let total = 0;
+  let n = 0;
+  try {
+    return unzipSync(bytes, {
+      filter: (f) => {
+        if (!/\.(xml|rels|png|jpe?g|webp|gif)$/i.test(f.name)) return false;
+        total += f.originalSize;
+        if (++n > 4000 || total > 200 * 1024 * 1024) throw new FileError("파일 안의 내용이 너무 커요. 필요한 부분만 PDF로 저장해 올려 주세요.");
+        return true;
+      },
+    });
+  } catch (e) {
+    if (e instanceof FileError) throw e;
+    throw new FileError("파일을 열지 못했어요. 암호가 걸려 있지 않은지 확인하거나 PDF로 저장해 올려 주세요.");
+  }
+}
+const xml = (z: Zip, p: string) => (z[p] ? dec.decode(z[p]) : "");
+/** a/b/c.xml 의 관계 파일 → {rId: 실제 경로} */
+function rels(z: Zip, part: string) {
+  const i = part.lastIndexOf("/");
+  const dir = part.slice(0, i);
+  const out = new Map<string, string>();
+  for (const m of xml(z, `${dir}/_rels/${part.slice(i + 1)}.rels`).matchAll(/<Relationship\s[^>]*>/g)) {
+    if (attr(m[0], "TargetMode") === "External") continue;
+    const t = attr(m[0], "Target");
+    const seg = t.startsWith("/") ? [] : dir.split("/");
+    for (const s of t.split("/")) if (s === "..") seg.pop(); else if (s && s !== ".") seg.push(s);
+    out.set(attr(m[0], "Id"), seg.join("/"));
+  }
+  return out;
+}
+type Found = { path: string; where: string; order: number };
+
+function readXlsx(z: Zip) {
+  const wb = xml(z, "xl/workbook.xml");
+  if (!wb) throw new FileError("엑셀 파일을 읽지 못했어요. .xlsx로 다시 저장해 올려 주세요.");
+  const wbRels = rels(z, "xl/workbook.xml");
+  const shared = [...xml(z, "xl/sharedStrings.xml").matchAll(/<si(?:\s[^>]*)?>([\s\S]*?)<\/si>/g)].map((m) => texts(m[1].replace(/<rPh[\s\S]*?<\/rPh>/g, ""), "t"));
+  const out: string[] = [];
+  const found: Found[] = [];
+  for (const m of wb.matchAll(/<sheet\s[^>]*>/g)) {
+    if (/hidden/i.test(attr(m[0], "state"))) continue; // 숨긴 시트는 읽지 않음
+    const name = attr(m[0], "name");
+    const part = wbRels.get(attr(m[0], "r:id"));
+    if (!part) continue;
+    const sx = xml(z, part);
+    const lines: string[] = [];
+    for (const r of sx.matchAll(/<row\s([^>]*)>([\s\S]*?)<\/row>/g)) {
+      const cells: string[] = [];
+      for (const c of r[2].matchAll(/<c\s([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
+        const a = ` ${c[1]}`;
+        const t = attr(a, "t");
+        const raw = /<v[^>]*>([\s\S]*?)<\/v>/.exec(c[2] ?? "")?.[1] ?? "";
+        const v = (t === "s" ? shared[Number(raw)] ?? "" : t === "inlineStr" ? texts(c[2] ?? "", "t") : t === "e" ? "" : unxml(raw)).trim();
+        if (v) cells.push(`${attr(a, "r")}=${v.replace(/\s*\n\s*/g, " / ")}`);
+      }
+      if (cells.length) lines.push(cells.join(" | "));
+    }
+    if (lines.length) out.push(`[시트 "${name}"]\n${lines.join("\n")}`);
+    for (const d of rels(z, part).values()) {
+      if (!/drawings\/drawing\d+\.xml$/.test(d)) continue;
+      const dr = rels(z, d);
+      for (const a of xml(z, d).matchAll(/<xdr:(?:twoCellAnchor|oneCellAnchor)[\s\S]*?<\/xdr:(?:twoCellAnchor|oneCellAnchor)>/g)) {
+        const row = Number(/<xdr:row>(\d+)<\/xdr:row>/.exec(a[0])?.[1] ?? 0) + 1;
+        for (const b of a[0].matchAll(/r:embed="([^"]+)"/g)) {
+          const path = dr.get(b[1]);
+          if (path) found.push({ path, where: `시트 "${name}" ${row}행 근처`, order: row });
+        }
+      }
+    }
+  }
+  return { text: out.join("\n\n"), found, media: "xl/media/", unknown: "엑셀 셀 안 (위치 모름)" };
+}
+
+function readPptx(z: Zip) {
+  const slides = Object.keys(z).map((k) => /^ppt\/slides\/slide(\d+)\.xml$/.exec(k)).filter((m) => m !== null).sort((a, b) => Number(a[1]) - Number(b[1]));
+  if (!slides.length) throw new FileError("PPT 파일을 읽지 못했어요. PDF로 저장해 올려 주세요.");
+  const out: string[] = [];
+  const found: Found[] = [];
+  for (const [part, no] of slides) {
+    const sx = xml(z, part);
+    const lines = [...sx.matchAll(/<a:p(?:\s[^>]*)?>([\s\S]*?)<\/a:p>/g)].map((p) => texts(p[1], "a:t").trim()).filter(Boolean);
+    out.push(`[슬라이드 ${no}]\n${lines.join("\n")}`);
+    const r = rels(z, part);
+    for (const b of sx.matchAll(/r:embed="([^"]+)"/g)) {
+      const path = r.get(b[1]);
+      if (path) found.push({ path, where: `슬라이드 ${no}`, order: Number(no) });
+    }
+  }
+  return { text: out.join("\n\n"), found, media: null, unknown: "" };
+}
+
+function readDocx(z: Zip) {
+  const dx = xml(z, "word/document.xml");
+  if (!dx) throw new FileError("워드 파일을 읽지 못했어요. PDF로 저장해 올려 주세요.");
+  const r = rels(z, "word/document.xml");
+  const found: Found[] = [];
+  const marked = dx.replace(/r:embed="([^"]+)"/g, (m, id) => {
+    const path = r.get(id);
+    if (path) found.push({ path, where: `문서 속 ${found.length + 1}번째 그림`, order: found.length });
+    return m;
+  });
+  const text = marked
+    .replace(/<w:(?:tab|br)\s*\/>/g, " ")
+    .replace(/<\/w:tc>/g, " | ").replace(/<\/w:tr>|<\/w:p>/g, "\n")
+    .replace(/<(?!\/?w:t[ >])[^>]+>/g, "").replace(/<[^>]+>/g, "");
+  return { text: unxml(text).replace(/\n(?=\s*\|)/g, "").replace(/\n{3,}/g, "\n\n").trim(), found, media: null, unknown: "" };
+}
+
+const starts = (b: Uint8Array, ...sig: number[]) => sig.every((x, i) => b[i] === x);
+
+export async function readFiles(files: { name: string; bytes: Uint8Array }[]): Promise<ReadResult> {
+  const blocks: ContentBlock[] = [];
+  const cands: { bytes: Uint8Array; where: string; order: number }[] = [];
+  const all: string[] = [];
+  let pdf = false;
+  let photo = false;
+  for (const f of files) {
+    const ext = fileExt(f.name);
+    const b = f.bytes;
+    if (ext === "pdf") {
+      if (!dec.decode(b.slice(0, 1024)).includes("%PDF")) throw new FileError(`'${f.name}'은(는) PDF 파일이 아니에요.`);
+      pdf = true;
+      blocks.push({ type: "text", text: `[첨부 파일: ${f.name}]` }, { type: "document", source: { type: "base64", media_type: "application/pdf", data: Buffer.from(b).toString("base64") } });
+    } else if (["xlsx", "pptx", "docx"].includes(ext)) {
+      if (starts(b, 0xd0, 0xcf, 0x11, 0xe0)) throw new FileError(`'${f.name}'에 암호가 걸려 있거나 예전 형식이에요. 암호를 풀고 다시 저장하거나 PDF로 올려 주세요.`);
+      if (!starts(b, 0x50, 0x4b)) throw new FileError(`'${f.name}'을(를) 열지 못했어요. PDF로 저장해 올려 주세요.`);
+      const z = unzip(b);
+      const r = ext === "xlsx" ? readXlsx(z) : ext === "pptx" ? readPptx(z) : readDocx(z);
+      all.push(r.text);
+      blocks.push({ type: "text", text: `[첨부 파일: ${f.name}]\n${r.text.slice(0, MAX_TEXT)}` });
+      const seen = new Set(r.found.map((x) => x.path));
+      if (r.media) for (const p of Object.keys(z)) if (p.startsWith(r.media) && !seen.has(p)) r.found.push({ path: p, where: r.unknown, order: 9999 });
+      for (const x of r.found) if (z[x.path]) cands.push({ bytes: z[x.path], where: `${f.name} · ${x.where}`, order: x.order });
+    } else if (["jpg", "jpeg", "png", "webp"].includes(ext)) {
+      photo = true;
+      cands.push({ bytes: b, where: `첨부 사진 ${f.name}`, order: -1 });
+    } else throw new FileError(`'${f.name}'은(는) 읽을 수 없는 형식이에요. PDF로 저장해 올려 주세요.`);
+  }
+
+  // 사진: 같은 그림·너무 작은 그림(아이콘)은 빼고, 위쪽 행·앞쪽 슬라이드부터
+  const pictures: Picture[] = [];
+  const hashes = new Set<string>();
+  for (const c of cands.sort((a, b) => a.order - b.order)) {
+    if (pictures.length >= MAX_PICTURES) break;
+    const h = createHash("sha1").update(c.bytes).digest("hex");
+    if (hashes.has(h)) continue;
+    hashes.add(h);
+    try {
+      const meta = await sharp(c.bytes, { limitInputPixels: 60_000_000 }).metadata();
+      if (Math.min(meta.width ?? 0, meta.height ?? 0) < 80) continue;
+      // 첨부 사진은 제안서를 찍은 사진일 수도 있어 글자가 읽히게 크게
+      const small = await sharp(c.bytes, { limitInputPixels: 60_000_000 }).rotate().flatten({ background: "#fff" }).resize(c.order < 0 ? 1568 : 512, c.order < 0 ? 1568 : 512, { fit: "inside", withoutEnlargement: true }).jpeg({ quality: 80 }).toBuffer();
+      const ref = `M${pictures.length + 1}`;
+      pictures.push({ ref, where: c.where, bytes: c.bytes });
+      blocks.push({ type: "text", text: `[사진 ${ref}: ${c.where}]` }, { type: "image", source: { type: "base64", media_type: "image/jpeg", data: small.toString("base64") } });
+    } catch {
+      // 읽을 수 없는 그림은 건너뜀
+    }
+  }
+  if (!pdf && !photo && !all.join("").trim() && !pictures.length) throw new FileError("파일에서 내용을 찾지 못했어요. 내용이 보이는 PDF로 저장해 올려 주세요.");
+  return { blocks, pictures, text: all.join("\n"), textOnly: !pdf && !photo };
+}
+
+/** 고른 사진을 제품 이미지로 다듬기 (흰 바탕, 긴 변 1200px 이하) */
+export async function toProductImage(bytes: Uint8Array) {
+  const b = await sharp(bytes, { limitInputPixels: 60_000_000 }).rotate().flatten({ background: "#fff" }).resize(1200, 1200, { fit: "inside", withoutEnlargement: true }).webp({ quality: 86 }).toBuffer();
+  return new Uint8Array(b);
+}

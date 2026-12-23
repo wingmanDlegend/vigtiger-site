@@ -6,7 +6,7 @@ import { CatalogCell } from "@/components/partners/ui";
 import { PRODUCT_FIELDS, type ProductDraft, type UpdateCheck } from "@/lib/partners/model";
 import { rejectProductAction } from "../../actions";
 import { saveNewProductAction, type UpdateResult } from "../../updates/actions";
-import { ChecksBox, Editor, FieldTag } from "../FieldEditor";
+import { ChecksBox, Editor, FieldTag } from "@/components/partners/FieldEditor";
 
 /** 새 제품 승인 상세 — 정보 수정 상세와 같은 순서(확인할 점 → 내용 → 보이는 모습 → 처리 단추) */
 export default function NewReview({ id, initial, checks: initialChecks, seen, shown }: { id: string; initial: ProductDraft; checks: UpdateCheck[]; seen: string; shown: boolean }) {

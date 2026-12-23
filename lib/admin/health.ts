@@ -72,5 +72,16 @@ export async function systemIssues(opts: { detail?: boolean } = {}): Promise<Iss
       fix: "메일 발송 연결 상태를 확인하고, 수신자 관리 › 인사이트에서 ‘지금 보내기’로 다시 보낼 수 있어요.",
     });
   }
+
+  // 4) 파트너스 상품 제안서 분석 실패 (최근 7일)
+  const imp = await rows<{ created_at: string; created_label: string | null; error: string | null }>(`to_product_imports?status=eq.failed&created_at=gte.${since}T00:00:00Z&select=created_at,created_label,error&order=created_at.desc&limit=20`);
+  if (imp.length) {
+    out.push({
+      key: "proposal",
+      title: `최근 7일 파트너스 상품 제안서 분석 실패 ${imp.length}건`,
+      items: opts.detail ? imp.map((r) => `${r.created_at.slice(0, 10)} ${r.created_label ?? ""} — ${(r.error ?? "이유 없음").slice(0, 300)}`) : undefined,
+      fix: "클로드 API 연결과 사용 크레딧을 확인해 주세요. 파일 문제라면 브랜드에 PDF로 다시 올려 달라고 안내해 주세요.",
+    });
+  }
   return out;
 }
