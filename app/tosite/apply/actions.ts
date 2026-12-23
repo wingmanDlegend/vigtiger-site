@@ -27,7 +27,7 @@ export type ToApplyResult = { ok: true } | { ok: false; error: "invalid" | "serv
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const NEED_PICK_OR_MEMO = "공동구매하고 싶은 브랜드를 고르거나, 리스트에 없는 브랜드·제품을 메모에 남겨 주세요.";
+const NEED_PICK_OR_MEMO = "소개하고 싶은 브랜드를 고르거나, 리스트에 없는 브랜드·제품을 메모에 남겨 주세요.";
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
 export async function submitToApply(input: ToApplyInput): Promise<ToApplyResult> {

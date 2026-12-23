@@ -11,7 +11,7 @@ import { TO_URL } from "@/lib/tosite/site";
 export const metadata: Metadata = {
   metadataBase: new URL(TO_URL),
   title: { default: "티오(TO) — 크리에이터 공동구매 제품 · 대범한사람들", template: "%s · 티오(TO)" },
-  description: "크리에이터가 공동구매할 제품을 찾는 서비스 티오(TO). 이번 주 추천 제품과 핫딜, 전체 공동구매 제품을 보고 바로 신청하세요.",
+  description: "크리에이터가 공동구매로 소개할 제품을 찾는 서비스 티오(TO). 이번 주 추천 제품과 핫딜, 전체 공동구매 제품을 보고 바로 신청하세요.",
   openGraph: {
     siteName: "티오(TO) · 대범한사람들",
     locale: "ko_KR",

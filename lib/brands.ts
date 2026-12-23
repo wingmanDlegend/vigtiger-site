@@ -83,7 +83,7 @@ export const BRAND_TEXT = {
     dirLead: (n: number) => `${n}개 브랜드의 제품을 골라 공동구매를 열 수 있어요.`,
     all: "전체",
     count: (n: number) => `${n}개`,
-    note: "지금 티오(to.vigtiger.com)에 노출 중인 브랜드 기준 · 브랜드 사정에 따라 공동구매 제품은 달라질 수 있어요.",
+    note: "지금 티오(to.vigtiger.com)에 노출 중인 브랜드 기준 · 브랜드 사정에 따라 진행할 수 있는 제품은 달라질 수 있어요.",
     productList: "공동구매 제품 리스트 보기",
     apply: "티오 신청하기",
   },

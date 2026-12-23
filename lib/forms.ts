@@ -82,7 +82,7 @@ export const FORMS: Record<
         options: [
           { value: "advirtual", label: { ko: "애드버추얼 (가상 PPL)", en: "Advirtual (virtual product placement)" } },
           { value: "shopping", label: { ko: "쇼핑올인원 (쇼핑몰 운영 대행)", en: "Shopping All-in-One (store operations)" } },
-          { value: "to", label: { ko: "티오 (공동구매 제품 찾기)", en: "TO (products for group-buys)" } },
+          { value: "to", label: { ko: "티오 (공동구매로 소개할 제품 찾기)", en: "TO (find products for group-buys)" } },
           { value: "groupbuy", label: { ko: "공동구매 제안 받기", en: "Group-buy proposals" } },
         ],
       },

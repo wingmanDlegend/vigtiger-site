@@ -175,7 +175,7 @@ export default async function PartnersHome({ searchParams }: { searchParams: Pro
             </li>
             <li>
               <b>TO 서비스 노출</b>
-              <span>to.vigtiger.com에서 크리에이터에게 보여요. 크리에이터가 신청하면 공동구매를 연결해 드려요.</span>
+              <span>to.vigtiger.com에서 크리에이터에게 보여요. 크리에이터가 신청하면 조건을 협의해 공동구매로 이어 드려요.</span>
             </li>
           </ol>
           <p className="a-sub">승인된 제품을 고치거나 삭제할 때도 담당자 승인이 필요해요.</p>

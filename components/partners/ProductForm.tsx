@@ -135,7 +135,7 @@ export default function ProductForm({
               <input id="pf-url" className="a-input p-wide" type="url" value={v.product_url} onChange={(e) => set("product_url", e.target.value)} placeholder="https://smartstore.naver.com/…" />
             </div>
             <fieldset className="p-avail">
-              <legend className="a-label">제품 지원 (공동구매를 준비하는 크리에이터에게 보여요)</legend>
+              <legend className="a-label">제품 지원 (크리에이터가 제품을 받는 방식이에요. TO 제품 카드에 보여요)</legend>
               {SUPPORTS.map((o) => (
                 <label className="gb-check" key={o}><input type="radio" name="pf-support" checked={v.support === o} onChange={() => set("support", o)} /> {SUPPORT_LABEL[o]}</label>
               ))}

@@ -26,7 +26,7 @@ const COPY = {
     hello: (n: string) => `${n}님, 안녕하세요.`,
     body: (k: string) => `${k}을 잘 받았어요. 담당자가 내용을 확인한 뒤 남겨 주신 연락처로 연락드릴게요.`,
     when: (t: FormType) =>
-      t === "to" ? "브랜드와 공동구매 조건·일정을 확인하는 데 영업일 기준 2~3일 정도 걸릴 수 있어요." : "보통 영업일 기준 2~3일 안에 연락드려요.",
+      t === "to" ? "브랜드에 공동구매 조건과 일정을 확인하는 데 영업일 기준 2~3일 정도 걸릴 수 있어요." : "보통 영업일 기준 2~3일 안에 연락드려요.",
     summary: "신청하신 내용",
     name: "이름",
     phone: "연락처",
@@ -35,10 +35,10 @@ const COPY = {
     kakao: "카카오톡 상담",
     sign: "대범한사람들 드림",
     footer: "이 메일은 신청서를 제출하신 분께 자동으로 보내 드리는 확인 메일이에요. 신청하신 적이 없다면 이 메일을 무시해 주세요.",
-    toMore: "더 관심 가는 제품이 있다면 티오 제품 리스트에서 찜해 두세요.",
+    toMore: "다른 제품도 궁금하다면 티오 제품 리스트에서 둘러보고 찜해 두세요.",
   },
   en: {
-    kind: { creator: "creator business inquiry", advertiser: "advertising request", partner: "product partner application", to: "TO group-buy request" } as Record<FormType, string>,
+    kind: { creator: "creator business inquiry", advertiser: "advertising request", partner: "product partner application", to: "TO group-buy inquiry" } as Record<FormType, string>,
     subject: (k: string) => `[VIGTIGER] We received your ${k}`,
     hello: (n: string) => `Hi ${n},`,
     body: (k: string) => `Thanks — we received your ${k}. Our team will review it and get back to you using the contact details you left.`,

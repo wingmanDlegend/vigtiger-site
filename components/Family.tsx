@@ -17,7 +17,7 @@ const T = {
     partnersShort: "TO 파트너스 · 브랜드 전용",
     eyebrow: "TRY · LOVE · SELL",
     title: ["소개하는 사람과 만드는 사람,", "티오에서 만납니다"],
-    lead: "크리에이터는 공동구매할 제품을 찾고, 브랜드는 제품을 소개할 크리에이터를 만납니다.",
+    lead: "크리에이터는 공동구매로 소개할 제품을 찾고, 브랜드는 제품을 알려 줄 크리에이터를 만납니다.",
     creator: "크리에이터라면",
     toTitle: "마음에 드는 제품으로 공동구매를 시작하세요",
     toBody: (b: number, p: number) => `브랜드 ${b}곳의 제품 ${p}개를 공동구매로 소개할 수 있습니다. 마음에 드는 제품은 ♡로 찜해 두었다가 한 번에 신청하세요.`,
@@ -26,7 +26,7 @@ const T = {
     hots: "지금 핫딜",
     preview: "지금 티오에서는",
     toCta: "티오 구경하러 가기",
-    toApply: "바로 공동구매 신청",
+    toApply: "공동구매 상담 신청",
     brand: "브랜드라면",
     pTitle: "크리에이터가 먼저 찾는 브랜드, 여기서 시작됩니다",
     pLead: "TO 파트너스에서 브랜드 담당자가 직접 제품을 올리고, 크리에이터에게 보일 제품을 정합니다.",
@@ -51,13 +51,13 @@ const T = {
     lead: "Creators find products for their group-buys, and brands meet creators who will introduce them. (Both sites are in Korean.)",
     creator: "For creators",
     toTitle: "Start a group-buy with a product you love",
-    toBody: (b: number, p: number) => `Choose from ${p} products by ${b} brands for your group-buy. Heart the ones you like and request them together.`,
-    toBodyFallback: "Choose products from TO brands for your group-buy. Heart the ones you like and request them together.",
+    toBody: (b: number, p: number) => `Choose from ${p} products by ${b} brands for your group-buy. Heart the ones you like and apply for them together.`,
+    toBodyFallback: "Choose products from TO brands for your group-buy. Heart the ones you like and apply for them together.",
     picks: "This week's picks",
     hots: "Hot deals now",
     preview: "Now on TO",
     toCta: "Explore TO",
-    toApply: "Apply for a group-buy",
+    toApply: "Talk to us about a group-buy",
     brand: "For brands",
     pTitle: "Become the brand creators look for first",
     pLead: "On TO Partners, brand managers upload their own products and choose which ones creators see.",
@@ -215,7 +215,7 @@ export function ApplyShortcut({ lang, type }: { lang: Lang; type: "creator" | "p
     return (
       <aside className="family-shortcut">
         <p>
-          <b>{ko ? "공동구매할 제품을 찾고 계신가요?" : "Looking for products to group-buy?"}</b>{" "}
+          <b>{ko ? "공동구매로 소개할 제품을 찾고 계신가요?" : "Looking for products to sell in a group-buy?"}</b>{" "}
           {ko
             ? "티오 사이트에서 제품을 보고 ♡로 찜한 뒤 바로 신청하는 게 더 빨라요."
             : "On the TO site you can browse products, save favorites and request them right away (Korean)."}
@@ -246,12 +246,12 @@ export function ApplyShortcut({ lang, type }: { lang: Lang; type: "creator" | "p
 const TO_INTRO = {
   ko: {
     eyebrow: "티오(TO)가 처음이신가요?",
-    title: "크리에이터가 공동구매할 제품을 찾는 서비스예요",
-    body: "브랜드가 제품을 올리면 크리에이터가 보고 공동구매를 신청해요. 제품 지원 방식은 브랜드가 제품마다 정할 수 있어요.",
+    title: "크리에이터가 공동구매로 소개할 제품을 찾는 서비스예요",
+    body: "브랜드가 제품을 올리면 크리에이터가 보고 공동구매 상담을 신청해요. 제품을 어떤 방식으로 지원할지는 브랜드가 제품마다 정해요.",
     count: (b: number, p: number) => `지금 브랜드 ${b}곳의 제품 ${p}개가 올라와 있어요.`,
     steps: [
       { k: "제품 올리기", v: "TO 파트너스에서 제품을 올리고 승인을 요청해요. 승인된 제품을 티오에 노출해요" },
-      { k: "크리에이터가 신청", v: "제품 리스트를 본 크리에이터가 공동구매하고 싶은 제품을 신청해요" },
+      { k: "크리에이터가 신청", v: "제품 리스트를 본 크리에이터가 소개하고 싶은 제품을 골라 신청해요" },
       { k: "공동구매 진행", v: "대범한사람들이 조건 협의와 일정 조율을 도와요" },
     ],
     intro: "TO 서비스 소개",
@@ -261,7 +261,7 @@ const TO_INTRO = {
   en: {
     eyebrow: "New to TO?",
     title: "Creators find products here for their group-buys",
-    body: "Brands list their products, and creators apply to run a group-buy. You decide how each product is supported.",
+    body: "Brands list their products, and creators apply to run a group-buy. You decide how creators receive each product.",
     count: (b: number, p: number) => `${p} products from ${b} brands are listed now.`,
     steps: [
       { k: "List your products", v: "Add products on TO Partners and request approval. Approved products appear on TO" },

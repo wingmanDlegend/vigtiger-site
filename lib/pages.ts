@@ -127,7 +127,7 @@ const ko = {
       items: [
         { title: "다수 채널 동시 입점", body: "서비스 가입 한 번으로 여러 유튜버 쇼핑몰에 상품을 입점할 수 있습니다." },
         { title: "주문·정산 통합 관리", body: "채널마다 따로 챙길 필요 없이 주문과 정산을 한 곳에서 관리합니다." },
-        { title: "티오로 공동구매 연결", body: "티오(TO)에 참여하면 공동구매할 제품을 찾는 크리에이터에게 제품이 소개됩니다." },
+        { title: "티오로 공동구매 연결", body: "티오(TO)에 참여하면 공동구매를 준비하는 크리에이터에게 제품을 보여 줄 수 있습니다." },
       ],
     },
     flow: {
@@ -145,13 +145,13 @@ const ko = {
   to: {
     meta: {
       title: "티오(TO) — 대범한사람들",
-      description: "크리에이터가 공동구매할 제품을 찾는 서비스. 마음에 드는 제품을 골라 자신 있게 추천하세요.",
+      description: "크리에이터가 공동구매로 소개할 제품을 찾는 서비스. 마음에 드는 제품을 골라 자신 있게 추천하세요.",
     },
     eyebrow: "서비스 · 티오(TO)",
     title: ["써 보고,", "자신 있게 추천하도록."],
-    lead: "티오(TO)는 크리에이터가 공동구매할 제품을 찾는 서비스입니다. 구독자에게 소개하고 싶은 제품을 고르면, 조건 협의부터 공동구매 오픈까지 함께합니다.",
+    lead: "티오(TO)는 크리에이터가 공동구매로 소개할 제품을 찾는 서비스입니다. 마음에 드는 제품을 고르면 직접 써 보고 공동구매를 열기까지 함께 준비합니다.",
     nameNote: "티오(TO)는 ‘시험 삼아 써 보다’라는 뜻의 Try-Out에서 따온 이름입니다.",
-    ctaPrimary: "공동구매 신청",
+    ctaPrimary: "공동구매 상담 신청",
     ctaSecondary: "브랜드로 참여하기",
     why: {
       eyebrow: "WHY TO",
@@ -173,7 +173,7 @@ const ko = {
       title: "티오는 이런 점이 다릅니다",
       items: [
         { title: "고른 브랜드만", body: "대범한사람들이 시장조사로 고른 브랜드의 제품만 소개합니다." },
-        { title: "제품 지원 방식 안내", body: "제품을 어떻게 지원하는지 제품 카드에 표시하고, 표시가 없는 제품은 상담 때 안내해 드립니다." },
+        { title: "제품을 받는 방식 안내", body: "제품을 받는 방식은 제품마다 다릅니다. 제품 카드에 표시하고, 표시가 없으면 상담 때 안내해 드립니다." },
         { title: "공동구매까지 함께", body: "브랜드 협의와 콘텐츠 기획을 거쳐 좋은 조건으로 공동구매를 열 수 있게 돕습니다." },
       ],
     },
@@ -184,7 +184,7 @@ const ko = {
       note: "지금 티오에 노출 중인 브랜드 기준",
       productList: "공동구매 제품 리스트 보기",
       subscribe: "신규 제품 소식 받기",
-      subscribeBody: "MD가 시장조사로 고른 새 제품 소식을 받아보고, 관심 가는 제품은 공동구매로 이어 가 보세요.",
+      subscribeBody: "MD가 시장조사로 고른 새 제품 소식을 받아보고, 마음에 드는 제품으로 공동구매를 열어 보세요.",
     },
     stepsTitle: "이용 방법",
   },
@@ -403,13 +403,13 @@ const en: Pages = {
   to: {
     meta: {
       title: "TO (Try-Out) — VIGTIGER",
-      description: "Find products for your group-buys, and recommend only what you love.",
+      description: "Find products to sell through group-buys, and recommend only what you love.",
     },
     eyebrow: "Service · TO (Try-Out)",
     title: ["Try it first.", "Recommend it with confidence."],
-    lead: "TO is where creators find products for their group-buys. Pick what you'd like to introduce to your subscribers, and we'll work with you from terms to launch.",
+    lead: "TO is where creators find products to sell through group-buys. Pick what you'd like to introduce, try it yourself, and we'll help you get to launch.",
     nameNote: "TO is short for Try-Out.",
-    ctaPrimary: "Apply for a group-buy",
+    ctaPrimary: "Talk to us about a group-buy",
     ctaSecondary: "Join as a brand",
     why: {
       eyebrow: "WHY TO",
@@ -431,7 +431,7 @@ const en: Pages = {
       title: "What makes TO different",
       items: [
         { title: "Only brands on the rise", body: "We feature products only from brands selected through market research." },
-        { title: "Clear product support", body: "Product cards show how each item is supported. If it is not shown yet, we tell you when we talk." },
+        { title: "How you get the product", body: "It may be free, conditional, paid or on loan. Check the product card, or ask us if it isn't shown yet." },
         { title: "Group-buys, end to end", body: "We help with brand negotiation and content planning so you sell on the best terms." },
       ],
     },

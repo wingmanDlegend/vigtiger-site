@@ -87,7 +87,7 @@ export function emptyDoc(label: string): MailDocData {
     intro: [""],
     sections: [{ title: "", desc: "", items: [] }],
     closingTitle: "관심 있는 제품이 있나요?",
-    closingBody: "공동구매하고 싶은 제품을 골라 티오팀에 문의해 주세요. 업체 조건을 확인한 뒤 가능한 진행 방식과 일정을 안내해 드립니다.",
+    closingBody: "공동구매로 소개하고 싶은 제품을 골라 티오팀에 문의해 주세요. 브랜드 조건을 확인한 뒤 가능한 진행 방식과 일정을 안내해 드립니다.",
     showImages: true,
   };
 }
