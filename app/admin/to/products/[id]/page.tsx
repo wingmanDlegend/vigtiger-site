@@ -37,7 +37,7 @@ export default async function AdminProduct({ params, searchParams }: { params: P
         {sp.saved && <p className="a-saved" role="status">저장했어요.</p>}
         {(p.pending_changes || p.delete_requested || p.status === "pending") && (
           <p className="a-note" role="note">
-            브랜드 담당자의 요청이 있어요. <a href="/to/review">승인 대기</a>에서 바뀐 내용을 비교하고 처리할 수 있어요.
+            승인을 기다리는 요청이 있어요. <a href={`/to/review/${p.id}`}>승인 상세</a>에서 바뀐 내용을 비교하고 처리할 수 있어요.
           </p>
         )}
         <ProductForm

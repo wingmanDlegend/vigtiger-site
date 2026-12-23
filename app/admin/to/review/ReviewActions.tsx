@@ -19,17 +19,18 @@ export default function ReviewActions({ id, target, approveLabel, rejectLabel = 
     });
 
   return (
-    <div className="p-review-actions">
+    <div className="gb-actions pu-bar">
       {!rejecting ? (
         <>
           <button type="button" className="a-btn" disabled={pending} onClick={() => run(() => (target === "product" ? approveProductAction(id) : target === "visibility" ? approveVisibilityAction(id) : approveBrandAction(id)))}>
             {pending ? "처리 중…" : approveLabel}
           </button>
           <button type="button" className="a-btn is-ghost" disabled={pending} onClick={() => setRejecting(true)}>{rejectLabel}</button>
+          <a className="a-btn is-ghost" href="/to/review">변경 없이 리스트로 돌아가기</a>
         </>
       ) : (
         <div className="p-reject">
-          <label className="a-label" htmlFor={`rj-${id}`}>반려 사유 (브랜드 담당자에게 보여요)</label>
+          <label className="a-label" htmlFor={`rj-${id}`}>반려 사유</label>
           <textarea
             id={`rj-${id}`}
             className="a-textarea p-short"

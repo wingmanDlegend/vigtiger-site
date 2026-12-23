@@ -262,12 +262,11 @@
 .pu-check-edit { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
 .pu-check-edit .a-input { flex: 1 1 220px; }
 .pu-row { display: grid; grid-template-columns: 140px minmax(0, 2fr) minmax(0, 3fr); gap: 16px; padding: 14px 10px; border-top: 1px solid var(--line); }
+.pu-row.is-new { grid-template-columns: 140px minmax(0, 1fr); }
 .pu-row.is-on { background: #f4fbf6; }
 .pu-field { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
 .pu-before, .pu-after { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .pu-after .a-textarea { width: 100%; }
-.pu-memo { display: flex; flex-direction: column; gap: 8px; background: #fff8f1; border: 1px solid #f3dcc4; border-radius: 10px; padding: 12px 14px; font-size: 14px; }
-.pu-memo p { margin: 0; }
 .pu-go { font-size: 13px; font-weight: 700; white-space: nowrap; }
 .pu-preview { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 .pu-preview > div { padding: 12px; border: 1px solid var(--line); border-radius: 10px; min-width: 0; }
@@ -276,7 +275,7 @@
 .pu-bar { position: sticky; bottom: 0; z-index: 5; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; box-shadow: 0 -4px 16px rgb(0 0 0 / 0.06); }
 .pu-add { align-self: flex-start; }
 @media (max-width: 760px) {
-  .pu-row { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .pu-row, .pu-row.is-new { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .pu-field { flex-direction: row; flex-wrap: wrap; align-items: center; }
   .pu-preview { grid-template-columns: minmax(0, 1fr); }
   .pu-tags { align-self: flex-start; }

@@ -2,61 +2,10 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import ImageField from "@/components/partners/ImageField";
 import { CatalogCell } from "@/components/partners/ui";
-import { OWN_MALL_LABEL, PRICE_KEYS, PRODUCT_FIELDS, fieldLabel, fieldText, type OwnMall, type ProductDraft, type ProductUpdate, type UpdateCheck } from "@/lib/partners/model";
+import { PRODUCT_FIELDS, fieldText, type ProductDraft, type ProductUpdate, type UpdateCheck } from "@/lib/partners/model";
+import { ChecksBox, Editor, FieldTag, type Key } from "../../review/FieldEditor";
 import { dismissUpdateAction, saveUpdateAction, type UpdateResult } from "../actions";
-
-type Key = keyof ProductDraft;
-const MONEY: string[] = ["list_price", "online_price", "groupbuy_price"];
-const LONG: Partial<Record<Key, number>> = { feature: 500, extra_note: 1000 };
-const MAX: Partial<Record<Key, number>> = { name: 120, section: 40, note: 60, gift: 200, commission_rate: 6 };
-
-function Editor({ k, v, onChange }: { k: Key; v: unknown; onChange: (v: unknown) => void }) {
-  const label = `${fieldLabel(k)} 바꿀 내용`;
-  if (k === "image_url") return <ImageField id="pu-image" label="제품 이미지" value={String(v ?? "")} onChange={onChange} />;
-  if (k === "sponsor" || k === "rental")
-    return (
-      <select className="a-select" aria-label={label} value={v ? "1" : "0"} onChange={(e) => onChange(e.target.value === "1")}>
-        <option value="1">가능</option>
-        <option value="0">불가</option>
-      </select>
-    );
-  if (k === "own_mall_groupbuy")
-    return (
-      <select className="a-select" aria-label={label} value={String(v ?? "")} onChange={(e) => onChange(e.target.value)}>
-        <option value="">미정</option>
-        {(Object.keys(OWN_MALL_LABEL) as OwnMall[]).map((o) => <option key={o} value={o}>{OWN_MALL_LABEL[o]}</option>)}
-      </select>
-    );
-  if (MONEY.includes(k) || k === "commission_rate") {
-    const money = k !== "commission_rate";
-    return (
-      <span className="p-unit">
-        <input
-          className="a-input"
-          aria-label={label}
-          inputMode="decimal"
-          value={v === null || v === undefined || v === "" ? "" : money ? Number(v).toLocaleString("ko-KR") : String(v)}
-          onChange={(e) => {
-            if (!money) return onChange(e.target.value.replace(/[^\d.]/g, "").slice(0, 6));
-            const d = e.target.value.replace(/\D/g, "").slice(0, 10);
-            onChange(d ? Number(d) : null);
-          }}
-        />
-        <span>{money ? "원" : "%"}</span>
-      </span>
-    );
-  }
-  if (LONG[k])
-    return (
-      <>
-        <textarea className="a-textarea" aria-label={label} rows={k === "extra_note" ? 9 : 4} maxLength={LONG[k]} value={String(v ?? "")} onChange={(e) => onChange(e.target.value)} />
-        <span className="a-sub">{String(v ?? "").length}/{LONG[k]}</span>
-      </>
-    );
-  return <input className="a-input p-wide" aria-label={label} maxLength={MAX[k]} value={String(v ?? "")} onChange={(e) => onChange(e.target.value)} />;
-}
 
 export default function UpdateReview({ update, before, productUpdatedAt, serial, live }: { update: ProductUpdate; before: ProductDraft; productUpdatedAt: string; serial: string | null; live: boolean }) {
   const router = useRouter();
@@ -81,10 +30,9 @@ export default function UpdateReview({ update, before, productUpdatedAt, serial,
   const run = (fn: () => Promise<UpdateResult>) =>
     start(async () => {
       const r = await fn();
-      if (r.ok) {
-        router.push(`/to/updates/${update.id}`);
-        router.refresh();
-      }
+      // 다 끝나면 목록으로, 일부만 승인했으면 이 화면에 남음
+      if (r.ok && r.finished) return router.push(`/to/review?done=${encodeURIComponent(r.message)}`);
+      if (r.ok) router.refresh();
       setMsg(r);
     });
   const save = (keys: string[]) => run(() => saveUpdateAction(update.id, { values, checks, apply: keys, seenUpdate: update.updated_at, seenProduct: productUpdatedAt }));
@@ -97,21 +45,7 @@ export default function UpdateReview({ update, before, productUpdatedAt, serial,
 
   return (
     <>
-      {checks.length > 0 && (
-        <section className="a-card a-sec">
-          <h2>확인할 점</h2>
-          <ul className="pu-checks">
-            {checks.map((c, i) => (
-              <li key={i}>
-                <label className="gb-check">
-                  <input type="checkbox" checked={c.done} onChange={() => toggleCheck(i)} />
-                  <span>{c.field && <b>{fieldLabel(c.field)} </b>}{c.text}</span>
-                </label>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <ChecksBox checks={checks} onToggle={toggleCheck} />
       <section className="a-card a-sec">
         <h2>바꿀 내용</h2>
         <div className="pu-rows">
@@ -124,7 +58,7 @@ export default function UpdateReview({ update, before, productUpdatedAt, serial,
                     <input type="checkbox" disabled={blocked} checked={apply.includes(key)} onChange={(e) => setPicked((p) => (e.target.checked ? [...p, key] : p.filter((x) => x !== key)))} />
                     <b>{label}</b>
                   </label>
-                  <span className={`p-tag ${PRICE_KEYS.includes(key) ? "is-off" : "is-brand"}`}>{PRICE_KEYS.includes(key) ? "내부용" : "티오에 공개"}</span>
+                  <FieldTag k={key} />
                   {blocked && <span className="p-tag is-new">확인 필요</span>}
                 </div>
                 <div className="pu-before">
