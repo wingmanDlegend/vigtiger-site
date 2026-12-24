@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { SUPPORTS, SUPPORT_LABEL, SUPPORT_NOTE_MAX, ADMIN_STATUSES, OWN_MALL_LABEL, STATUS_LABEL, discountPct, type OwnMall, type ProductDraft, type ProductStatus, type UpdateCheck } from "@/lib/partners/model";
+import { SUPPORTS, SUPPORT_LABEL, SUPPORT_NOTE_MAX, hasSupportNote, ADMIN_STATUSES, OWN_MALL_LABEL, STATUS_LABEL, discountPct, type OwnMall, type ProductDraft, type ProductStatus, type UpdateCheck } from "@/lib/partners/model";
 import ImageField from "./ImageField";
 import ChecksEditor from "./ChecksEditor";
 
@@ -139,10 +139,10 @@ export default function ProductForm({
               {SUPPORTS.map((o) => (
                 <label className="gb-check" key={o}><input type="radio" name="pf-support" checked={v.support === o} onChange={() => set("support", o)} /> {SUPPORT_LABEL[o]}</label>
               ))}
-              {v.support === "conditional" && (
+              {hasSupportNote(v.support) && (
                 <div className="p-cond">
-                  <label className="a-label" htmlFor="pf-support-note">지원 조건</label>
-                  <input id="pf-support-note" className="a-input" value={v.support_note} maxLength={SUPPORT_NOTE_MAX} onChange={(e) => set("support_note", e.target.value)} placeholder="예: 영상 2차 활용 동의 시" />
+                  <label className="a-label" htmlFor="pf-support-note">{v.support === "rental_only" ? "대여 조건 (있을 때만)" : "지원 조건"}</label>
+                  <input id="pf-support-note" className="a-input" value={v.support_note} maxLength={SUPPORT_NOTE_MAX} onChange={(e) => set("support_note", e.target.value)} placeholder={v.support === "rental_only" ? "예: 3분 이상 제품 리뷰 콘텐츠 제작" : "예: 영상 2차 활용 동의 시"} />
                 </div>
               )}
             </fieldset>

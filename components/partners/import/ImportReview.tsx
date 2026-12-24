@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { Editor, FieldTag, type Key } from "@/components/partners/FieldEditor";
 import { Thumb } from "@/components/partners/ui";
-import { SUPPORTS, SUPPORT_LABEL, SUPPORT_NOTE_MAX, PRODUCT_FIELDS, fieldLabel, fieldText, type ProductDraft } from "@/lib/partners/model";
+import { SUPPORTS, SUPPORT_LABEL, SUPPORT_NOTE_MAX, hasSupportNote, PRODUCT_FIELDS, fieldLabel, fieldText, type ProductDraft } from "@/lib/partners/model";
 import type { Fail, ImportItem, ImportSaved, PickInput } from "@/lib/partners/proposal/types";
 
 type Mode = "new" | "update";
@@ -55,7 +55,7 @@ export default function ImportReview({ submit: send, back, items, saved, save }:
                 <input type="radio" name="pi-support" checked={ask.every((i) => st[i.key].values.new.support === o)} onChange={() => setAll({ support: o })} /> {SUPPORT_LABEL[o]}
               </label>
             ))}
-            {ask.every((i) => st[i.key].values.new.support === "conditional") && (
+            {ask.every((i) => hasSupportNote(st[i.key].values.new.support)) && (
               <input className="a-input p-cond" aria-label="지원 조건" value={st[ask[0].key].values.new.support_note} maxLength={SUPPORT_NOTE_MAX} onChange={(e) => setAll({ support_note: e.target.value })} placeholder="지원 조건 (예: 영상 2차 활용 동의 시)" />
             )}
           </div>

@@ -17,7 +17,7 @@ const ITEM = {
     feature: S("특징. 크리에이터에게 공개. 무엇을 하는 제품인지와 주요 기능·용량, 마지막에 색상. 60~150자"),
     section: S("분류. 예: 생활가전, 주방용품"),
     support: { type: "string", enum: ["free", "conditional", "paid", "rental_only", ""], description: "크리에이터에게 제품을 지원하는 방식. free=공동구매를 진행하면 무료 제공, conditional=조건(콘텐츠 제작, 판매 수량 등)을 지키면 제공, paid=크리에이터가 비용을 내고 받음, rental_only=빌려주고 돌려받음. 자료에 분명히 없으면 빈칸" },
-    support_note: { type: "string", description: "support가 conditional일 때 그 조건을 짧게 (100자 이내, 예: 영상 2차 활용 동의 시). 아니면 빈칸" },
+    support_note: { type: "string", description: "support가 conditional이거나 rental_only일 때 그 조건을 짧게 (100자 이내, 예: 영상 2차 활용 동의 시, 3분 이상 리뷰 콘텐츠 제작). 아니면 빈칸" },
     product_url: S("그 제품의 판매·소개 페이지 주소. 자료에 적힌 것만"),
     list_price: S("정가·소비자가. 숫자만, 없으면 빈칸"),
     online_price: S("온라인 판매가·최저가. 숫자만, 없으면 빈칸"),

@@ -66,7 +66,7 @@ export type ToProduct = {
   section: string | null;
   /** 제품 지원 방식 (크리에이터에게 공개). 아직 정하지 않았으면 null */
   support: Support | null;
-  /** 조건부일 때의 조건 (크리에이터에게 공개) */
+  /** 조건부·대여일 때의 조건 (크리에이터에게 공개) */
   support_note: string | null;
   product_url: string | null;
   image_url: string | null;
@@ -141,8 +141,9 @@ export type PromoRequest = {
 export type Support = "free" | "conditional" | "paid" | "rental_only";
 export const SUPPORT_LABEL: Record<Support, string> = { free: "공구 시 무료 제품 지원", conditional: "조건부 제품 지원", paid: "유료 제품 지원", rental_only: "대여" };
 export const SUPPORT_NOTE_MAX = 100;
-/** 지원 조건 — 조건부일 때만 */
-export const supportNote = (p: { support: Support | "" | null; support_note?: string | null }) => (p.support === "conditional" && p.support_note) || "";
+/** 지원 조건을 쓸 수 있는 방식 — 조건부, 대여(대여비·콘텐츠 제작 등) */
+export const hasSupportNote = (s: Support | "" | null) => s === "conditional" || s === "rental_only";
+export const supportNote = (p: { support: Support | "" | null; support_note?: string | null }) => (hasSupportNote(p.support) && p.support_note) || "";
 export const SUPPORTS = Object.keys(SUPPORT_LABEL) as Support[];
 export const asSupport = (v: unknown): Support | "" => SUPPORTS.find((x) => x === v) ?? "";
 
@@ -327,7 +328,7 @@ export function cleanProduct(raw: Record<string, unknown>): { value: ProductDraf
     feature: str(raw.feature).slice(0, 1000),
     section: oneLine(raw.section).slice(0, 80),
     support: asSupport(raw.support),
-    support_note: asSupport(raw.support) === "conditional" ? oneLine(raw.support_note).slice(0, 200) : "",
+    support_note: hasSupportNote(asSupport(raw.support)) ? oneLine(raw.support_note).slice(0, 200) : "",
     product_url: oneLine(raw.product_url),
     image_url: oneLine(raw.image_url),
     note: oneLine(raw.note).slice(0, 100),
