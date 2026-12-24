@@ -18,25 +18,37 @@ type Props = {
   saved?: ImportSaved;
   /** 관리 사이트: 저장은 고르고 고친 상태를 그대로 남김 (제품 목록에는 넣지 않음) */
   save?: (picks: ImportSaved["picks"], visible: boolean) => Promise<Fail>;
+  /** 제품 관리에서 올림: 승인 없이 바로 반영 */
+  direct?: boolean;
 };
-export default function ImportReview({ submit: send, back, items, saved, save }: Props) {
+export default function ImportReview({ submit: send, back, items, saved, save, direct }: Props) {
   const [st, setSt] = useState<Record<string, State>>(() =>
     Object.fromEntries(items.map((i) => [i.key, { on: true, mode: i.existing ? "update" : "new", values: { new: i.fresh, update: i.existing?.merged ?? i.fresh }, ...saved?.picks[i.key], open: false }])),
   );
   const [visible, setVisible] = useState(saved?.visible ?? true);
+  const [sure, setSure] = useState(false);
   const [msg, setMsg] = useState<{ message: string; errors?: string[] } | null>(null);
   const [pending, start] = useTransition();
-  const set = (k: string, v: Partial<State>) => setSt((o) => ({ ...o, [k]: { ...o[k], ...v } }));
+  const set = (k: string, v: Partial<State>) => {
+    setSure(false);
+    setSt((o) => ({ ...o, [k]: { ...o[k], ...v } }));
+  };
+  const warnsOf = (i: ImportItem) => i.warnings.filter((w) => !(st[i.key].mode === "new" && w.field === "support"));
   const on = items.filter((i) => st[i.key].on);
   const nNew = on.filter((i) => st[i.key].mode === "new").length;
   const label = [nNew ? `새 제품 ${nNew}개` : "", on.length - nNew ? `정보 수정 ${on.length - nNew}개` : ""].filter(Boolean).join(" · ");
 
-  const submit = (later: boolean) =>
+  // 바로 반영하면 승인 단계가 없으니, 확인할 점이 남아 있으면 한 번 더 물어봄
+  const unsure = direct ? on.filter((i) => warnsOf(i).length || (st[i.key].mode === "new" && !st[i.key].values.new.support)).length : 0;
+
+  const submit = (later: boolean) => {
+    if (!later && unsure && !sure) return setSure(true);
     start(async () => {
       setMsg(null);
       if (later && save) return setMsg(await save(Object.fromEntries(items.map((i) => [i.key, { on: st[i.key].on, mode: st[i.key].mode, values: st[i.key].values }])), visible));
       setMsg(await send(on.map((i) => ({ key: i.key, mode: st[i.key].mode, values: st[i.key].values[st[i.key].mode] })), visible, later));
     });
+  };
 
   // 제안서에 제품 지원 방식이 없던 새 제품 — 한 번에 정하기
   const ask = items.filter((i) => st[i.key].mode === "new" && i.warnings.some((w) => w.field === "support"));
@@ -65,7 +77,7 @@ export default function ImportReview({ submit: send, back, items, saved, save }:
         {items.map((i) => {
           const s = st[i.key];
           const v = s.values[s.mode];
-          const warns = i.warnings.filter((w) => !(s.mode === "new" && w.field === "support"));
+          const warns = warnsOf(i);
           return (
             <li key={i.key} className={`a-card a-sec ${s.on ? "" : "is-skip"}`}>
               <div className="pi-head">
@@ -120,11 +132,12 @@ export default function ImportReview({ submit: send, back, items, saved, save }:
       </ul>
       {nNew > 0 && (
         <label className="gb-check">
-          <input type="checkbox" checked={visible} onChange={(e) => setVisible(e.target.checked)} /> 새 제품은 승인되면 크리에이터용 TO 제품 리스트에 보여 주기
+          <input type="checkbox" checked={visible} onChange={(e) => setVisible(e.target.checked)} /> {direct ? "새 제품을" : "새 제품은 승인되면"} 크리에이터용 TO 제품 리스트에 보여 주기
         </label>
       )}
       <div className="gb-actions pu-bar">
-        <button type="button" className="a-btn" disabled={pending || !on.length} onClick={() => submit(false)}>{pending ? save ? "올리는 중…" : "요청 중…" : on.length ? save ? `${label} 승인 대기에 올리기` : `${label} 담당자 승인 요청` : "제품을 골라 주세요"}</button>
+        {sure && unsure > 0 && <p className="a-note" role="alert">확인할 점이 있거나 제품 지원 방식이 비어 있는 제품이 {unsure}개 있어요. 그대로 반영할까요?</p>}
+        <button type="button" className="a-btn" disabled={pending || !on.length} onClick={() => submit(false)}>{pending ? direct ? "반영하는 중…" : save ? "올리는 중…" : "요청 중…" : on.length ? direct ? sure && unsure ? "네, 바로 반영하기" : `${label} 바로 반영하기` : save ? `${label} 승인 대기에 올리기` : `${label} 담당자 승인 요청` : "제품을 골라 주세요"}</button>
         <button type="button" className="a-btn is-ghost" disabled={pending || (!save && !on.length)} onClick={() => submit(true)}>저장만 하기</button>
         <a className="a-btn is-ghost" href={back}>저장하지 않고 돌아가기</a>
         {msg && (

@@ -16,9 +16,10 @@ type Props = {
   direct?: string;
   /** 관리 사이트에서만: 어느 브랜드의 제안서인지 고름 */
   brands?: { id: string; label: string }[];
+  initialBrand?: string;
 };
 
-export default function UploadBox({ prepare, analyze, base, direct, brands }: Props) {
+export default function UploadBox({ prepare, analyze, base, direct, brands, initialBrand }: Props) {
   const router = useRouter();
   const ref = useRef<HTMLInputElement>(null);
   const [files, setFiles] = useState<File[]>([]);
@@ -27,7 +28,7 @@ export default function UploadBox({ prepare, analyze, base, direct, brands }: Pr
   const [sec, setSec] = useState(0);
   const [err, setErr] = useState("");
   const [at, setAt] = useState<Step | null>(null);
-  const [q, setQ] = useState("");
+  const [q, setQ] = useState(initialBrand ?? "");
   const brand = brands?.find((b) => b.label === q.trim()) ?? brands?.filter((b) => q.trim() && b.label.toLowerCase().startsWith(`${q.trim().toLowerCase()} (`))[0];
 
   useEffect(() => {

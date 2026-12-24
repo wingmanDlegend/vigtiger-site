@@ -9,7 +9,7 @@ import { RequestTags, StatusBadge, Thumb } from "@/components/partners/ui";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "제품 관리" };
 
-type SP = Promise<{ category?: string; brand?: string; status?: string; q?: string; support?: string; deleted?: string }>;
+type SP = Promise<{ category?: string; brand?: string; status?: string; q?: string; support?: string; deleted?: string; added?: string; edited?: string }>;
 
 export default async function AdminProducts({ searchParams }: { searchParams: SP }) {
   const s = await requireAdmin();
@@ -36,6 +36,7 @@ export default async function AdminProducts({ searchParams }: { searchParams: SP
     )
     .sort((a, b) => (bmap.get(a.brand_id)?.sort ?? 0) - (bmap.get(b.brand_id)?.sort ?? 0) || a.sort - b.sort);
 
+  const done = [["새 제품", Number(sp.added)], ["정보 수정", Number(sp.edited)]].filter(([, n]) => Number.isInteger(n) && Number(n) > 0).map(([l, n]) => `${l} ${n}개`).join(", ");
   const qs = (patch: Record<string, string | undefined>) => {
     const p = new URLSearchParams();
     const base = { category, brand: brand?.id, status, q: sp.q, support, ...patch };
@@ -52,9 +53,15 @@ export default async function AdminProducts({ searchParams }: { searchParams: SP
           crumb="티오(TO)"
           title="제품 관리"
           desc="관리자가 여기서 고치면 승인 없이 바로 반영돼요."
-          actions={<a className="a-btn" href={`/to/products/new${brand ? `?brand=${brand.id}` : ""}`}>+ 제품 추가</a>}
+          actions={
+            <>
+              <a className="a-btn is-ghost" href={`/to/products/import${brand ? `?brand=${brand.id}` : ""}`}>상품 제안서 AI 분석으로 올리기</a>
+              <a className="a-btn" href={`/to/products/new${brand ? `?brand=${brand.id}` : ""}`}>+ 제품 추가</a>
+            </>
+          }
         />
         {sp.deleted && <p className="a-saved" role="status">제품을 삭제했어요.</p>}
+        {done && <p className="a-saved" role="status">제안서에서 {done}를 반영했어요.</p>}
 
         <nav className="a-tabs" aria-label="상태">
           <a className="a-tab" href={qs({ status: undefined })} aria-current={!status ? "page" : undefined}>전체 <b>{scoped.length}</b></a>
