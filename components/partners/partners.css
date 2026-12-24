@@ -337,6 +337,11 @@
 .pi-tools.is-on { border-color: #111; box-shadow: 0 4px 14px rgb(0 0 0 / .08); }
 .pi-tools .p-actions { margin-left: auto; }
 .pi-ask { flex: 1 1 280px; font-size: 14px; line-height: 1.5; }
+div.p-cond { display: grid; gap: 6px; flex: 1 0 100%; margin-top: 8px; }
+div.p-cond > .a-label { margin: 0; }
+div.p-cond > .a-input, input.p-cond { width: 100%; max-width: 560px; }
+input.p-cond { flex: 1 0 100%; margin-top: 8px; }
+.p-support { min-width: 130px; word-break: keep-all; }
 .pi-reason { display: block; width: 100%; max-width: 520px; margin-top: 8px; }
 .pi-check.is-text { display: flex; align-items: center; gap: 11px; width: auto; padding: 0 7px; font-size: 14.5px; font-weight: 700; white-space: nowrap; }
 .pi-sort { margin-left: auto; align-self: center; white-space: nowrap; font-weight: 600; font-size: 12.5px; }

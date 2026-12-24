@@ -274,7 +274,7 @@ Vercel 프로젝트 → Settings → Domains 에서 `vigtiger.com`, `www.vigtige
 - 화면: `/my/import`(첨부) → `/my/import/<id>`(확인·수정) → 고른 제품만 등록·수정 요청 → admin 승인 대기. 진입: 제품 관리, 제품 등록 화면의 '상품 제안서를 AI가 분석해 제품 등록하기'.
 - 흐름: `prepareImportAction`이 비공개 버킷 `proposals`의 서명된 주소를 주고 브라우저가 바로 올림(버셀 4.5MB 제한 때문) → `analyzeImportAction`(최대 300초)이 내려받아 분석하고 원본을 지움 → 결과는 `to_product_imports.result`에 보관.
 - 읽기(`lib/partners/proposal/read.ts`): PDF는 그대로 전달하고 안의 사진은 `unpdf`로 꺼냄(글자 그림·쪽 전체 그림 제외), 엑셀·PPT·워드는 압축을 풀어 글과 사진(시트 행·슬라이드 위치)을 꺼냄. 숨긴 엑셀 시트는 읽지 않음.
-- 분석(`analyze.ts`): `callClaude`(TOMAIL_MODEL과 같은 모델). 공급가·마진율은 어떤 칸에도 넣지 않고 확인할 점으로만. 글자로 읽은 자료는 가격이 원문에 있는지, 링크가 원문에 있는지 대조. 협찬·대여가 자료에 없으면 '불가'로 두고 안내.
+- 분석(`analyze.ts`): `callClaude`(TOMAIL_MODEL과 같은 모델). 공급가·마진율은 어떤 칸에도 넣지 않고 확인할 점으로만. 글자로 읽은 자료는 가격이 원문에 있는지, 링크가 원문에 있는지 대조. 제품 지원 방식이 자료에 없으면 비워 두고 안내. 조건부면 조건(`support_note`)도 뽑음.
 - 이미 등록된 제품이면 지금 정보에 제안서 값을 얹어 '정보 수정 요청'을 기본으로 제안. 새 제품에는 근거 파일 이름과 확인할 점을 `to_product_updates`로 함께 넘김.
 - 한도: 파일 5개·합계 20MB·브랜드당 하루 20번. 실패 이유는 admin 시스템 설정에만 표시.
 - '저장만 하기'(제안서 결과 화면·직접 등록 화면): 새 제품을 `to_products.status = 'draft'`로 저장. 파트너스 제품 관리의 '저장됨' 단계에 보이고, 제품별 또는 한 번에 승인 요청. `listProducts`는 기본으로 draft를 빼므로 관리 사이트·티오에는 보이지 않음(브랜드 화면만 `drafts: true`). 딸린 확인할 점은 `to_product_updates.status = 'draft'`였다가 요청하면 `pending`.

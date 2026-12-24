@@ -1,4 +1,4 @@
-import { SUPPORT_LABEL, CATEGORY_LABEL, type PartnerBrand, type ToProduct } from "@/lib/partners/model";
+import { SUPPORT_LABEL, supportNote, CATEGORY_LABEL, type PartnerBrand, type ToProduct } from "@/lib/partners/model";
 
 // 제품 리스트 기본 화면 — 게시 중 제품을 게시물(카드) 형태로 보여 줍니다.
 // 브랜드마다 묶어서, 브랜드 이름 → 제품 카드 순서. (인쇄용은 Catalog.tsx)
@@ -53,7 +53,7 @@ export default function ProductBoard({
                   </h3>
                   {p.feature && <p className="pb-feature">{p.feature}</p>}
                   <div className="pb-foot">
-                    <span className={`pb-chip ${p.support ? "is-on" : ""}`}>{p.support ? SUPPORT_LABEL[p.support] : "제품 지원 미정"}</span>
+                    <span className={`pb-chip ${p.support ? "is-on" : ""}`}>{p.support ? SUPPORT_LABEL[p.support] : "제품 지원 미정"}{supportNote(p) && ` · ${supportNote(p)}`}</span>
                     {p.product_url && (
                       <a className="pb-link" href={p.product_url} target="_blank" rel="noopener noreferrer">보러가기 ↗</a>
                     )}

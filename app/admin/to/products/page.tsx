@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { requireAdmin } from "@/lib/partners/auth";
 import { ensureSeeded, listBrands, listProducts } from "@/lib/partners/db";
-import { SUPPORTS, SUPPORT_LABEL, asSupport, ADMIN_STATUSES, CATEGORIES, STATUS_LABEL, fieldText } from "@/lib/partners/model";
+import { SUPPORTS, SUPPORT_LABEL, supportNote, asSupport, ADMIN_STATUSES, CATEGORIES, STATUS_LABEL, fieldText } from "@/lib/partners/model";
 import AdminTop from "@/app/admin/AdminTop";
 import { PageHead as PHead } from "@/app/admin/SubNav";
 import { RequestTags, StatusBadge, Thumb } from "@/components/partners/ui";
@@ -125,7 +125,7 @@ export default async function AdminProducts({ searchParams }: { searchParams: SP
                       <td className="a-nowrap">
                         {p.groupbuy_price !== null || p.commission_rate !== null ? `${fieldText("groupbuy_price", p.groupbuy_price)} · ${fieldText("commission_rate", p.commission_rate)}` : <span className="a-sub">–</span>}
                       </td>
-                      <td className="a-nowrap">{p.support ? SUPPORT_LABEL[p.support] : <span className="a-sub">미정</span>}</td>
+                      <td className="p-support">{p.support ? SUPPORT_LABEL[p.support] : <span className="a-sub">미정</span>}{supportNote(p) && <div className="a-sub">{supportNote(p)}</div>}</td>
                       <td className="a-nowrap"><StatusBadge status={p.status} /> <RequestTags p={p} /></td>
                     </tr>
                   );

@@ -16,7 +16,8 @@ const ITEM = {
     existing_ref: S("이미 등록된 같은 제품의 번호(E1 등). 없으면 빈칸"),
     feature: S("특징. 크리에이터에게 공개. 무엇을 하는 제품인지와 주요 기능·용량, 마지막에 색상. 60~150자"),
     section: S("분류. 예: 생활가전, 주방용품"),
-    support: { type: "string", enum: ["free", "conditional", "paid", "rental_only", ""], description: "크리에이터에게 제품을 지원하는 방식. free=조건 없이 무료 제공, conditional=조건(콘텐츠 제작, 판매 수량 등)을 지키면 제공, paid=크리에이터가 비용을 내고 받음, rental_only=빌려주고 돌려받음. 자료에 분명히 없으면 빈칸" },
+    support: { type: "string", enum: ["free", "conditional", "paid", "rental_only", ""], description: "크리에이터에게 제품을 지원하는 방식. free=공동구매를 진행하면 무료 제공, conditional=조건(콘텐츠 제작, 판매 수량 등)을 지키면 제공, paid=크리에이터가 비용을 내고 받음, rental_only=빌려주고 돌려받음. 자료에 분명히 없으면 빈칸" },
+    support_note: { type: "string", description: "support가 conditional일 때 그 조건을 짧게 (100자 이내, 예: 영상 2차 활용 동의 시). 아니면 빈칸" },
     product_url: S("그 제품의 판매·소개 페이지 주소. 자료에 적힌 것만"),
     list_price: S("정가·소비자가. 숫자만, 없으면 빈칸"),
     online_price: S("온라인 판매가·최저가. 숫자만, 없으면 빈칸"),
@@ -31,7 +32,7 @@ const ITEM = {
       items: { type: "object", properties: { text: S("담당자가 확인할 점 한 문장, 해요체"), field: S("관련 항목 이름(위 영문 키). 없으면 빈칸") }, required: ["text", "field"], additionalProperties: false },
     },
   },
-  required: ["name", "existing_ref", "feature", "section", "support", "product_url", "list_price", "online_price", "groupbuy_price", "commission_rate", "own_mall_groupbuy", "gift", "extra_note", "image_ref", "warnings"],
+  required: ["name", "existing_ref", "feature", "section", "support", "support_note", "product_url", "list_price", "online_price", "groupbuy_price", "commission_rate", "own_mall_groupbuy", "gift", "extra_note", "image_ref", "warnings"],
   additionalProperties: false,
 };
 const SCHEMA = {
@@ -144,6 +145,7 @@ ${known.map((p, i) => `E${i + 1} | ${p.name} | ${(p.feature ?? "").replace(/\s+/
       feature: s(r.feature, 500),
       section: s(r.section, 40),
       support: r.support,
+      support_note: s(r.support_note, 100),
       product_url: url,
       image_url: "",
       note: "",
@@ -179,7 +181,7 @@ ${known.map((p, i) => `E${i + 1} | ${p.name} | ${(p.feature ?? "").replace(/\s+/
       for (const k of ["gift", "extra_note"] as const) if (fresh[k]) merged[k] = fresh[k];
       if (fresh.own_mall_groupbuy) merged.own_mall_groupbuy = fresh.own_mall_groupbuy;
       for (const k of ["section", "product_url", "image_url"] as const) if (!merged[k] && fresh[k]) merged[k] = fresh[k]; // 이미 있으면 그대로 둠
-      if (fresh.support) merged.support = fresh.support;
+      if (fresh.support) Object.assign(merged, { support: fresh.support, support_note: fresh.support_note });
       existing = { id: p.id, name: p.name, serial: p.serial, before: productToDraft(p), merged };
     }
     if (!fresh.support && !existing) warnings.push({ field: "support", text: "제안서에 제품 지원 방식이 없어요. 브랜드에 확인해 골라 주세요." });

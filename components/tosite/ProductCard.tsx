@@ -1,5 +1,5 @@
 import type { PubBrand, PubProduct } from "@/lib/tosite/data";
-import { SUPPORT_LABEL } from "@/lib/partners/model";
+import { SUPPORT_LABEL, supportNote } from "@/lib/partners/model";
 import WishButton from "./WishButton";
 
 const md = (d: string) => {
@@ -29,6 +29,7 @@ export default function ProductCard({ p, brand, variant }: { p: PubProduct; bran
           {p.support && <span className={`tp-chip is-${p.support}`}>{SUPPORT_LABEL[p.support]}</span>}
           {variant === "hot" && p.hot_until && <span className="tp-chip is-until">~{md(p.hot_until)}까지</span>}
         </div>
+        {supportNote(p) && <p className="tp-cond"><b>조건</b> {supportNote(p)}</p>}
         <div className="tp-actions">
           <a className="tp-apply" href={applyHref(p)} aria-label={`${p.name} 신청하기`}>
             신청하기

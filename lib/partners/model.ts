@@ -66,6 +66,8 @@ export type ToProduct = {
   section: string | null;
   /** 제품 지원 방식 (크리에이터에게 공개). 아직 정하지 않았으면 null */
   support: Support | null;
+  /** 조건부일 때의 조건 (크리에이터에게 공개) */
+  support_note: string | null;
   product_url: string | null;
   image_url: string | null;
   note: string | null;
@@ -137,7 +139,10 @@ export type PromoRequest = {
 
 /** 공동구매를 준비하는 크리에이터에게 제품을 어떻게 지원하는지 */
 export type Support = "free" | "conditional" | "paid" | "rental_only";
-export const SUPPORT_LABEL: Record<Support, string> = { free: "무료 제품 지원 가능", conditional: "조건부 제품 지원 가능", paid: "유료 제품 지원", rental_only: "대여만 가능" };
+export const SUPPORT_LABEL: Record<Support, string> = { free: "공구 시 무료 제품 지원", conditional: "조건부 제품 지원", paid: "유료 제품 지원", rental_only: "대여" };
+export const SUPPORT_NOTE_MAX = 100;
+/** 지원 조건 — 조건부일 때만 */
+export const supportNote = (p: { support: Support | "" | null; support_note?: string | null }) => (p.support === "conditional" && p.support_note) || "";
 export const SUPPORTS = Object.keys(SUPPORT_LABEL) as Support[];
 export const asSupport = (v: unknown): Support | "" => SUPPORTS.find((x) => x === v) ?? "";
 
@@ -150,6 +155,7 @@ export type ProductDraft = {
   feature: string;
   section: string;
   support: Support | "";
+  support_note: string;
   product_url: string;
   image_url: string;
   note: string;
@@ -166,6 +172,7 @@ export const PRODUCT_FIELDS: { key: keyof ProductDraft; label: string }[] = [
   { key: "feature", label: "특징" },
   { key: "section", label: "분류" },
   { key: "support", label: "제품 지원" },
+  { key: "support_note", label: "지원 조건" },
   { key: "product_url", label: "상품 링크" },
   { key: "image_url", label: "제품 이미지" },
   { key: "note", label: "비고" },
@@ -320,6 +327,7 @@ export function cleanProduct(raw: Record<string, unknown>): { value: ProductDraf
     feature: str(raw.feature).slice(0, 1000),
     section: oneLine(raw.section).slice(0, 80),
     support: asSupport(raw.support),
+    support_note: asSupport(raw.support) === "conditional" ? oneLine(raw.support_note).slice(0, 200) : "",
     product_url: oneLine(raw.product_url),
     image_url: oneLine(raw.image_url),
     note: oneLine(raw.note).slice(0, 100),
@@ -342,6 +350,7 @@ export function cleanProduct(raw: Record<string, unknown>): { value: ProductDraf
   if (value.name.length > 120) errors.push("제품명은 120자까지 쓸 수 있어요.");
   if (value.feature.length > 500) errors.push("특징은 500자까지 쓸 수 있어요.");
   if (value.section.length > 40) errors.push("분류는 40자까지 쓸 수 있어요.");
+  if (value.support_note.length > SUPPORT_NOTE_MAX) errors.push(`지원 조건은 ${SUPPORT_NOTE_MAX}자까지 쓸 수 있어요.`);
   if (value.note.length > 60) errors.push("비고는 60자까지 쓸 수 있어요.");
   const url = safeHttpUrl(value.product_url);
   if (url === null) errors.push("상품 링크는 https:// 로 시작하는 주소여야 해요.");
@@ -379,6 +388,7 @@ export function productToDraft(p: ToProduct): ProductDraft {
     feature: p.feature ?? "",
     section: p.section ?? "",
     support: p.support ?? "",
+    support_note: p.support_note ?? "",
     product_url: p.product_url ?? "",
     image_url: p.image_url ?? "",
     note: p.note ?? "",

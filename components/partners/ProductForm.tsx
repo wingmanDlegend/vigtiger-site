@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { SUPPORTS, SUPPORT_LABEL, ADMIN_STATUSES, OWN_MALL_LABEL, STATUS_LABEL, discountPct, type OwnMall, type ProductDraft, type ProductStatus, type UpdateCheck } from "@/lib/partners/model";
+import { SUPPORTS, SUPPORT_LABEL, SUPPORT_NOTE_MAX, ADMIN_STATUSES, OWN_MALL_LABEL, STATUS_LABEL, discountPct, type OwnMall, type ProductDraft, type ProductStatus, type UpdateCheck } from "@/lib/partners/model";
 import ImageField from "./ImageField";
 import ChecksEditor from "./ChecksEditor";
 
@@ -9,7 +9,7 @@ type Result = { ok: boolean; message: string; errors?: string[] } | void;
 type Extra = { brand_id: string; serial: string; status: ProductStatus; sort: string; to_visible: boolean };
 
 const EMPTY: ProductDraft = {
-  name: "", feature: "", section: "", support: "", product_url: "", image_url: "", note: "",
+  name: "", feature: "", section: "", support: "", support_note: "", product_url: "", image_url: "", note: "",
   list_price: null, online_price: null, groupbuy_price: null, commission_rate: null, own_mall_groupbuy: "", gift: "", extra_note: "",
 };
 const fmtWon = (n: number | null) => (n === null || n === undefined ? "" : n.toLocaleString("ko-KR"));
@@ -139,6 +139,12 @@ export default function ProductForm({
               {SUPPORTS.map((o) => (
                 <label className="gb-check" key={o}><input type="radio" name="pf-support" checked={v.support === o} onChange={() => set("support", o)} /> {SUPPORT_LABEL[o]}</label>
               ))}
+              {v.support === "conditional" && (
+                <div className="p-cond">
+                  <label className="a-label" htmlFor="pf-support-note">지원 조건</label>
+                  <input id="pf-support-note" className="a-input" value={v.support_note} maxLength={SUPPORT_NOTE_MAX} onChange={(e) => set("support_note", e.target.value)} placeholder="예: 영상 2차 활용 동의 시" />
+                </div>
+              )}
             </fieldset>
           </div>
           <ImageField id="pf-image" label="제품 이미지" value={v.image_url} onChange={(u) => set("image_url", u)} />

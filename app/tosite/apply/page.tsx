@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ToFooter, ToHeader } from "@/components/tosite/Chrome";
 import ToApplyForm from "@/components/tosite/ToApplyForm";
 import { CONTACT } from "@/lib/dictionary";
-import { CATEGORY_LABEL, SUPPORT_LABEL } from "@/lib/partners/model";
+import { CATEGORY_LABEL, SUPPORT_LABEL, supportNote } from "@/lib/partners/model";
 import { getToCatalog } from "@/lib/tosite/data";
 
 export const metadata: Metadata = {
@@ -28,7 +28,7 @@ export default async function ToApply({ searchParams }: { searchParams: SP }) {
   const products = (data?.products ?? []).map((p) => ({
     id: p.id,
     brandId: p.brand_id,
-    label: `${p.name}${p.support ? ` · ${SUPPORT_LABEL[p.support]}` : ""}`,
+    label: `${p.name}${p.support ? ` · ${SUPPORT_LABEL[p.support]}${supportNote(p) ? ` (${supportNote(p)})` : ""}` : ""}`,
     name: p.name,
     image: p.image_url,
     serial: p.serial,

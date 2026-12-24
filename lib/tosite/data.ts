@@ -27,6 +27,7 @@ export type PubProduct = {
   feature: string | null;
   section: string | null;
   support: Support | null;
+  support_note: string | null;
   product_url: string | null;
   image_url: string | null;
   note: string | null;
@@ -41,7 +42,7 @@ export type PubProduct = {
 
 const BRAND_COLS = "id,name_ko,name_en,category,highlights,description,notice,sort";
 const PRODUCT_COLS =
-  "id,brand_id,serial,name,feature,section,support,product_url,image_url,note,sort,pick_week,pick_sort,hot_deal,hot_sort,hot_note,hot_until";
+  "id,brand_id,serial,name,feature,section,support,support_note,product_url,image_url,note,sort,pick_week,pick_sort,hot_deal,hot_sort,hot_note,hot_until";
 
 async function get<T>(path: string): Promise<T> {
   const { url, headers } = cfg();

@@ -305,6 +305,21 @@
   background: #d6e6ff;
   color: #163b7a;
 }
+.tp-chip.is-paid {
+  background: #fff0d9;
+  color: #7a4300;
+}
+.tp-cond {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-2);
+  word-break: keep-all;
+}
+.tp-cond b {
+  margin-right: 2px;
+  color: #163b7a;
+}
 .tp-chip.is-until {
   background: #fde3df;
   color: #8f1d14;

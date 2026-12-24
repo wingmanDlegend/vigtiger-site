@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { requireBrand } from "@/lib/partners/auth";
 import { getBrand, listProducts, listReadyImports } from "@/lib/partners/db";
-import { SUPPORT_LABEL, CATEGORY_LABEL, PRODUCT_FIELDS, STAGES, fieldText, fmtDate, fmtDay, stageOf, type ToProduct } from "@/lib/partners/model";
+import { SUPPORT_LABEL, supportNote, CATEGORY_LABEL, PRODUCT_FIELDS, STAGES, fieldText, fmtDate, fmtDay, stageOf, type ToProduct } from "@/lib/partners/model";
 import PTop, { PHead } from "../PTop";
 import { RequestTags, StageBar, Thumb } from "@/components/partners/ui";
 import { KEEP_DAYS } from "@/lib/partners/proposal/types";
@@ -170,7 +170,7 @@ export default async function MyProducts({ searchParams }: { searchParams: SP })
                         <a className="a-sub" href={`/my/${p.id}`}>가격 입력하기</a>
                       )}
                     </td>
-                    <td>{p.support ? SUPPORT_LABEL[p.support] : <span className="a-sub">미정</span>}</td>
+                    <td className="p-support">{p.support ? SUPPORT_LABEL[p.support] : <span className="a-sub">미정</span>}{supportNote(p) && <div className="a-sub">{supportNote(p)}</div>}</td>
                     <td className="a-nowrap">
                       <VisToggle id={p.id} name={p.name} on={p.to_visible !== false} />
                     </td>

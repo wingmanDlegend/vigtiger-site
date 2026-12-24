@@ -3,12 +3,12 @@
 import { useState, useTransition } from "react";
 import { Editor, FieldTag, type Key } from "@/components/partners/FieldEditor";
 import { Thumb } from "@/components/partners/ui";
-import { SUPPORTS, SUPPORT_LABEL, PRODUCT_FIELDS, fieldLabel, fieldText, type ProductDraft } from "@/lib/partners/model";
+import { SUPPORTS, SUPPORT_LABEL, SUPPORT_NOTE_MAX, PRODUCT_FIELDS, fieldLabel, fieldText, type ProductDraft } from "@/lib/partners/model";
 import type { Fail, ImportItem, ImportSaved, PickInput } from "@/lib/partners/proposal/types";
 
 type Mode = "new" | "update";
 type State = { on: boolean; open: boolean; mode: Mode; values: Record<Mode, ProductDraft> };
-const SHOW: Key[] = ["feature", "support", "list_price", "online_price", "groupbuy_price", "commission_rate", "gift", "extra_note"];
+const SHOW: Key[] = ["feature", "support", "support_note", "list_price", "online_price", "groupbuy_price", "commission_rate", "gift", "extra_note"];
 
 /** 분석 결과 확인 — 제품마다 고치고, 고른 제품만 한 번에 등록·수정 요청 */
 type Props = {
@@ -40,8 +40,8 @@ export default function ImportReview({ submit: send, back, items, saved, save }:
 
   // 제안서에 제품 지원 방식이 없던 새 제품 — 한 번에 정하기
   const ask = items.filter((i) => st[i.key].mode === "new" && i.warnings.some((w) => w.field === "support"));
-  const setAll = (support: ProductDraft["support"]) =>
-    setSt((o) => ({ ...o, ...Object.fromEntries(ask.map((i) => [i.key, { ...o[i.key], values: { ...o[i.key].values, new: { ...o[i.key].values.new, support } } }])) }));
+  const setAll = (patch: Partial<Pick<ProductDraft, "support" | "support_note">>) =>
+    setSt((o) => ({ ...o, ...Object.fromEntries(ask.map((i) => [i.key, { ...o[i.key], values: { ...o[i.key].values, new: { ...o[i.key].values.new, ...patch } } }])) }));
 
   return (
     <>
@@ -52,9 +52,12 @@ export default function ImportReview({ submit: send, back, items, saved, save }:
           <div className="p-avail">
             {SUPPORTS.map((o) => (
               <label className="gb-check" key={o}>
-                <input type="radio" name="pi-support" checked={ask.every((i) => st[i.key].values.new.support === o)} onChange={() => setAll(o)} /> {SUPPORT_LABEL[o]}
+                <input type="radio" name="pi-support" checked={ask.every((i) => st[i.key].values.new.support === o)} onChange={() => setAll({ support: o })} /> {SUPPORT_LABEL[o]}
               </label>
             ))}
+            {ask.every((i) => st[i.key].values.new.support === "conditional") && (
+              <input className="a-input p-cond" aria-label="지원 조건" value={st[ask[0].key].values.new.support_note} maxLength={SUPPORT_NOTE_MAX} onChange={(e) => setAll({ support_note: e.target.value })} placeholder="지원 조건 (예: 영상 2차 활용 동의 시)" />
+            )}
           </div>
         </section>
       )}
