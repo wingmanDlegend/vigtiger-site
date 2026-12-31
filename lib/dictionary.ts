@@ -29,7 +29,7 @@ const ko = {
   nav: { about: "회사소개", services: "서비스", advirtual: "애드버추얼", shopping: "쇼핑올인원", to: "티오(TO)", team: "팀", contact: "협업 문의", cta: "상담 신청", switchTo: "ENG", menu: "주요 메뉴", footerMenu: "하단 메뉴", mobileMenu: "메뉴", privacy: "개인정보처리방침", more: "자세히 보기", home: "홈" },
   hero: {
     eyebrow: "소셜 커머스 전문 기업 · 2020년 설립",
-    title: ["크리에이터 광고와 판매,", "한곳에서 운영합니다."],
+    title: ["크리에이터의 영향력을,", "팔리는 비즈니스로."],
     body: "유튜브 크리에이터와 브랜드를 연결해 영상 광고, 유튜버 쇼핑몰 운영, 공동구매를 진행합니다.",
     primary: "크리에이터 상담 신청",
     secondary: "브랜드 광고·입점 문의",
