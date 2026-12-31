@@ -22,20 +22,20 @@ const FONT = "'Apple SD Gothic Neo','AppleSDGothicNeo','Noto Sans KR','Malgun Go
 const COPY = {
   ko: {
     kind: { creator: "크리에이터 비즈니스 상담", advertiser: "광고 신청", partner: "상품 파트너 입점 신청", to: "티오(TO) 상담 신청" } as Record<FormType, string>,
-    subject: (k: string) => `[대범한사람들] ${k}이 접수되었어요`,
+    subject: (k: string) => `[대범한사람들] ${k}이 접수되었습니다`,
     hello: (n: string) => `${n}님, 안녕하세요.`,
-    body: (k: string) => `${k}을 잘 받았어요. 담당자가 내용을 확인한 뒤 남겨 주신 연락처로 연락드릴게요.`,
+    body: (k: string) => `보내 주신 ${k} 내용은 담당자가 확인한 뒤 남겨 주신 연락처로 연락드리겠습니다.`,
     when: (t: FormType) =>
-      t === "to" ? "브랜드에 공동구매 조건과 일정을 확인하는 데 영업일 기준 2~3일 정도 걸릴 수 있어요." : "보통 영업일 기준 2~3일 안에 연락드려요.",
+      t === "to" ? "브랜드에 공동구매 조건과 일정을 확인하는 데 영업일 기준 2~3일 정도 걸릴 수 있습니다." : "보통 영업일 기준 2~3일 안에 연락드립니다.",
     summary: "신청하신 내용",
     name: "이름",
     phone: "연락처",
     message: "남기신 말",
-    contact: "궁금한 점은 아래로 편하게 연락해 주세요.",
+    contact: "문의 사항은 아래로 연락해 주세요.",
     kakao: "카카오톡 상담",
     sign: "대범한사람들 드림",
-    footer: "이 메일은 신청서를 제출하신 분께 자동으로 보내 드리는 확인 메일이에요. 신청하신 적이 없다면 이 메일을 무시해 주세요.",
-    toMore: "다른 제품도 궁금하다면 티오 제품 리스트에서 둘러보고 찜해 두세요.",
+    footer: "이 메일은 신청서를 제출하신 분께 자동으로 발송되는 확인 메일입니다. 신청하신 적이 없다면 이 메일을 무시해 주세요.",
+    toMore: "다른 제품은 티오 제품 리스트에서 확인하고 찜해 둘 수 있습니다.",
   },
   en: {
     kind: { creator: "creator business inquiry", advertiser: "advertising request", partner: "product partner application", to: "TO group-buy inquiry" } as Record<FormType, string>,

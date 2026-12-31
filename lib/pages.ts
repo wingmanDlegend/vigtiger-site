@@ -180,11 +180,11 @@ const ko = {
     brands: {
       value: "92",
       unit: "개",
-      title: "브랜드가 티오에 참여하고 있어요",
+      title: "브랜드가 티오에 참여하고 있습니다",
       note: "지금 티오에 노출 중인 브랜드 기준",
       productList: "공동구매 제품 리스트 보기",
       subscribe: "신규 제품 소식 받기",
-      subscribeBody: "MD가 시장조사로 고른 새 제품 소식을 받아보고, 마음에 드는 제품으로 공동구매를 열어 보세요.",
+      subscribeBody: "MD가 시장조사로 고른 신규 제품 소식을 받아 보고, 원하는 제품으로 공동구매를 열 수 있습니다.",
     },
     stepsTitle: "이용 방법",
   },

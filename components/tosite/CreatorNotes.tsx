@@ -16,7 +16,7 @@ export default function CreatorNotes({ notes }: { notes: NoteView[] }) {
       <div className="to-section-head">
         <div className="section-head">
           <h2 className="h2" id="to-notes-title">크리에이터 커머스 노트</h2>
-          <p className="lead">대범한사람들이 매일 살펴보는 업계 소식에서, 크리에이터에게 필요한 것만 골랐어요.</p>
+          <p className="lead">대범한사람들이 매일 정리하는 업계 소식 중 크리에이터에게 필요한 내용을 골랐습니다.</p>
         </div>
         <a className="link-arrow" href={`${WWW_URL}/insights?${UTM}`} target="_blank" rel="noopener noreferrer" onClick={() => track("creator_note_click", { slug: "all" })}>
           인사이트 전체 보기

@@ -73,7 +73,7 @@ export default function ToApplyForm({
     if (slots.length === 0 && !String(fd.get("message") ?? "").trim()) {
       setError(
         mode === "wish"
-          ? "찜한 제품 중에서 골라 주세요. 리스트에 없는 브랜드·제품을 원하시면 메모에 남겨 주세요."
+          ? "찜한 제품 중에서 골라 주세요. 리스트에 없는 브랜드·제품은 메모에 남겨 주세요."
           : "소개하고 싶은 브랜드를 고르거나, 리스트에 없는 브랜드·제품을 메모에 남겨 주세요.",
       );
       setStatus("error");
@@ -130,8 +130,8 @@ export default function ToApplyForm({
         <span className="success-mark">
           <Check />
         </span>
-        <h2>상담 신청이 접수되었어요.</h2>
-        <p>담당자가 브랜드와 공동구매 조건을 확인한 뒤 고르신 상담 방법으로 연락드릴게요. 영업일 기준 2~3일 정도 걸릴 수 있어요.</p>
+        <h2>상담 신청이 접수되었습니다.</h2>
+        <p>담당자가 브랜드와 공동구매 조건을 확인한 뒤 선택하신 상담 방법으로 연락드리겠습니다. 영업일 기준 2~3일 정도 걸릴 수 있습니다.</p>
         <a className="btn btn-dark" href="/products">
           제품 더 둘러보기
         </a>
@@ -156,7 +156,7 @@ export default function ToApplyForm({
         }}
       >
         <option value="">
-          {n === 1 ? "브랜드를 골라 주세요" : "더 고르지 않을래요"}
+          {n === 1 ? "브랜드를 골라 주세요" : "추가하지 않음"}
         </option>
         {groups.map(([label, list]) => (
           <optgroup key={label} label={label}>
@@ -176,7 +176,7 @@ export default function ToApplyForm({
         관심 제품 {n} <span className="to-opt">선택</span>
       </label>
       <select id={`f-product${n}`} className="select" value={value} onChange={(e) => set(e.target.value)} disabled={!brandId}>
-        <option value="">{brandId ? "아직 정하지 않았어요 (상담 때 추천받기)" : "브랜드를 먼저 골라 주세요"}</option>
+        <option value="">{brandId ? "아직 정하지 않음 (상담 때 추천받기)" : "브랜드를 먼저 골라 주세요"}</option>
         {(byBrand.get(brandId) ?? []).map((p) => (
           <option key={p.id} value={p.id}>
             {p.label}
@@ -241,11 +241,11 @@ export default function ToApplyForm({
         {mode === "wish" ? (
           !ready ? null : wished.length === 0 ? (
             <div className="to-empty-wish">
-              아직 찜한 제품이 없어요. <a href="/products">TO 제품 리스트</a>에서 마음에 드는 제품의 ♡를 눌러 찜해 두면 여기서 바로 고를 수 있어요. 지금 바로 고르려면 &lsquo;직접 고르기&rsquo;를 눌러 주세요.
+              아직 찜한 제품이 없습니다. <a href="/products">TO 제품 리스트</a>에서 제품의 ♡를 눌러 찜해 두면 여기서 바로 고를 수 있습니다. 지금 고르려면 &lsquo;직접 고르기&rsquo;를 눌러 주세요.
             </div>
           ) : (
             <>
-              <p className="to-help">찜한 제품 중에서 <b>최대 2개</b>를 골라 주세요. {picked.length === 2 ? "2개를 모두 골랐어요." : `${picked.length}개 골랐어요.`}</p>
+              <p className="to-help">찜한 제품 중에서 <b>최대 2개</b>를 골라 주세요. {picked.length === 2 ? "2개를 모두 골랐습니다." : `${picked.length}개를 골랐습니다.`}</p>
               <ul className="to-wishlist">
                 {wished.map((p) => {
                   const idx = picked.indexOf(p.id);
@@ -279,13 +279,13 @@ export default function ToApplyForm({
                 })}
               </ul>
               <p className="to-help">
-                더 찜하고 싶다면 <a href="/products">TO 제품 리스트</a>에서 ♡를 눌러 주세요.
+                더 찜하려면 <a href="/products">TO 제품 리스트</a>에서 ♡를 눌러 주세요.
               </p>
             </>
           )
         ) : (
           <>
-            <p className="to-help">티오에 참여 중인 브랜드를 <b>최대 2곳</b> 골라 주세요. 제품까지 정했다면 함께 골라 주시고, 아직이면 상담 때 추천해 드려요.</p>
+            <p className="to-help">티오에 참여 중인 브랜드를 <b>최대 2곳</b> 골라 주세요. 제품을 정했다면 함께 고르시고, 정하지 않았다면 상담 때 추천해 드립니다.</p>
             <div className="to-pair">
               <div className="to-pair-col">
                 {brandSelect(1, b1, setB1, setP1)}

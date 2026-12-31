@@ -7,7 +7,7 @@ import { getToCatalog, type PubProduct } from "@/lib/tosite/data";
 
 export const metadata: Metadata = {
   title: "TO 제품 리스트",
-  description: "티오(TO)에서 공동구매로 소개할 수 있는 제품 — 이번 주 추천 제품, 핫딜 제품, 분류별 전체 제품을 보고 바로 신청하세요.",
+  description: "티오(TO)에서 공동구매로 소개할 수 있는 제품 목록입니다. 이번 주 추천 제품과 핫딜, 분류별 전체 제품을 보고 바로 신청할 수 있습니다.",
   alternates: { canonical: "/products" },
 };
 
@@ -32,7 +32,7 @@ export default async function ToProducts({ searchParams }: { searchParams: SP })
         <main className="container section">
           <h1 className="h2">TO 제품 리스트</h1>
           <p className="lead" style={{ marginTop: 16 }}>
-            제품 리스트를 잠시 불러오지 못했어요. 잠시 뒤 다시 열어 주세요. 급하시면 <a href="/apply">상담 신청</a>으로 남겨 주셔도 돼요.
+            제품 리스트를 불러오지 못했습니다. 잠시 후 다시 열어 주세요. 급한 경우 <a href="/apply">상담 신청</a>으로 남겨 주세요.
           </p>
         </main>
         <ToFooter />
@@ -75,10 +75,10 @@ export default async function ToProducts({ searchParams }: { searchParams: SP })
             <p className="hero-eyebrow">크리에이터 공동구매 제품</p>
             <h1>TO 제품 리스트</h1>
             <p className="hero-body">
-              브랜드 {brandCount}곳의 제품 {products.length}개를 공동구매로 소개할 수 있어요. 마음에 드는 제품의 <b>신청하기</b>를 누르면 상담 신청서에 바로 담겨요. 제품을 받는 방식이 카드에 없으면 상담 때 안내해 드려요.
+              브랜드 {brandCount}곳, 제품 {products.length}개를 공동구매로 소개할 수 있습니다. 제품의 <b>신청하기</b>를 누르면 상담 신청서에 바로 담깁니다. 제품 받는 방식이 카드에 없으면 상담 때 안내해 드립니다.
             </p>
             <p className="hero-body to-head-note">
-              관심이 있는 제품이 있는데, 리스트에 없다면 브랜드와 제품을 <a href="/apply#f-message">신청서 메모란</a>에 남겨 주세요.
+              원하는 제품이 리스트에 없다면 브랜드와 제품 이름을 <a href="/apply#f-message">신청서 메모란</a>에 남겨 주세요.
             </p>
             <nav className="to-jump" aria-label="바로 가기">
               {picks.length > 0 && <a href="#picks">이번 주 추천 <small>{picks.length}</small></a>}
@@ -92,7 +92,7 @@ export default async function ToProducts({ searchParams }: { searchParams: SP })
           <section id="picks" className="container to-block" aria-labelledby="picks-title">
             <div className="to-block-head">
               <h2 className="h2" id="picks-title">이번 주 추천 제품</h2>
-              <p className="lead">대범한사람들 MD가 이번 주에 고른 제품이에요.</p>
+              <p className="lead">대범한사람들 MD가 이번 주에 고른 제품입니다.</p>
             </div>
             <ul className="tp-grid">
               {picks.map((p) => (
@@ -107,7 +107,7 @@ export default async function ToProducts({ searchParams }: { searchParams: SP })
             <div className="container to-block">
               <div className="to-block-head">
                 <h2 className="h2" id="hot-title">핫딜 제품</h2>
-                <p className="lead">지금 조건이 특히 좋은 제품이에요. 기간이 정해진 제품은 마감일까지만 보여요.</p>
+                <p className="lead">지금 조건이 특히 좋은 제품입니다. 기간이 정해진 제품은 마감일까지만 표시됩니다.</p>
               </div>
               <ul className="tp-grid">
                 {hots.map((p) => (
@@ -152,7 +152,7 @@ export default async function ToProducts({ searchParams }: { searchParams: SP })
           )}
 
           {groups.length === 0 ? (
-            <p className="to-empty">조건에 맞는 제품이 없어요. 다른 분류를 보거나 검색어를 바꿔 보세요.</p>
+            <p className="to-empty">조건에 맞는 제품이 없습니다. 다른 분류를 보거나 검색어를 바꿔 주세요.</p>
           ) : (
             groups.map((g) => (
               <section key={g.cat.key} className="to-cat" aria-labelledby={`cat-${g.cat.key}`}>
@@ -180,7 +180,7 @@ export default async function ToProducts({ searchParams }: { searchParams: SP })
                     </div>
                     {b.notice && (
                       <p className="to-brand-notice">
-                        <b>꼭 알아두세요</b> {b.notice.split("\n")[0]}
+                        <b>유의 사항</b> {b.notice.split("\n")[0]}
                       </p>
                     )}
                     <ul className="tp-grid">

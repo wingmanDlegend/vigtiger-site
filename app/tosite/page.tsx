@@ -76,7 +76,7 @@ export default async function ToIntro() {
                   })}
                 </ul>
                 <p className="to-shelf-foot">
-                  브랜드 <b>{brandCount}곳</b>의 제품 <b>{data!.products.length}개</b>를 공동구매로 소개할 수 있어요
+                  브랜드 <b>{brandCount}곳</b>, 제품 <b>{data!.products.length}개</b>를 공동구매로 소개할 수 있습니다
                 </p>
               </div>
             ) : (
@@ -105,7 +105,7 @@ export default async function ToIntro() {
 
         {[
           { key: "picks", list: picks, title: "이번 주 추천 제품", href: "/products#picks", variant: "pick" as const },
-          { key: "hot", list: hots, title: "지금 핫딜 제품", href: "/products#hot", variant: "hot" as const },
+          { key: "hot", list: hots, title: "핫딜 제품", href: "/products#hot", variant: "hot" as const },
         ]
           .filter((g) => g.list.length > 0)
           .map((g) => (
@@ -152,7 +152,7 @@ export default async function ToIntro() {
           </div>
         </section>
 
-        {/* 좋은 상품 고르기 → 직접 써 보기 → 구매 혜택 준비: 티오가 각 단계에서 하는 일 */}
+        {/* 브랜드 선별 → 제품 받는 방식 안내 → 공동구매 준비: 티오가 맡는 일 */}
         <section className="container section stack-48">
           <div className="section-head">
             <h2 className="h2">{c.howTitle}</h2>
@@ -171,8 +171,7 @@ export default async function ToIntro() {
         <section className="container section">
           <div className="split">
             <div className="split-main section-head">
-              <h2 className="h2">이런 제품으로 공동구매를 열 수 있어요</h2>
-              <p className="lead">분류를 누르면 그 분류의 제품만 모아서 볼 수 있어요.</p>
+              <h2 className="h2">분류별 제품</h2>
               <ul className="to-cats">
                 {CATEGORIES.map((c) => {
                   const n = data ? data.products.filter((x) => data!.brandById.get(x.brand_id)?.category === c.key).length : null;
@@ -208,25 +207,25 @@ export default async function ToIntro() {
   );
 }
 
-// TO 홈 문구 (크리에이터용이라 해요체). 홈페이지(vigtiger.com)의 티오 소개는 lib/pages.ts에서 합니다체로 따로 관리해요.
+// TO 홈 문구 (비즈니스 사이트라 설명은 합니다체, 요청은 "~해 주세요"). 홈페이지(vigtiger.com)의 티오 소개는 lib/pages.ts에서 따로 관리합니다.
 const COPY = {
-  lead: "티오(TO)는 크리에이터가 공동구매로 소개할 제품을 찾는 서비스예요. 마음에 드는 제품을 고르면 직접 써 보고 공동구매를 열기까지 함께 준비해요.",
-  nameNote: "티오(TO)는 ‘시험 삼아 써 보다’라는 뜻의 Try-Out에서 따온 이름이에요.",
-  whyTitle: "직접 써 본 제품이어야 자신 있게 추천할 수 있어요",
+  lead: "티오(TO)는 크리에이터가 공동구매로 소개할 제품을 찾는 서비스입니다. 제품을 고르시면 직접 써 보는 단계부터 공동구매를 여는 날까지 대범한사람들이 함께 준비합니다.",
+  nameNote: "티오(TO)라는 이름은 ‘시험 삼아 써 보다’라는 뜻의 Try-Out에서 왔습니다.",
+  whyTitle: "직접 써 본 제품이어야 자신 있게 추천할 수 있습니다",
   whyBody: [
-    "좋아하는 크리에이터가 쓰는 제품을 따라 사는 사람이 늘고 있어요. 구독자는 광고 문구보다 크리에이터가 직접 써 보고 하는 말을 더 믿어요.",
-    "크리에이터에게 커머스는 한 번 받고 끝나는 광고비보다 오래가는 수익이에요. 다만 좋은 상품을 찾고, 써 보고, 판매 조건을 협의하려면 시간과 비용이 들어서 작은 채널일수록 시작하기 어려워요.",
+    "좋아하는 크리에이터가 쓰는 제품을 따라 사는 소비자가 늘고 있습니다. 구독자는 광고 문구보다 크리에이터가 직접 써 보고 한 말을 더 믿습니다.",
+    "커머스는 한 번 받고 끝나는 광고비와 달리 꾸준히 수익을 냅니다. 하지만 상품을 찾아 써 보고 판매 조건을 협의하는 데 시간과 비용이 들어, 채널이 작을수록 시작하기 어렵습니다.",
   ],
-  howTitle: "제품 고르기부터 공동구매까지, 티오가 함께해요",
+  howTitle: "티오가 맡는 일",
   how: [
-    { title: "좋은 상품 고르기", body: "대범한사람들이 시장조사로 고른 브랜드의 제품만 올려요." },
-    { title: "직접 써 보기", body: "제품을 받는 방식은 제품마다 달라요. 제품 카드에 표시돼 있고, 표시가 없으면 상담 때 안내해 드려요." },
-    { title: "구매 혜택 준비", body: "브랜드 협의와 콘텐츠 기획을 거쳐 좋은 조건으로 공동구매를 열 수 있게 도와요." },
+    { title: "브랜드 선별", body: "대범한사람들이 시장조사로 고른 브랜드의 제품만 올립니다." },
+    { title: "제품 받는 방식 안내", body: "제품을 받는 방식은 제품마다 다르며 제품 카드에 표시합니다. 표시가 없는 제품은 상담 때 안내해 드립니다." },
+    { title: "공동구매 준비", body: "브랜드와 판매 조건을 협의하고 콘텐츠 기획을 도와, 구독자에게 좋은 조건으로 공동구매를 열 수 있게 합니다." },
   ],
   steps: [
-    { title: "상담 신청", desc: "공동구매로 소개할 제품을 골라 신청서를 보내요." },
-    { title: "조건·일정 협의", desc: "판매 조건과 일정, 제품을 받는 방식을 정해요." },
-    { title: "제품 확인·콘텐츠 준비", desc: "제품을 직접 써 보고 소개할 내용을 정해요." },
-    { title: "공동구매 오픈", desc: "공동구매를 열고, 진행하는 동안 도와 드려요." },
+    { title: "상담 신청", desc: "공동구매로 소개할 제품을 골라 신청서를 보냅니다." },
+    { title: "조건·일정 협의", desc: "판매 조건과 일정, 제품 받는 방식을 정합니다." },
+    { title: "제품 확인·콘텐츠 준비", desc: "제품을 직접 써 보고 소개할 내용을 정합니다." },
+    { title: "공동구매 오픈", desc: "공동구매를 열고, 진행 기간 동안 운영을 지원합니다." },
   ],
 };
