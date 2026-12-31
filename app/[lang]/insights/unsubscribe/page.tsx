@@ -8,7 +8,7 @@ import { getSubscriberByToken, isToken } from "@/lib/insightmail/db";
 
 // 인사이트 메일 수신거부 (메일 속 링크로 들어오는 화면)
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "인사이트 메일 수신거부 — 대범한사람들", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "인사이트 메일 수신거부 | 대범한사람들", robots: { index: false, follow: false } };
 
 type Props = { params: Promise<{ lang: string }>; searchParams: Promise<{ t?: string }> };
 

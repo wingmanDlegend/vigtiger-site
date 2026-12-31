@@ -4,11 +4,11 @@ import type { Lang } from "./forms";
 const ko = {
   about: {
     meta: {
-      title: "회사소개 — 대범한사람들",
+      title: "회사소개 | 대범한사람들",
       description: "2020년 설립된 소셜 커머스 전문 기업 (주)대범한사람들을 소개합니다.",
     },
     eyebrow: "회사소개",
-    title: ["소셜미디어 안에서,", "누구나 쉽게 커머스를."],
+    title: ["크리에이터와 상품 공급사의", "소셜 커머스를 돕습니다."],
     lead: "주식회사 대범한사람들은 2020년에 설립되었습니다. 상품 공급사와 콘텐츠 크리에이터가 소셜미디어 안에서 쉽게 커머스 비즈니스를 할 수 있도록 지원하고 있습니다.",
     overviewTitle: "회사 개요",
     overview: [
@@ -22,7 +22,7 @@ const ko = {
     why: {
       eyebrow: "WHY CREATOR COMMERCE",
       title: "왜 크리에이터 커머스인가",
-      body: "소셜미디어는 사고 싶은 제품을 발견하는 공간이 되었고, 구독자는 믿고 보는 크리에이터의 추천에 움직입니다. 크리에이터에게 커머스는 1회성 광고보다 오래가는 수익이 되고, 브랜드에게는 진정성 있는 판매 채널이 됩니다.",
+      body: "소비자는 소셜미디어에서 살 제품을 찾고, 구독자는 믿고 보는 크리에이터의 추천을 보고 삽니다. 크리에이터는 한 번 받는 광고비 외에 꾸준한 판매 수익을 얻고, 브랜드는 구독자가 신뢰하는 판매 채널을 얻습니다.",
       stats: [
         { value: "70%", label: "크리에이터 수익 중 브랜드 협업에서 나오는 비중" },
         { value: "45%", label: "소셜미디어에서 신제품을 발견하고 구매하는 Z세대" },
@@ -31,24 +31,24 @@ const ko = {
       note: "대범한사람들 서비스 소개 자료 기준",
     },
     whatTitle: "우리가 하는 일",
-    whatLead: "크리에이터와 브랜드가 유튜브에서 함께 돈을 버는 데 필요한 세 가지 서비스를 운영합니다.",
+    whatLead: "유튜브 영상 광고, 유튜버 쇼핑몰 운영, 크리에이터 공동구매 서비스를 운영합니다.",
     closing: "앞으로의 대범한사람들의 발걸음을 지켜봐 주십시오.",
     signature: "대범한사람들 임직원 일동",
   },
 
   advirtual: {
     meta: {
-      title: "애드버추얼 — 대범한사람들",
+      title: "애드버추얼 | 대범한사람들",
       description: "이미 만든 유튜브 영상 위에 광고를 얹는 가상 PPL. 결정 후 1주일 안에 집행하고 유튜브 쇼핑으로 판매까지 연결합니다.",
     },
     eyebrow: "서비스 · 애드버추얼",
-    title: ["이미 만든 영상 위에,", "광고를 얹다."],
-    lead: "애드버추얼은 PPL과 상품 판매를 동시에 제공하는 유튜브 광고 상품입니다. 간편한 PPL 적용과 합리적인 가격으로 유튜버와 브랜드 모두 만족하는 광고를 만듭니다.",
+    title: ["이미 올린 영상 위에", "광고를 얹습니다."],
+    lead: "애드버추얼은 PPL과 상품 판매를 함께 진행하는 유튜브 광고 상품입니다. 영상을 새로 찍지 않고 PPL을 넣기 때문에 광고비와 준비 기간이 줄어듭니다.",
     ctaPrimary: "광고 신청",
     ctaSecondary: "크리에이터로 참여하기",
     how: {
       eyebrow: "HOW IT WORKS",
-      title: "방송 가상광고 기법을 유튜브로",
+      title: "유튜브 영상에 쓰는 방송 가상광고 방식",
       steps: [
         { title: "광고 영역 확보", desc: "크리에이터와 사전에 협의한 영상 속 일부 영역을 광고 공간으로 확보합니다." },
         { title: "소재 제작·오버레이", desc: "브랜드 광고 소재를 만들어 이미 업로드된 콘텐츠 위에 얹습니다." },
@@ -56,7 +56,7 @@ const ko = {
       ],
     },
     fit: {
-      title: "이럴 때 특히 효과적이에요",
+      title: "이런 경우에 맞습니다",
       items: ["새로 출시하거나 리뉴얼한 제품·브랜드", "‘제품 인지’ 단계에서 노출을 넓히고 싶을 때", "‘브랜드 호감 형성’ 단계에서 신뢰를 쌓고 싶을 때"],
     },
     advertiser: {
@@ -64,9 +64,9 @@ const ko = {
       title: "광고주에게 주는 장점",
       items: [
         {
-          title: "Ready-To-Go",
+          title: "빠른 집행",
           lead: "프로젝트 결정 후 1주일 안에 집행",
-          body: "기존 PPL은 콘텐츠에 광고를 녹이는 과정 때문에 최소 5주, 평균 7~8주가 걸립니다. 애드버추얼은 콘텐츠에 할당받은 인벤토리를 쓰기 때문에 불필요한 협의 없이 1주일 안에 집행됩니다.",
+          body: "기존 PPL은 콘텐츠에 광고를 녹이는 과정 때문에 최소 5주, 평균 7~8주가 걸립니다. 애드버추얼은 크리에이터와 미리 정한 영상 속 자리를 쓰기 때문에 별도 협의 없이 1주일 안에 집행합니다.",
         },
         {
           title: "합리적인 가격",
@@ -79,13 +79,13 @@ const ko = {
       eyebrow: "크리에이터에게는",
       title: "크리에이터에게 주는 장점",
       headline: "영상 제작에 집중할 수 있는 환경",
-      body: "영상 속 광고 수익의 비중은 커지지만, 광고를 영상에 녹이는 부담도 함께 커지고 있습니다. 애드버추얼은 사전 협의된 영역에만 광고가 노출되므로 영상을 검수받는 과정이 크게 줄어듭니다. 수익은 만들고, 제작에는 더 집중하세요.",
+      body: "영상 속 광고 수익의 비중은 커지지만, 광고를 영상에 녹이는 부담도 함께 커지고 있습니다. 애드버추얼은 미리 협의한 자리에만 광고가 나오기 때문에 영상 검수 과정이 크게 줄어듭니다.",
       points: ["새로 촬영하거나 편집할 필요 없는 PPL", "사전 협의된 영역만 사용해 검수 부담 최소화", "유튜브 쇼핑 판매까지 이어지는 추가 수익"],
     },
     process: {
       eyebrow: "PROCESS",
-      title: "1주일 안에, 동시에 진행합니다",
-      body: "가상광고 기획·제작, 공동구매 구성, 채널 모집을 한꺼번에 진행해 빠르게 프로모션을 시작합니다.",
+      title: "세 가지 준비를 함께 진행해 1주일 안에 시작합니다",
+      body: "가상광고 기획·제작과 공동구매 구성, 채널 모집을 따로 기다리지 않고 동시에 진행합니다.",
       tracks: ["가상광고 기획·제작", "공동구매 구성", "채널 모집"],
       start: "프로젝트 결정",
       end: "집행 시작",
@@ -95,20 +95,20 @@ const ko = {
 
   shopping: {
     meta: {
-      title: "쇼핑올인원 — 대범한사람들",
+      title: "쇼핑올인원 | 대범한사람들",
       description: "유튜버의 쇼핑몰 구축, 상품 소싱부터 C/S까지 운영 일체를 대행하는 크리에이터 맞춤형 커머스 서비스.",
     },
     eyebrow: "서비스 · 쇼핑올인원",
-    title: ["유튜버의 쇼핑몰,", "처음부터 끝까지."],
+    title: ["유튜버 쇼핑몰 구축과 운영을", "대범한사람들이 맡습니다."],
     lead: "쇼핑올인원은 유튜브에서 커머스 비즈니스를 하려는 유튜버와 브랜드를 위한 맞춤형 커머스 대행 서비스입니다.",
     ctaPrimary: "크리에이터 상담 신청",
     ctaSecondary: "브랜드 입점 신청",
     why: {
       eyebrow: "WHY NOW",
-      title: "구독자와 만나는 새로운 방법, 유튜브 쇼핑",
+      title: "유튜브 쇼핑으로 구독자에게 직접 판매합니다",
       body: [
-        "MZ세대를 중심으로 SNS에서 쇼핑하는 ‘소셜커머스’가 주목받고 있습니다. 소셜미디어는 사려는 제품을 발견하는 공간이 되었습니다.",
-        "2022년 11월, 유튜버가 구독자에게 직접 상품을 판매할 수 있는 유튜브 쇼핑이 한국에 런칭했습니다. 콘텐츠와 함께 상품이 노출되면서 구독자와의 교류가 넓어지고, 자연스럽게 판매로 이어집니다.",
+        "MZ세대를 중심으로 SNS에서 제품을 찾고 사는 소비자가 늘고 있습니다.",
+        "2022년 11월, 유튜버가 구독자에게 직접 상품을 판매할 수 있는 유튜브 쇼핑이 한국에 런칭했습니다. 영상과 함께 상품이 보이기 때문에 구독자가 영상을 보다가 바로 살 수 있습니다.",
       ],
       stats: [
         { value: "45%", label: "소셜미디어에서 신제품을 발견하고 구매하는 Z세대" },
@@ -117,7 +117,7 @@ const ko = {
     },
     roles: {
       eyebrow: "WHO DOES WHAT",
-      title: "크리에이터는 콘텐츠와 추천에만 집중하세요",
+      title: "크리에이터는 콘텐츠와 추천을, 대범한사람들은 운영을 맡습니다",
       creator: { title: "크리에이터", items: ["콘텐츠 기획·제작", "구독자에게 상품 추천"] },
       us: { title: "대범한사람들", items: ["쇼핑몰 구축·유튜브 쇼핑 연동", "채널에 맞는 상품 소싱·브랜드 입점", "주문·배송·정산 관리", "고객 C/S 응대"] },
     },
@@ -125,7 +125,7 @@ const ko = {
       eyebrow: "FOR BRANDS",
       title: "한 번의 입점으로 여러 유튜버 쇼핑몰에",
       items: [
-        { title: "다수 채널 동시 입점", body: "서비스 가입 한 번으로 여러 유튜버 쇼핑몰에 상품을 입점할 수 있습니다." },
+        { title: "여러 채널 동시 입점", body: "한 번 가입하면 여러 유튜버 쇼핑몰에 상품을 입점할 수 있습니다." },
         { title: "주문·정산 통합 관리", body: "채널마다 따로 챙길 필요 없이 주문과 정산을 한 곳에서 관리합니다." },
         { title: "티오로 공동구매 연결", body: "티오(TO)에 참여하면 공동구매를 준비하는 크리에이터에게 제품을 보여 줄 수 있습니다." },
       ],
@@ -144,37 +144,37 @@ const ko = {
 
   to: {
     meta: {
-      title: "티오(TO) — 대범한사람들",
+      title: "티오(TO) | 대범한사람들",
       description: "크리에이터가 공동구매로 소개할 제품을 찾는 서비스. 마음에 드는 제품을 골라 자신 있게 추천하세요.",
     },
     eyebrow: "서비스 · 티오(TO)",
-    title: ["써 보고,", "자신 있게 추천하도록."],
-    lead: "티오(TO)는 크리에이터가 공동구매로 소개할 제품을 찾는 서비스입니다. 마음에 드는 제품을 고르면 직접 써 보고 공동구매를 열기까지 함께 준비합니다.",
-    nameNote: "티오(TO)는 ‘시험 삼아 써 보다’라는 뜻의 Try-Out에서 따온 이름입니다.",
+    title: ["써 본 제품을", "공동구매로 소개합니다."],
+    lead: "티오(TO)는 크리에이터가 공동구매로 소개할 제품을 찾는 서비스입니다. 제품을 고르시면 직접 써 보는 단계부터 공동구매를 여는 날까지 대범한사람들이 함께 준비합니다.",
+    nameNote: "티오(TO)라는 이름은 ‘시험 삼아 써 보다’라는 뜻의 Try-Out에서 왔습니다.",
     ctaPrimary: "공동구매 상담 신청",
     ctaSecondary: "브랜드로 참여하기",
     why: {
       eyebrow: "WHY TO",
       title: "직접 써 본 제품이어야 자신 있게 추천할 수 있습니다",
       body: [
-        "좋아하는 크리에이터가 쓰는 제품을 따라 사는 사람이 늘고 있습니다. 구독자는 광고 문구보다 크리에이터가 직접 써 보고 하는 말을 더 믿습니다.",
-        "크리에이터에게 커머스는 한 번 받고 끝나는 광고비보다 오래가는 수익입니다. 다만 좋은 상품을 찾고, 써 보고, 판매 조건을 협의하려면 시간과 비용이 들어서 작은 채널일수록 시작하기 어렵습니다.",
+        "좋아하는 크리에이터가 쓰는 제품을 따라 사는 소비자가 늘고 있습니다. 구독자는 광고 문구보다 크리에이터가 직접 써 보고 한 말을 더 믿습니다.",
+        "커머스는 한 번 받고 끝나는 광고비와 달리 꾸준히 수익을 냅니다. 하지만 상품을 찾아 써 보고 판매 조건을 협의하는 데 시간과 비용이 들어, 채널이 작을수록 시작하기 어렵습니다.",
       ],
       stat: { value: "70%", label: "크리에이터 수익 중 브랜드 협업에서 나오는 비중", source: "출처: 골드만삭스 리서치, 크리에이터 이코노미 보고서(2023)" },
     },
     pillars: {
       eyebrow: "WHAT IT TAKES",
-      title: "성공적인 크리에이터 커머스의 세 가지 조건",
+      title: "크리에이터 공동구매에 필요한 준비",
       items: ["가격과 품질이 좋은 상품을 고른다", "크리에이터가 직접 써 보고 가치를 확인한다", "공급사와 협의해 구독자에게 줄 구매 혜택을 준비한다"],
-      note: "티오는 이 세 가지에 필요한 과정을 처음부터 함께합니다.",
+      note: "티오는 이 과정을 처음부터 함께 진행합니다.",
     },
     diff: {
       eyebrow: "DIFFERENCE",
-      title: "티오는 이런 점이 다릅니다",
+      title: "티오가 맡는 일",
       items: [
-        { title: "고른 브랜드만", body: "대범한사람들이 시장조사로 고른 브랜드의 제품만 소개합니다." },
-        { title: "제품을 받는 방식 안내", body: "제품을 받는 방식은 제품마다 다릅니다. 제품 카드에 표시하고, 표시가 없으면 상담 때 안내해 드립니다." },
-        { title: "공동구매까지 함께", body: "브랜드 협의와 콘텐츠 기획을 거쳐 좋은 조건으로 공동구매를 열 수 있게 돕습니다." },
+        { title: "브랜드 선별", body: "대범한사람들이 시장조사로 고른 브랜드의 제품만 소개합니다." },
+        { title: "제품 받는 방식 안내", body: "제품을 받는 방식은 제품마다 다르며 제품 카드에 표시합니다. 표시가 없는 제품은 상담 때 안내해 드립니다." },
+        { title: "공동구매 준비", body: "브랜드와 판매 조건을 협의하고 콘텐츠 기획을 도와, 구독자에게 좋은 조건으로 공동구매를 열 수 있게 합니다." },
       ],
     },
     brands: {
@@ -190,7 +190,7 @@ const ko = {
   },
 
   privacy: {
-    meta: { title: "개인정보처리방침 — 대범한사람들", description: "(주)대범한사람들 홈페이지 개인정보처리방침" },
+    meta: { title: "개인정보처리방침 | 대범한사람들", description: "(주)대범한사람들 홈페이지 개인정보처리방침" },
     title: "개인정보처리방침",
     effective: "시행일: 2026년 12월 22일 (티오픽 메일 유입 기록 항목 추가)",
     intro:
@@ -219,10 +219,10 @@ const ko = {
       {
         h: "5. 처리 위탁",
         p: [
-          "Supabase, Inc. — 신청서 데이터 저장 및 관리 (저장 위치: 대한민국 서울 리전)",
-          "Vercel, Inc. — 홈페이지 호스팅 및 신청서 전송 처리",
-          "Google LLC (Google Workspace) — 신청 확인 메일·인사이트 메일 발송",
-          "스티비 주식회사 — 티오픽 메일 발송 및 수신자 주소록 관리",
+          "Supabase, Inc.: 신청서 데이터 저장 및 관리 (저장 위치: 대한민국 서울 리전)",
+          "Vercel, Inc.: 홈페이지 호스팅 및 신청서 전송 처리",
+          "Google LLC (Google Workspace): 신청 확인 메일·인사이트 메일 발송",
+          "스티비 주식회사: 티오픽 메일 발송 및 수신자 주소록 관리",
         ],
       },
       {
@@ -262,7 +262,7 @@ type Pages = typeof ko;
 const en: Pages = {
   about: {
     meta: {
-      title: "About — VIGTIGER",
+      title: "About | VIGTIGER",
       description: "Meet VIGTIGER Inc., a social commerce company founded in 2020.",
     },
     eyebrow: "About us",
@@ -296,7 +296,7 @@ const en: Pages = {
 
   advirtual: {
     meta: {
-      title: "Advirtual — VIGTIGER",
+      title: "Advirtual | VIGTIGER",
       description: "Virtual product placement on YouTube videos that already exist. Live within a week, with sales through YouTube Shopping.",
     },
     eyebrow: "Service · AdVirtual",
@@ -353,7 +353,7 @@ const en: Pages = {
 
   shopping: {
     meta: {
-      title: "Shopping All-in-One — VIGTIGER",
+      title: "Shopping All-in-One | VIGTIGER",
       description: "A commerce service that runs creator stores end to end — store setup, product sourcing, and customer service.",
     },
     eyebrow: "Service · Shopping All-in-One",
@@ -402,7 +402,7 @@ const en: Pages = {
 
   to: {
     meta: {
-      title: "TO (Try-Out) — VIGTIGER",
+      title: "TO (Try-Out) | VIGTIGER",
       description: "Find products to sell through group-buys, and recommend only what you love.",
     },
     eyebrow: "Service · TO (Try-Out)",
@@ -448,7 +448,7 @@ const en: Pages = {
   },
 
   privacy: {
-    meta: { title: "Privacy Policy — VIGTIGER", description: "VIGTIGER Inc. website privacy policy" },
+    meta: { title: "Privacy Policy | VIGTIGER", description: "VIGTIGER Inc. website privacy policy" },
     title: "Privacy Policy",
     effective: "Effective: December 22, 2026 (TO PICK email referral record added)",
     intro:

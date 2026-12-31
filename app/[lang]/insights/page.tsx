@@ -15,7 +15,7 @@ export const revalidate = 300;
 type Props = { params: Promise<{ lang: string }> };
 
 const META = {
-  title: "인사이트 — 업계 동향 · Hot Contents",
+  title: "인사이트 | 업계 동향 · Hot Contents",
   description: "인플루언서 마케팅 업계 동향과 어제의 화제 소셜 콘텐츠를 매일 정리합니다. 대범한사람들 인사이트.",
 };
 
@@ -42,7 +42,7 @@ export default async function InsightsHome({ params }: Props) {
       <main>
         <SubHero
           eyebrow="인사이트"
-          title={["크리에이터 마케팅,", "매일 한눈에"]}
+          title={["크리에이터 마케팅 소식을", "매일 정리합니다"]}
           lead="업계 동향에서는 국내외 인플루언서 마케팅 소식을, Hot Contents에서는 어제 화제가 된 소셜 콘텐츠와 활용 포인트를 매일 정리합니다."
         >
           <InsightSubscribeInline source="/insights · 상단" />
@@ -66,7 +66,7 @@ export default async function InsightsHome({ params }: Props) {
                   </Link>
                 </div>
                 {posts.length === 0 ? (
-                  <p className="insights-empty">첫 번째 {m.label} 글을 준비하고 있어요. 곧 찾아올게요.</p>
+                  <p className="insights-empty">첫 번째 {m.label} 글을 준비하고 있습니다.</p>
                 ) : (
                   <PostList posts={posts} />
                 )}

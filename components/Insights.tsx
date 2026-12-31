@@ -92,7 +92,7 @@ export async function KindListPage({ lang, kind }: { lang: string; kind: Insight
         <section className="section insights">
           <div className="container">
             {posts.length === 0 ? (
-              <p className="insights-empty">첫 번째 {m.label} 글을 준비하고 있어요. 곧 찾아올게요.</p>
+              <p className="insights-empty">첫 번째 {m.label} 글을 준비하고 있습니다.</p>
             ) : (
               <PostList posts={posts} />
             )}

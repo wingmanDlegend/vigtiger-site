@@ -24,7 +24,7 @@ export async function generateMetadata({
   if (!isLang(lang) || !isType(type)) return {};
   const t = getDict(lang);
   return {
-    title: `${t.apply.types[type].title} — ${lang === "ko" ? "대범한사람들" : "VIGTIGER"}`,
+    title: `${t.apply.types[type].title} | ${lang === "ko" ? "대범한사람들" : "VIGTIGER"}`,
     description: t.apply.types[type].intro,
     alternates: {
       canonical: applyPath(lang, type),

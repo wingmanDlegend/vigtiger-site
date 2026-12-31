@@ -22,15 +22,15 @@ export const CONTACT = {
 
 const ko = {
   meta: {
-    title: "대범한사람들 — 크리에이터 커머스 파트너",
+    title: "대범한사람들 | 크리에이터 커머스",
     description:
       "(주)대범한사람들은 유튜브 크리에이터와 브랜드의 광고, 커머스 운영, 공동구매를 한 번에 연결하는 소셜 커머스 전문 기업입니다.",
   },
   nav: { about: "회사소개", services: "서비스", advirtual: "애드버추얼", shopping: "쇼핑올인원", to: "티오(TO)", team: "팀", contact: "협업 문의", cta: "상담 신청", switchTo: "ENG", menu: "주요 메뉴", footerMenu: "하단 메뉴", mobileMenu: "메뉴", privacy: "개인정보처리방침", more: "자세히 보기", home: "홈" },
   hero: {
     eyebrow: "소셜 커머스 전문 기업 · 2020년 설립",
-    title: ["크리에이터의 영향력을,", "팔리는 비즈니스로."],
-    body: "대범한사람들은 유튜브 크리에이터와 브랜드가 함께 성장하도록 광고, 커머스 운영, 공동구매까지 한 번에 연결합니다.",
+    title: ["크리에이터 광고와 판매,", "한곳에서 운영합니다."],
+    body: "유튜브 크리에이터와 브랜드를 연결해 영상 광고, 유튜버 쇼핑몰 운영, 공동구매를 진행합니다.",
     primary: "크리에이터 상담 신청",
     secondary: "브랜드 광고·입점 문의",
     mock: {
@@ -46,35 +46,35 @@ const ko = {
   },
   about: {
     eyebrow: "WHO WE WORK WITH",
-    title: ["크리에이터, 브랜드, 상품 파트너.", "세 주체가 함께 이기는 구조를 만듭니다."],
-    body: "2020년 설립 이후, 소셜미디어 안에서 누구나 쉽게 커머스를 시작할 수 있도록 상품 공급사와 콘텐츠 크리에이터를 지원하고 있습니다.",
+    title: ["크리에이터와 브랜드, 상품 파트너를", "유튜브 커머스로 연결합니다."],
+    body: "2020년부터 상품 공급사와 크리에이터가 소셜미디어에서 상품을 팔 수 있도록 돕고 있습니다.",
     cards: [
       {
         type: "creator" as FormType,
         tag: "크리에이터",
-        title: ["영상은 만들던 대로.", "수익화는 저희가 운영합니다."],
-        points: ["애드버추얼로 검수 부담 적은 PPL 수익", "쇼핑올인원으로 나만의 쇼핑몰 운영", "티오에서 제품을 골라 공동구매 진행"],
+        title: ["영상 제작은 지금처럼 하시고,", "광고와 판매는 저희가 운영합니다."],
+        points: ["애드버추얼: 검수 부담이 적은 PPL 수익", "쇼핑올인원: 채널 전용 쇼핑몰 운영", "티오: 제품을 골라 공동구매 진행"],
         cta: "비즈니스 상담 신청",
       },
       {
         type: "advertiser" as FormType,
         tag: "광고주·브랜드",
-        title: ["제작비 부담 없이 1주일 안에", "노출하고, 판매까지."],
-        points: ["이미 반응이 검증된 콘텐츠에 광고 오버레이", "유튜브 쇼핑 연동으로 화면에서 바로 구매", "여러 채널 모집·공동구매 구성까지 동시 진행"],
+        title: ["콘텐츠 제작비 없이 1주일 안에", "광고하고 판매로 연결합니다."],
+        points: ["이미 반응을 얻은 영상 위에 광고 노출", "유튜브 쇼핑을 붙여 같은 화면에서 구매", "채널 모집과 공동구매 구성도 함께 진행"],
         cta: "광고 신청",
       },
       {
         type: "partner" as FormType,
         tag: "상품 파트너",
-        title: ["한 번의 입점으로", "여러 유튜버 쇼핑몰에."],
-        points: ["다수 크리에이터 쇼핑몰 동시 입점", "주문·정산을 한 곳에서 통합 관리", "티오에서 공동구매를 열 크리에이터 연결"],
+        title: ["한 번 입점하면", "여러 유튜버 쇼핑몰에 상품이 들어갑니다."],
+        points: ["여러 크리에이터 쇼핑몰에 동시 입점", "주문과 정산은 한곳에서 관리", "티오에서 공동구매할 크리에이터와 연결"],
         cta: "입점 신청",
       },
     ],
   },
   services: {
     eyebrow: "SERVICES",
-    title: "유튜브 비즈니스에 필요한 세 가지",
+    title: "대범한사람들이 운영하는 서비스",
     advirtual: {
       num: "01 · ADVIRTUAL",
       name: "애드버추얼",
@@ -104,14 +104,14 @@ const ko = {
     to: {
       num: "03 · TO (TRY-OUT)",
       name: "티오(TO)",
-      tagline: "써 보고, 자신 있게 추천하도록.",
+      tagline: "크리에이터가 직접 써 본 제품으로 공동구매를 엽니다.",
       body: "티오는 크리에이터가 공동구매로 소개할 제품을 찾는 서비스입니다. 대범한사람들이 시장조사로 고른 브랜드의 제품만 올리고, 브랜드 협의와 콘텐츠 기획을 거쳐 공동구매를 열기까지 함께 준비합니다.",
       listLink: "공동구매 제품 리스트",
       steps: [
         { title: "상담 신청", desc: "공동구매로 소개할 제품을 골라 신청서를 보냅니다." },
         { title: "조건·일정 협의", desc: "판매 조건과 일정, 제품을 받는 방식을 정합니다." },
         { title: "제품 확인·콘텐츠 준비", desc: "제품을 직접 써 보고 소개할 내용을 정합니다." },
-        { title: "공동구매 오픈", desc: "공동구매를 열고, 진행하는 동안 돕습니다." },
+        { title: "공동구매 오픈", desc: "공동구매를 열고, 진행 기간 동안 운영을 지원합니다." },
       ],
     },
   },
@@ -169,7 +169,7 @@ const ko = {
     submit: "신청서 보내기",
     submitting: "보내는 중…",
     successTitle: "신청이 접수되었습니다.",
-    successBody: "담당자가 내용을 확인한 뒤 남겨주신 연락처로 회신드리겠습니다. 영업일 기준 2~3일 정도 걸릴 수 있어요.",
+    successBody: "담당자가 내용을 확인한 뒤 남겨주신 연락처로 회신드리겠습니다. 영업일 기준 2~3일 정도 걸릴 수 있습니다.",
     successHome: "홈으로 돌아가기",
     errorRequired: "필수 항목을 확인해 주세요.",
     errorServer: "전송 중 문제가 생겼습니다. 잠시 후 다시 시도하거나 vigtiger@vigtiger.com 으로 연락해 주세요.",
@@ -209,7 +209,7 @@ const en: Dict = {
   hero: {
     eyebrow: "Social commerce company · Since 2020",
     title: ["Turn creator influence", "into a business that sells."],
-    body: "VIGTIGER helps YouTube creators and brands grow together by connecting advertising, commerce operations and group-buys in one place.",
+    body: "VIGTIGER connects YouTube creators with brands and runs video ads, creator shops and group-buys for them.",
     primary: "Apply as a creator",
     secondary: "Advertise or partner with us",
     mock: {
@@ -225,7 +225,7 @@ const en: Dict = {
   },
   about: {
     eyebrow: "WHO WE WORK WITH",
-    title: ["Creators, brands and product partners.", "We build a model where all three win."],
+    title: ["We connect creators, brands and product partners", "through YouTube commerce."],
     body: "Since 2020 we have helped product suppliers and content creators start commerce easily inside social media.",
     cards: [
       {

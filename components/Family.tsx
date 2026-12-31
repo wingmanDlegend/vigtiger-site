@@ -16,20 +16,20 @@ const T = {
     partnersMobile: "TO 파트너스",
     partnersShort: "TO 파트너스 · 브랜드 전용",
     eyebrow: "TRY · LOVE · SELL",
-    title: ["소개하는 사람과 만드는 사람,", "티오에서 만납니다"],
+    title: ["크리에이터와 브랜드가", "티오에서 공동구매를 준비합니다"],
     lead: "크리에이터는 공동구매로 소개할 제품을 찾고, 브랜드는 제품을 알려 줄 크리에이터를 만납니다.",
     creator: "크리에이터라면",
-    toTitle: "마음에 드는 제품으로 공동구매를 시작하세요",
-    toBody: (b: number, p: number) => `브랜드 ${b}곳의 제품 ${p}개를 공동구매로 소개할 수 있습니다. 마음에 드는 제품은 ♡로 찜해 두었다가 한 번에 신청하세요.`,
-    toBodyFallback: "티오에 참여한 브랜드의 제품을 공동구매로 소개할 수 있습니다. 마음에 드는 제품은 ♡로 찜해 두었다가 한 번에 신청하세요.",
+    toTitle: "원하는 제품을 골라 공동구매를 신청할 수 있습니다",
+    toBody: (b: number, p: number) => `브랜드 ${b}곳의 제품 ${p}개를 공동구매로 소개할 수 있습니다. 원하는 제품은 ♡로 찜해 두었다가 한 번에 신청해 주세요.`,
+    toBodyFallback: "티오에 참여한 브랜드의 제품을 공동구매로 소개할 수 있습니다. 원하는 제품은 ♡로 찜해 두었다가 한 번에 신청해 주세요.",
     picks: "이번 주 추천",
     hots: "지금 핫딜",
     preview: "지금 티오에서는",
     toCta: "티오 구경하러 가기",
     toApply: "공동구매 상담 신청",
     brand: "브랜드라면",
-    pTitle: "크리에이터가 먼저 찾는 브랜드, 여기서 시작됩니다",
-    pLead: "TO 파트너스에서 브랜드 담당자가 직접 제품을 올리고, 크리에이터에게 보일 제품을 정합니다.",
+    pTitle: "브랜드 담당자는 TO 파트너스에서 제품을 관리합니다",
+    pLead: "제품을 직접 올리고, 어떤 제품을 크리에이터에게 보일지 정합니다.",
     pPoints: [
       { k: "제품 등록과 수정", v: "직접 올리거나, 상품 제안서로 한 번에 채웁니다" },
       { k: "노출 관리", v: "제품마다 크리에이터에게 보일지 정합니다" },
@@ -217,7 +217,7 @@ export function ApplyShortcut({ lang, type }: { lang: Lang; type: "creator" | "p
         <p>
           <b>{ko ? "공동구매로 소개할 제품을 찾고 계신가요?" : "Looking for products to sell in a group-buy?"}</b>{" "}
           {ko
-            ? "티오 사이트에서 제품을 보고 ♡로 찜한 뒤 바로 신청하는 게 더 빨라요."
+            ? "티오 사이트에서 제품을 보고 ♡로 찜한 뒤 바로 신청하는 것이 더 빠릅니다."
             : "On the TO site you can browse products, save favorites and request them right away (Korean)."}
         </p>
         <SiteLink site="to" path="/products" placement="apply_creator" className="link-arrow">
@@ -232,7 +232,7 @@ export function ApplyShortcut({ lang, type }: { lang: Lang; type: "creator" | "p
       <p>
         <b>{ko ? "이미 티오에 참여 중인 브랜드인가요?" : "Already a TO brand?"}</b>{" "}
         {ko
-          ? "담당자 계정으로 파트너스에 로그인하면 제품 등록·수정과 추천·핫딜 신청을 직접 할 수 있어요."
+          ? "담당자 계정으로 파트너스에 로그인하면 제품 등록·수정과 추천·핫딜 신청을 직접 할 수 있습니다."
           : "Log in to Partners with your manager account to add products and apply for picks and hot deals (Korean)."}
       </p>
       <SiteLink site="partners" path="/login" placement="apply_partner" className="link-arrow">
@@ -246,13 +246,13 @@ export function ApplyShortcut({ lang, type }: { lang: Lang; type: "creator" | "p
 const TO_INTRO = {
   ko: {
     eyebrow: "티오(TO)가 처음이신가요?",
-    title: "크리에이터가 공동구매로 소개할 제품을 찾는 서비스예요",
-    body: "브랜드가 제품을 올리면 크리에이터가 보고 공동구매 상담을 신청해요. 제품을 어떤 방식으로 지원할지는 브랜드가 제품마다 정해요.",
-    count: (b: number, p: number) => `지금 브랜드 ${b}곳의 제품 ${p}개가 올라와 있어요.`,
+    title: "크리에이터가 공동구매로 소개할 제품을 찾는 서비스입니다",
+    body: "브랜드가 제품을 올리면 크리에이터가 제품을 보고 공동구매 상담을 신청합니다. 제품 지원 방식은 브랜드가 제품마다 정합니다.",
+    count: (b: number, p: number) => `지금 브랜드 ${b}곳의 제품 ${p}개가 올라와 있습니다.`,
     steps: [
-      { k: "제품 올리기", v: "TO 파트너스에서 제품을 올리고 승인을 요청해요. 승인된 제품을 티오에 노출해요" },
-      { k: "크리에이터가 신청", v: "제품 리스트를 본 크리에이터가 소개하고 싶은 제품을 골라 신청해요" },
-      { k: "공동구매 진행", v: "대범한사람들이 조건 협의와 일정 조율을 도와요" },
+      { k: "제품 올리기", v: "TO 파트너스에서 제품을 올리고 승인을 요청합니다. 승인된 제품은 티오에 노출됩니다" },
+      { k: "크리에이터가 신청", v: "크리에이터가 제품 리스트에서 소개하고 싶은 제품을 골라 신청합니다" },
+      { k: "공동구매 진행", v: "대범한사람들이 조건 협의와 일정 조율을 돕습니다" },
     ],
     intro: "TO 서비스 소개",
     list: "TO 제품 리스트 보기",
